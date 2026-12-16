@@ -285,8 +285,13 @@ dialog::backdrop { background: #06090be6; }
 }
 .dialoghead h2 { font-size: clamp(20px, 4vw, 30px); line-height: 1.1; }
 .meta { color: var(--muted); font-size: 13px; margin-top: 3px; }
-.options { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; padding: 12px 16px 16px; }
+.options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px 16px 16px; }
 .options button { flex-direction: column; min-height: 95px; }
+@media (width > 660px) {
+  #picker { width: min(700px, calc(100% - 24px)); }
+  .options { grid-auto-rows: 1fr; }
+  .options button { min-height: 112px; }
+}
 #reroll { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; position: relative; isolation: isolate; overflow: hidden; user-select: none; }
 #reroll::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #465523; transform: scaleX(0); transform-origin: left; }
 #reroll[data-holding]::before { transform: scaleX(1); transition: transform .5s linear; }
