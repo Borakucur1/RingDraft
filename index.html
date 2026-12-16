@@ -388,23 +388,22 @@ dialog::backdrop { background: #06090be6; }
  .top-actions .secondary, .top-actions .help-link { padding-inline: 7px; font-size: 12px; }
  .brand { width: clamp(85px, 26vw, 125px); }
 }
-#shareResultsDialog { width: min(620px, calc(100% - 24px)); }
-.share-body { padding: 14px 16px 18px; }
-.share-summary {
- width: 100%;
- min-height: 150px;
- resize: vertical;
- display: block;
- padding: 10px;
- color: var(--ink);
- background: #0e1417;
- border: 1px solid var(--line);
- border-radius: 3px;
- font: inherit;
+#shareResultsDialog { width: min(820px, calc(100% - 24px)); }
+.share-body { display: grid; grid-template-columns: minmax(0, 1fr) 185px; gap: 16px; padding: 14px 16px; }
+.share-poster { display: block; width: 100%; height: auto; max-height: 72dvh; object-fit: contain; align-self: center; }
+.share-actions { display: flex; flex-direction: column; gap: 8px; }
+.share-actions button { width: 100%; }
+.share-poster[hidden], .share-actions button[hidden], .share-summary[hidden] { display: none; }
+.share-summary { width: 100%; min-height: 135px; color: var(--ink); background: #0e1417; font: inherit; }
+.share-status { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.share-status:empty { display: none; }
+@media (max-width: 650px) {
+ #shareResultsDialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; }
+ .share-body { grid-template-columns: minmax(0, 1fr); padding: 8px 12px; gap: 10px; }
+ .share-poster { max-height: min(72dvh, calc(100dvh - 184px)); }
+ .share-actions { flex-direction: row; flex-wrap: wrap; }
+ .share-actions button { flex: 1 1 auto; width: auto; }
 }
-.share-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.share-actions .action { width: auto; }
-.share-status { min-height: 1.5em; margin-top: 8px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -440,7 +439,7 @@ dialog::backdrop { background: #06090be6; }
  </section>
  <details id="howToPlay">
   <summary>How to play</summary>
-  <p>Spin the match types and eras, then open any slot. Pick a wrestler to finish that slot. Hold Reroll to draw ten new names before booking. You have three rerolls for the event.</p>
+  <p>Spin the match types and eras, then open any slot. Pick a wrestler to finish that slot. Hold Reroll to draw eight new names before booking. You have three rerolls for the event.</p>
   <p>Specialists, qualifying title or contract winners, and historical tag partners can lift a match. Ladder specialists earn +5 in either ladder variant. Eligible winners earn the separate +10 in a Contract Ladder Match. A closing promo caps the event below five stars. Rare bonuses retain their full match value and can contribute up to half a point toward the five-star cutoff.</p>
   <p>Power Score adds the three match ratings and the promo rating for a total out of 400.</p>
   <p>New card or refresh starts a fresh run.</p>
@@ -472,12 +471,16 @@ dialog::backdrop { background: #06090be6; }
   <button class="secondary" id="closeShareResults" type="button">Close</button>
  </div>
  <div class="share-body">
-  <textarea class="share-summary" id="shareSummary" aria-label="Results summary" readonly></textarea>
-  <div class="share-actions">
-   <button class="action" id="downloadShareCard" type="button">Download PNG</button>
-   <button class="secondary" id="copyShareSummary" type="button">Copy text</button>
+  <img class="share-poster" id="sharePoster" alt="Event poster with all four segment lineups and scores">
+  <div>
+   <div class="share-actions">
+    <button class="action" id="nativeShareCard" type="button" hidden>Share image</button>
+    <button class="action" id="downloadShareCard" type="button" disabled>Download PNG</button>
+    <button class="secondary" id="copyShareSummary" type="button">Copy text</button>
+   </div>
+   <p class="share-status" id="shareStatus" role="status"></p>
+   <textarea class="share-summary" id="shareSummary" aria-label="Results summary" readonly hidden></textarea>
   </div>
-  <p class="share-status" id="shareStatus" role="status"></p>
  </div>
 </dialog>
 <script>
@@ -1119,13 +1122,46 @@ const ACHIEVEMENTS = [
  {id:'time-capsule', name:'Time Capsule', icon:'◷', detail:'Book all six eras on one scored event.', earns:({eras}) => eras.size === ERAS.length},
  {id:'veteran', name:'Veteran', icon:'✪', detail:'Score 25 events.', earns:({events}) => events >= 25},
  {id:'perfection', name:'Perfection', icon:'★', detail:'Score a five-star event.', earns:({result}) => result.stars === 5},
- {id:'hardy-reunion', name:'Hardy Reunion', icon:'↟', hidden:true, detail:'Book Matt and Jeff Hardy on the same tag team.',
+ {id:'panic-button', name:'Panic Button', icon:'✦', detail:'Use all three rerolls before finishing Match 1 and score 4.0+ stars.',
+  earns:({result}) => finalRerollBeforeOpener && result.stars >= 4},
+ {id:'buzzer-beater', name:'Buzzer Beater', icon:'◷', detail:'Use your third reroll on Match 3 and score 4.5+ stars.',
+  earns:({result}) => finalRerollMatch === 3 && result.stars >= 4.5},
+ {id:'show-stealer', name:'The Show Stealer', icon:'✦', detail:'Have Match 1 outscore both other matches.',
+  earns:({result:{matches:[first, second, third]}}) => first > second && first > third},
+ {id:'slow-burn', name:'Slow Burn', icon:'↟', detail:'Have each match outscore the match before it.',
+  earns:({result:{matches:[first, second, third]}}) => first < second && second < third},
+ {id:'golden-mic', name:'Golden Mic', icon:'✪', detail:'Score 90+ on the promo in five consecutive scored events.',
+  progress:() => achievementProgress.promoStreak + ' / 5 in a row',
+  earns:({promoStreak}) => promoStreak >= 5},
+ {id:'hall-of-famer', name:'Hall of Famer', icon:'★', detail:'Score 100 events.',
+  earns:({events}) => events >= 100},
+ {id:'pipebomb', name:'Pipebomb', icon:'◆', hidden:true, detail:'Book 2010s CM Punk in the promo slot.',
+  earns:({result}) => {
+   const [speaker] = segments[result.promoIndex].slots;
+   return speaker.era === 4 && speaker.pick.id === 'cm-punk';
+  }},
+ {id:'hardy-reunion', name:'Hardy Boyz Reunion', icon:'↟', hidden:true, detail:'Book Matt and Jeff Hardy on the same tag team.',
   earns:() => hasTagPair('matt-hardy','jeff-hardy')},
  {id:'mizdow', name:'…Mizdow?', icon:'◇', hidden:true, detail:'Book The Miz and Damien Sandow on the same 2010s tag team.',
   earns:() => hasTagPair('the-miz','damien-sandow',4)},
  {id:'maven-reacts', name:'Maven Reacts', icon:'▶', hidden:true, detail:'Book 2000s Maven against American Badass Undertaker in singles.',
-  earns:() => segments.some(segment => segment.format === 'S' &&
-   matchesPair(segment.slots,'maven','american-badass-undertaker',3))}
+  earns:() => hasSinglesPair('maven','american-badass-undertaker',3)},
+ {id:'austin-316', name:'Austin 3:16', icon:'◆', hidden:true, detail:'Book 1990s Steve Austin vs. 1990s Jake Roberts in singles.',
+  earns:() => hasSinglesPair('steve-austin','jake-roberts',2)},
+ {id:'streak-is-over', name:'And the Streak... Is Over', icon:'◆', hidden:true, detail:'Book 2010s Brock Lesnar vs. 2010s Undertaker in singles.',
+  earns:() => hasSinglesPair('brock-lesnar','the-undertaker',4)},
+ {id:'cant-see-me', name:'You cant see me', icon:'◆', hidden:true, detail:'Book John Cena vs. Randy Orton in singles with both from the 2000s or both from the 2010s.',
+  earns:() => hasSinglesPair('john-cena','randy-orton',3) || hasSinglesPair('john-cena','randy-orton',4)},
+ {id:'sorry-i-love-you', name:'I’m Sorry, I Love You', icon:'◆', hidden:true, detail:'Book 2000s Shawn Michaels vs. 2000s Ric Flair in singles.',
+  earns:() => hasSinglesPair('shawn-michaels','ric-flair',3)},
+ {id:'mega-powers-explode', name:'The Mega Powers Explode', icon:'◆', hidden:true, detail:'Book 1980s Hulk Hogan vs. 1980s Randy Savage in singles.',
+  earns:() => hasSinglesPair('hulk-hogan','randy-savage',1)},
+ {id:'irresistible-force', name:'Irresistible Force, Immovable Object', icon:'◆', hidden:true, detail:'Book 1980s Hulk Hogan vs. 1980s André the Giant in singles.',
+  earns:() => hasSinglesPair('hulk-hogan','andre-the-giant',1)},
+ {id:'brothers-of-destruction', name:'Brothers of Destruction', icon:'◆', hidden:true, detail:'Book 2000s Undertaker and 2000s Kane on the same tag team.',
+  earns:() => hasTagPair('the-undertaker','kane',3)},
+ {id:'y2j', name:'Y2J', icon:'◆', hidden:true, detail:'Book 2000s Chris Jericho vs. 2000s The Rock in singles.',
+  earns:() => hasSinglesPair('chris-jericho','the-rock',3)}
 ];
 let achievementProgress = loadAchievements();
 let eventUnlocks = [];
@@ -1134,6 +1170,10 @@ function matchesPair(slots, first, second, era) {
  if (slots.length !== 2 || (era !== undefined && slots.some(slot => slot.era !== era))) return false;
  const ids = slots.map(slot => slot.pick?.id);
  return ids.includes(first) && ids.includes(second);
+}
+
+function hasSinglesPair(first, second, era) {
+ return segments.some(segment => segment.format === 'S' && matchesPair(segment.slots,first,second,era));
 }
 
 function hasTagPair(first, second, era) {
@@ -1146,21 +1186,24 @@ function loadAchievements() {
   const save = JSON.parse(localStorage.getItem(ACHIEVEMENT_SAVE_KEY) || '{}') || {};
   const events = Number.isSafeInteger(save.events) && save.events >= 0 ? save.events : 0;
   const unlocked = Array.isArray(save.unlocked) ? save.unlocked : [];
-  return {events, unlocked:new Set(ACHIEVEMENTS.filter(badge => unlocked.includes(badge.id)).map(badge => badge.id))};
+  const promoStreak = Number.isInteger(save.promoStreak) ? Math.max(0, Math.min(5, save.promoStreak)) : 0;
+  return {events, promoStreak, unlocked:new Set(ACHIEVEMENTS.filter(badge => unlocked.includes(badge.id)).map(badge => badge.id))};
  } catch {
-  return {events:0, unlocked:new Set()};
+  return {events:0, promoStreak:0, unlocked:new Set()};
  }
 }
 
 function recordAchievements() {
  achievementProgress.events++;
- const context = {events:achievementProgress.events, result:eventScore(),
+ const result = eventScore();
+ achievementProgress.promoStreak = result.mic >= 90 ? Math.min(5, achievementProgress.promoStreak + 1) : 0;
+ const context = {events:achievementProgress.events, result, promoStreak:achievementProgress.promoStreak,
   eras:new Set(allSlots().map(slot => slot.era))};
  eventUnlocks = ACHIEVEMENTS.filter(badge => !achievementProgress.unlocked.has(badge.id) && badge.earns(context));
  for (const badge of eventUnlocks) achievementProgress.unlocked.add(badge.id);
  try {
   localStorage.setItem(ACHIEVEMENT_SAVE_KEY,JSON.stringify({
-   events:achievementProgress.events, unlocked:[...achievementProgress.unlocked]
+   events:achievementProgress.events, promoStreak:achievementProgress.promoStreak, unlocked:[...achievementProgress.unlocked]
   }));
  } catch {
   // The session still tracks progress when browser storage is unavailable.
@@ -1189,6 +1232,7 @@ function renderAchievements() {
   const detail = document.createElement('p');
   detail.className = 'badge-detail';
   detail.textContent = secret ? 'Mystery achievement' : unlocked ? badge.detail + ' ✓' : badge.detail;
+  if (!secret && !unlocked && badge.progress) detail.textContent += ' · ' + badge.progress();
   item.append(icon,name,detail);
   $('achievementList').append(item);
  }
@@ -1221,6 +1265,7 @@ function sample(list,count){
 const REROLL_LIMIT = 3;
 const REROLL_HOLD_MS = 500;
 let segments, phase, active, rerolls, holdTimer;
+let finalRerollMatch, finalRerollBeforeOpener;
 
 function cancelRerollHold() {
  clearTimeout(holdTimer);
@@ -1234,6 +1279,8 @@ function reset(){
  segments=[1,2,3].map(number=>({number}));
  segments.splice(weightedChoice([[0,20],[1,35],[2,35],[3,10]]),0,{number:0});
  rerolls=REROLL_LIMIT;
+ finalRerollMatch = null;
+ finalRerollBeforeOpener = false;
  phase='formats'; active=null; render();
 }
 function winCategory(format){return format==='L'?'l':format==='T'?'t':'s'}
@@ -1356,7 +1403,7 @@ function next() {
 
 function drawPool(slot, previous = []) {
  const excluded = new Set(previous.map(wrestler => wrestler.id));
- return sample(roster[slot.era].filter(wrestler => !booked(wrestler.id) && !excluded.has(wrestler.id)), 10);
+ return sample(roster[slot.era].filter(wrestler => !booked(wrestler.id) && !excluded.has(wrestler.id)), 8);
 }
 
 function showPool(segment, index) {
@@ -1411,6 +1458,10 @@ function startRerollHold() {
   cancelRerollHold();
   if (active !== current || current.slot.pick || !rerolls) return;
   rerolls--;
+  if (!rerolls) {
+   finalRerollMatch = current.segment.number;
+   finalRerollBeforeOpener = segments.find(segment => segment.number === 1).slots.some(slot => !slot.pick);
+  }
   current.pool = drawPool(current.slot, current.pool);
   renderPicker();
   if (!rerolls) $('options').querySelector('button').focus();
@@ -1603,6 +1654,9 @@ function shareSnapshot() {
     title: segment.number ? 'Match ' + segment.number + ' · ' + title(segment) : 'Promo',
     score: segment.number ? matchScore(segment) : segment.slots[0].pick.promo,
     groups,
+    posterNames: segment.slots.map(({pick, era}) => ({
+     name: pick.name, era: era === 0 ? '60s–70s' : ERAS[era].slice(2)
+    })),
     tag,
     versus: entries.length === 2,
     rare: stakesLabel(segment)
@@ -1631,75 +1685,110 @@ function shareText(snapshot) {
 
 function createShareCanvas(snapshot) {
  const canvas = document.createElement('canvas');
- const width = 1080;
- const side = 52;
- const textX = side + 24;
- const textWidth = width - textX - side - 24;
- const lineHeight = 36;
- const headerHeight = 259;
- const lineups = snapshot.rows.map(row => {
-  if (row.tag) return row.groups.flatMap((team, index) => [
-   index === 0 ? 'TEAM A' : 'TEAM B', ...team
-  ]);
-  return row.groups.flat();
- });
- const rowHeights = lineups.map((lines, index) => 76 + lineHeight * lines.length + (snapshot.rows[index].rare ? 28 : 0));
- canvas.width = width;
- canvas.height = headerHeight + rowHeights.reduce((sum, height) => sum + height + 12, 0) + 30;
-
+ canvas.width = 1080;
+ const rowHeight = row => row.posterNames.length > 2 ? 206 : 157;
+ canvas.height = 252 + snapshot.rows.reduce((height, row) => height + rowHeight(row) + 12, 0);
  const ctx = canvas.getContext('2d');
- if (!ctx) throw new Error('Canvas rendering is unavailable');
- ctx.fillStyle = '#090e10';
- ctx.fillRect(0, 0, width, canvas.height);
+ const background = ctx.createLinearGradient(0, 0, 1080, canvas.height);
+ background.addColorStop(0, '#18262a');
+ background.addColorStop(1, '#080d0f');
+ ctx.fillStyle = background;
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
  ctx.fillStyle = '#d4ff34';
- ctx.fillRect(0, 0, width, 8);
- ctx.font = 'italic 800 33px system-ui, sans-serif';
- ctx.fillText('RING DRAFT', side, 78);
- ctx.font = 'italic 850 78px system-ui, sans-serif';
+ ctx.fillRect(0, 0, canvas.width, 12);
+ ctx.font = 'italic 900 39px system-ui, sans-serif';
+ ctx.fillText('RING DRAFT', 46, 72);
+ ctx.font = 'italic 900 76px system-ui, sans-serif';
  ctx.fillStyle = '#f2f3ee';
- ctx.fillText(snapshot.stars.toFixed(1) + ' / 5 STARS', side, 164);
+ ctx.fillText(snapshot.stars.toFixed(1) + ' / 5 STARS', 44, 157);
+ ctx.font = '750 32px system-ui, sans-serif';
  ctx.fillStyle = '#d4ff34';
- ctx.font = '750 29px system-ui, sans-serif';
- ctx.fillText('POWER SCORE  ' + formatPower(snapshot.power), side, 211);
- ctx.fillRect(side, 233, width - 2 * side, 2);
+ ctx.fillText('POWER SCORE  ' + formatPower(snapshot.power), 46, 206);
 
- let y = headerHeight;
- for (const [index, row] of snapshot.rows.entries()) {
-  ctx.fillStyle = '#141c1e';
-  ctx.fillRect(side, y, width - 2 * side, rowHeights[index]);
+ let y = 228;
+ for (const row of snapshot.rows) {
+  const height = rowHeight(row);
+  ctx.fillStyle = '#152024';
+  ctx.fillRect(44, y, 992, height);
   ctx.fillStyle = row.title === 'Promo' ? '#efc784' : '#d4ff34';
-  ctx.fillRect(side, y, 4, rowHeights[index]);
-  ctx.font = '700 27px system-ui, sans-serif';
-  ctx.fillStyle = '#f2f3ee';
-  ctx.fillText(row.title, textX, y + 41, textWidth - 135);
+  ctx.fillRect(44, y, 6, height);
+  ctx.font = 'italic 800 32px system-ui, sans-serif';
+  ctx.fillText(row.title.toUpperCase(), 72, y + 43, 770);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#d4ff34';
-  ctx.fillText(shareScore(row.score), width - side - 24, y + 41);
+  ctx.fillText(shareScore(row.score), 1008, y + 43);
   ctx.textAlign = 'left';
-  let baseline = y + 81;
   if (row.rare) {
-   ctx.font = '650 20px system-ui, sans-serif';
    ctx.fillStyle = '#efc784';
-   ctx.fillText(row.rare, textX, baseline - 8);
-   baseline += 28;
+   ctx.font = '750 24px system-ui, sans-serif';
+   ctx.fillText(row.rare, 72, y + 75);
   }
-  for (const name of lineups[index]) {
-   const teamLabel = name === 'TEAM A' || name === 'TEAM B';
-   ctx.font = (teamLabel ? '700 18px' : '600 27px') + ' system-ui, sans-serif';
-   ctx.fillStyle = teamLabel ? '#b5bcbc' : '#f2f3ee';
-   ctx.fillText(name, textX, baseline, textWidth);
-   baseline += lineHeight;
+  if (row.tag || row.versus) {
+   ctx.fillStyle = '#839298';
+   ctx.font = '800 22px system-ui, sans-serif';
+   ctx.textAlign = 'center';
+   ctx.fillText('VS', 540, y + (row.tag ? 142 : 122));
+   ctx.textAlign = 'left';
   }
-  y += rowHeights[index] + 12;
+  for (const [index, entry] of row.posterNames.entries()) {
+   const column = row.tag ? Math.floor(index / 2) : index % 2;
+   const line = row.tag ? index % 2 : Math.floor(index / 2);
+   const x = column ? 568 : 72;
+   const baseline = y + (row.posterNames.length > 2 ? 116 : 112) + line * 53;
+   ctx.fillStyle = '#f2f3ee';
+   ctx.font = '750 33px system-ui, sans-serif';
+   ctx.fillText(entry.name, x, baseline, row.posterNames.length === 1 ? 925 : 433);
+   ctx.fillStyle = '#bbc8ca';
+   ctx.font = '650 23px system-ui, sans-serif';
+   ctx.fillText(entry.era, x, baseline + 24);
+  }
+  y += height + 12;
  }
  return canvas;
 }
 
+let shareFile, shareUrl;
+let shareRequest = 0;
+
+function clearSharePoster() {
+ shareRequest++;
+ if (shareUrl) URL.revokeObjectURL(shareUrl);
+ shareFile = null;
+ shareUrl = null;
+ $('sharePoster').removeAttribute('src');
+ $('downloadShareCard').disabled = true;
+ $('nativeShareCard').hidden = true;
+}
+
 function openShareResults() {
  if (phase !== 'result') return;
- $('shareSummary').value = shareText(shareSnapshot());
+ const snapshot = shareSnapshot();
+ const dialog = $('shareResultsDialog');
+ clearSharePoster();
+ const summary = $('shareSummary');
+ summary.value = shareText(snapshot);
+ summary.hidden = true;
+ $('sharePoster').hidden = false;
  $('shareStatus').textContent = '';
- $('shareResultsDialog').showModal();
+ dialog.showModal();
+ const request = shareRequest;
+ try {
+  createShareCanvas(snapshot).toBlob(blob => {
+   if (!dialog.open || request !== shareRequest) return;
+   if (!blob) {
+    $('sharePoster').hidden = true;
+    $('shareStatus').textContent = 'PNG export is unavailable. You can copy the results.';
+    return;
+   }
+   shareFile = new File([blob], 'ring-draft-' + snapshot.stars.toFixed(1) + '-stars.png', {type:'image/png'});
+   shareUrl = URL.createObjectURL(blob);
+   $('sharePoster').src = shareUrl;
+   $('downloadShareCard').disabled = false;
+   $('nativeShareCard').hidden = !navigator.canShare?.({files:[shareFile]});
+  }, 'image/png');
+ } catch {
+  $('sharePoster').hidden = true;
+  $('shareStatus').textContent = 'Poster unavailable. You can copy the results.';
+ }
 }
 
 async function copyShareSummary() {
@@ -1708,41 +1797,31 @@ async function copyShareSummary() {
   await navigator.clipboard.writeText(summary.value);
   $('shareStatus').textContent = 'Copied results.';
  } catch {
+  summary.hidden = false;
   summary.focus();
   summary.select();
   $('shareStatus').textContent = 'Text selected. Use your device’s copy command.';
  }
 }
 
-function downloadShareCard() {
- if (phase !== 'result') return;
- const download = $('downloadShareCard');
- const snapshot = shareSnapshot();
- download.disabled = true;
- $('shareStatus').textContent = 'Preparing PNG…';
- function finish(message) {
-  download.disabled = false;
-  $('shareStatus').textContent = message;
- }
+async function nativeShareCard() {
+ if (!shareFile) return;
  try {
-  createShareCanvas(snapshot).toBlob(blob => {
-   if (!blob) {
-    finish('Couldn’t create the image. You can still copy the results.');
-    return;
-   }
-   const url = URL.createObjectURL(blob);
-   const link = document.createElement('a');
-   link.href = url;
-   link.download = 'ring-draft-' + snapshot.stars.toFixed(1) + '-stars.png';
-   document.body.append(link);
-   link.click();
-   link.remove();
-   setTimeout(() => URL.revokeObjectURL(url), 30_000);
-   finish('PNG download started.');
-  }, 'image/png');
- } catch {
-  finish('Couldn’t create the image. You can still copy the results.');
+  await navigator.share({files:[shareFile], title:'Ring Draft results'});
+ } catch (error) {
+  if (error.name !== 'AbortError') $('shareStatus').textContent = 'Sharing failed. Try downloading the PNG.';
  }
+}
+
+function downloadShareCard() {
+ if (!shareFile) return;
+ const link = document.createElement('a');
+ link.href = shareUrl;
+ link.download = shareFile.name;
+ document.body.append(link);
+ link.click();
+ link.remove();
+ $('shareStatus').textContent = 'PNG download started.';
 }
 
 function render(revealedSlot) {
@@ -1796,6 +1875,8 @@ $('shareResults').onclick = openShareResults;
 $('closeShareResults').onclick = () => $('shareResultsDialog').close();
 $('downloadShareCard').onclick = downloadShareCard;
 $('copyShareSummary').onclick = copyShareSummary;
+$('nativeShareCard').onclick = nativeShareCard;
+$('shareResultsDialog').addEventListener('close', clearSharePoster);
 $('showAchievements').onclick = () => {
  renderAchievements();
  $('achievements').showModal();
