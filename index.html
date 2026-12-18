@@ -322,17 +322,17 @@ dialog::backdrop { background: #06090be6; }
 .slot-bonuses { display: block; margin-top: 3px; color: var(--ink); font-size: 11px; line-height: 1.2; }
 .slot.has-stock-pose.has-result-bonuses, .slot.has-result-bonuses:has(.has-photo) { min-height: 118px; }
 @media (prefers-reduced-motion: no-preference) {
-  .slot--revealed { animation: booking-aura .63s ease-out; }
+  .slot--revealed { animation: booking-aura .24s ease-out; }
   .slot--revealed .stock-pose,
   .slot--revealed .avatar--stock,
-  .slot--revealed .has-photo { animation: booking-art .55s ease-out; }
+  .slot--revealed .has-photo { animation: booking-art .16s ease-out; }
 }
 @keyframes booking-aura {
   0% { box-shadow: inset 0 0 0 1px #d4ff34b3, inset 0 0 22px #9fca4b49; }
   100% { box-shadow: inset 0 0 0 1px #d4ff3400, inset 0 0 22px #9fca4b00; }
 }
 @keyframes booking-art {
-  from { opacity: .1; transform: scale(.97); }
+  from { opacity: .65; }
 }
 @media (prefers-reduced-motion: reduce) {
   #reroll[data-holding]::before { transition: none; }
@@ -633,6 +633,20 @@ dialog::backdrop { background: #06090be6; }
   <button class="secondary" id="closeUpdates" type="button" autofocus>Close</button>
  </div>
  <div class="updates-body">
+  <article class="update-entry">
+   <time datetime="2026-12-18">December 18, 2026</time>
+   <h3>Share the Versus matchup</h3>
+   <ul>
+    <li>Share Results now creates a compact Versus scoreboard with both players’ ratings and the result.</li>
+   </ul>
+  </article>
+  <article class="update-entry">
+   <time datetime="2026-12-18">December 18, 2026</time>
+   <h3>Faster draft picks</h3>
+   <ul>
+    <li>Streamlined opening wrestler choices and redrawing the card after a pick.</li>
+   </ul>
+  </article>
   <article class="update-entry">
    <time datetime="2026-12-18">December 18, 2026</time>
    <h3>Versus series and rematches</h3>
@@ -1521,6 +1535,7 @@ function cancelRerollHold() {
  delete $('reroll').dataset.holding;
 }
 function reset(random = Math.random){
+ versusShare = null;
  layoutRandom = random;
  eventUnlocks = [];
  cancelRerollHold();
@@ -1656,36 +1671,43 @@ function next() {
  render();
 }
 
+const versusSlotOrders = new WeakMap();
+
 function drawPool(slot, previous = []) {
+ const slots = allSlots();
+ const taken = new Set(slots.flatMap(entry => entry.pick ? [entry.pick.id] : []));
  if (versus?.round) {
-  const key = versus.seed + ':slot:' + allSlots().indexOf(slot);
-  const order = sample(roster[slot.era], roster[slot.era].length, seededRandom(key));
+  let order = versusSlotOrders.get(slot);
+  if (!order) {
+   const key = versus.seed + ':slot:' + slots.indexOf(slot);
+   order = sample(roster[slot.era], roster[slot.era].length, seededRandom(key));
+   versusSlotOrders.set(slot, order);
+  }
   const roll = slot.roll ?? 0;
   const offset = roll * 8;
   const backupOffset = 8 * (REROLL_LIMIT + 1) + roll * 16;
   const backups = order.slice(backupOffset, backupOffset + 16)
-   .filter(wrestler => !booked(wrestler.id));
+   .filter(wrestler => !taken.has(wrestler.id));
   return order.slice(offset, offset + 8)
-   .map(wrestler => booked(wrestler.id) ? backups.shift() : wrestler);
+   .map(wrestler => taken.has(wrestler.id) ? backups.shift() : wrestler);
  }
  const excluded = new Set(previous.map(wrestler => wrestler.id));
- return sample(roster[slot.era].filter(wrestler => !booked(wrestler.id) && !excluded.has(wrestler.id)), 8);
+ return sample(roster[slot.era].filter(wrestler => !taken.has(wrestler.id) && !excluded.has(wrestler.id)), 8);
 }
 
 function showPool(segment, index) {
  const slot = segment.slots[index];
  if (phase !== 'draft' || active || slot.pick) return;
  active = {slot, segment, index, pool: drawPool(slot)};
- renderPicker();
+ renderPicker(true);
  $('picker').showModal();
- ($('options').querySelector('button:enabled') || $('reroll')).focus();
 }
 
 function stakesLabel(segment) {
  return segment.rare ? (segment.format === 'L' ? 'Contract on the line' : 'Title match') : '';
 }
 
-function renderPicker() {
+function renderPicker(opening = false) {
  const {slot, segment, index, pool} = active;
  $('pickTitle').textContent = segment.number ? 'Draft a wrestler' : 'Draft your speaker';
  $('pickMeta').textContent = title(segment) + ' · ' + ERAS[slot.era] + (segment.number ? ' · ' + seat(segment, index) : '');
@@ -1694,13 +1716,14 @@ function renderPicker() {
  $('pickStakes').hidden = !stakes;
  $('reroll').textContent = rerolls ? 'Hold to reroll · ' + rerolls + ' left' : 'No rerolls left';
  $('reroll').disabled = rerolls === 0;
- $('options').replaceChildren();
+ const buttons = document.createDocumentFragment();
 
- for (const wrestler of pool) {
+ for (const [choice, wrestler] of pool.entries()) {
   const button = document.createElement('button');
   button.type = 'button';
+  button.autofocus = opening && choice === 0;
   button.append(portrait(wrestler, false), slotCopy(wrestler.name));
-  button.onclick = () => {
+  button.onclick = event => {
    if (active?.slot !== slot || slot.pick || booked(wrestler.id)) return;
    cancelRerollHold();
    slot.pick = wrestler;
@@ -1711,10 +1734,11 @@ function renderPicker() {
    $('picker').close();
    render(slot);
    if (versus?.round) saveVersus('save');
-   (document.querySelector('.slot:enabled') || $('advance')).focus();
+   (document.querySelector('.slot:enabled') || $('advance')).focus({preventScroll:event.detail !== 0});
   };
-  $('options').append(button);
+  buttons.append(button);
  }
+ $('options').replaceChildren(buttons);
 }
 
 function startRerollHold() {
@@ -2059,7 +2083,7 @@ function createShareCanvas(snapshot) {
  return canvas;
 }
 
-let shareFile, shareUrl;
+let shareFile, shareUrl, versusShare;
 let shareRequest = 0;
 
 function clearSharePoster() {
@@ -2072,31 +2096,88 @@ function clearSharePoster() {
  $('nativeShareCard').hidden = true;
 }
 
+function createMatchupCanvas(matchup) {
+ const canvas = document.createElement('canvas');
+ canvas.width = 960;
+ canvas.height = 372;
+ const ctx = canvas.getContext('2d');
+ const background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+ background.addColorStop(0, '#1b282b');
+ background.addColorStop(1, '#090f13');
+ ctx.fillStyle = background;
+ ctx.fillRect(0, 0, canvas.width, canvas.height);
+ ctx.fillStyle = '#d4ff34';
+ ctx.fillRect(0, 0, canvas.width, 8);
+ ctx.textAlign = 'center';
+ ctx.font = 'italic 800 27px system-ui, sans-serif';
+ ctx.fillText('RING DRAFT VERSUS', 480, 54);
+
+ for (const [index, player] of matchup.players.entries()) {
+  const x = index ? 517 : 36;
+  ctx.fillStyle = '#172124';
+  ctx.fillRect(x, 80, 407, 172);
+  ctx.strokeStyle = player.won ? '#d4ff34' : '#647477';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(x, 80, 407, 172);
+  ctx.fillStyle = '#f2f3ee';
+  ctx.font = '700 31px system-ui, sans-serif';
+  ctx.fillText(player.name, x + 203.5, 135, 373);
+  ctx.fillStyle = player.won ? '#d4ff34' : '#f2f3ee';
+  ctx.font = '800 62px system-ui, sans-serif';
+  ctx.fillText(player.stars.toFixed(2) + ' ★', x + 203.5, 219, 373);
+ }
+
+ ctx.fillStyle = '#dce5dc';
+ ctx.font = '800 24px system-ui, sans-serif';
+ ctx.fillText('VS', 480, 177);
+ ctx.font = '800 34px system-ui, sans-serif';
+ ctx.fillText(matchup.verdict, 480, 310, 888);
+ ctx.font = '600 20px system-ui, sans-serif';
+ ctx.fillText('Game created by Bora Kucur', 480, 348);
+ return canvas;
+}
+
 function openShareResults() {
  if (phase !== 'result') return;
- openCardPoster(shareSnapshot());
+ if (versus?.round) {
+  if (!versusShare) return;
+  const matchup = versusShare;
+  const scores = matchup.players.map(player => player.name + ' ' + player.stars.toFixed(2) + ' ★').join(' vs ');
+  openSharePoster('Share matchup', scores + '\n' + matchup.verdict,
+   'ring-draft-versus.png', 'Versus scoreboard with both players and the result',
+   () => createMatchupCanvas(matchup));
+ } else {
+  openCardPoster(shareSnapshot());
+ }
 }
 
 function openCardPoster(snapshot, playerName) {
- $('shareTitle').textContent = playerName ? playerName + '’s card' : 'Share results';
+ openSharePoster(playerName ? playerName + '’s card' : 'Share results', shareText(snapshot),
+  'ring-draft-' + snapshot.stars.toFixed(2) + '-stars.png',
+  'Event poster with all four segment lineups and scores', () => createShareCanvas(snapshot));
+}
+
+function openSharePoster(title, text, filename, alt, createCanvas) {
+ $('shareTitle').textContent = title;
  const dialog = $('shareResultsDialog');
  clearSharePoster();
  const summary = $('shareSummary');
- summary.value = shareText(snapshot);
+ summary.value = text;
  summary.hidden = true;
+ $('sharePoster').alt = alt;
  $('sharePoster').hidden = false;
  $('shareStatus').textContent = '';
  dialog.showModal();
  const request = shareRequest;
  try {
-  createShareCanvas(snapshot).toBlob(blob => {
+  createCanvas().toBlob(blob => {
    if (!dialog.open || request !== shareRequest) return;
    if (!blob) {
     $('sharePoster').hidden = true;
     $('shareStatus').textContent = 'PNG export is unavailable. You can copy the results.';
     return;
    }
-   shareFile = new File([blob], 'ring-draft-' + snapshot.stars.toFixed(2) + '-stars.png', {type:'image/png'});
+   shareFile = new File([blob], filename, {type:'image/png'});
    shareUrl = URL.createObjectURL(blob);
    $('sharePoster').src = shareUrl;
    $('downloadShareCard').disabled = false;
@@ -2157,7 +2238,7 @@ function render(revealedSlot) {
  $('setupAdvance').textContent = phase === 'formats' ? 'Spin match types' : 'Reveal eras';
  $('draftControls').hidden = inSetup;
  const result = phase === 'result' ? eventScore() : null;
- $('shareResults').hidden = !result;
+ $('shareResults').hidden = !result || (versusResult && !versusShare);
  $('headline').textContent = result ? result.stars.toFixed(2) + ' / 5 stars' : 'Event card';
  $('unlockNotice').hidden = !result || eventUnlocks.length === 0;
  $('unlockNotice').textContent = eventUnlocks.length
@@ -2196,7 +2277,13 @@ function render(revealedSlot) {
   $('advance').disabled = inDraft && (complete < slots.length || versus.locked);
   if (versus.locked && inDraft) $('status').textContent = 'Your card is locked. Waiting for your opponent.';
  }
- $('card').replaceChildren(...segments.map((segment, index) => renderSegment(segment, index, result, revealedSlot)));
+ const card = $('card');
+ if (revealedSlot) {
+  const index = segments.findIndex(segment => segment.slots?.includes(revealedSlot));
+  card.children[index].replaceWith(renderSegment(segments[index], index, result, revealedSlot));
+ } else {
+  card.replaceChildren(...segments.map((segment, index) => renderSegment(segment, index, result)));
+ }
 }
 
 $('shareResults').onclick = openShareResults;
@@ -2455,9 +2542,17 @@ function revealVersus() {
  const ownName = playerName(versus);
  const otherName = opponentName(versus);
  const winner = decision > 0 ? ownName : otherName;
- $('versusWinner').textContent = !opponent ? 'Opponent card could not be scored'
+ const verdict = !opponent ? 'Opponent card could not be scored'
   : starDelta ? winner + ' wins by ' + (Math.abs(starDelta) / 100).toFixed(2) + ' ★'
   : powerDelta ? winner + ' wins on Power by ' + Math.abs(powerDelta) : 'Draw';
+ if (opponent) {
+  const players = [
+   {name: ownName, stars: ownResult.stars, won: decision > 0},
+   {name: otherName, stars: opponent.stars, won: decision < 0}
+  ];
+  versusShare = {players: versus.host ? players : players.reverse(), verdict};
+ }
+ $('versusWinner').textContent = verdict;
  $('versusScoreboard').replaceChildren(scorePanel(ownName, ownResult, decision > 0));
  $('versusComparison').replaceChildren();
  $('versusTakeaway').textContent = '';
