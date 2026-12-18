@@ -421,6 +421,12 @@ dialog::backdrop { background: #06090be6; }
 .update-entry h3 { margin: 6px 0 8px; }
 .update-entry ul { margin: 0; padding-inline-start: 20px; }
 .update-entry li + li { margin-top: 6px; }
+#showVersus { margin-top: 12px; }
+#versusInvite { max-width: 100%; padding: 8px; background: #151b1d; color: inherit; border: 1px solid #58605b; }
+#versusCards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+#versusCards article { border: 1px solid #58605b; padding: 12px; }
+#versusResults { margin-block: 16px; }
+#versusError { color: #ffd49a; }
 </style>
 </head>
 <body>
@@ -438,6 +444,11 @@ dialog::backdrop { background: #06090be6; }
  </div>
 </header>
 <main class="shell page">
+ <button id="showVersus" class="secondary" type="button">Versus</button>
+ <section id="versusResults" aria-labelledby="versusWinner" hidden>
+  <h2 id="versusWinner"></h2>
+  <div id="versusCards"></div>
+ </section>
  <div class="page-heading">
   <h1 id="headline" tabindex="-1">Event card</h1>
   <button class="action setup-action" id="setupAdvance" type="button">Spin match types</button>
@@ -463,6 +474,27 @@ dialog::backdrop { background: #06090be6; }
   <p>New card or refresh starts a fresh run.</p>
  </details>
 </main>
+<dialog id="versusDialog" aria-labelledby="versusTitle">
+ <div class="dialoghead">
+  <h2 id="versusTitle">Versus</h2>
+  <button id="closeVersus" class="secondary" type="button">Close</button>
+ </div>
+ <div class="updates-body">
+  <div id="versusCreate">
+   <button data-mode="same" class="action" type="button">Same Card</button>
+   <button data-mode="individual" class="secondary" type="button">Individual Cards</button>
+  </div>
+  <div id="versusLobby" hidden>
+   <label for="versusInvite">Invite link</label>
+   <input id="versusInvite" type="url" readonly>
+   <button id="copyVersus" class="secondary" type="button">Copy link</button>
+   <p id="versusProgress" role="status"></p>
+   <button id="versusStart" class="action" type="button">Start round</button>
+   <button id="leaveVersus" class="secondary" type="button">Leave lobby</button>
+  </div>
+  <p id="versusError" role="status"></p>
+ </div>
+</dialog>
 <dialog id="picker" aria-labelledby="pickTitle" aria-describedby="pickMeta pickStakes">
  <div class="dialoghead">
   <div><h2 id="pickTitle">Draft a wrestler</h2><p id="pickMeta" class="meta"></p><p id="pickStakes" class="rare" hidden></p></div>
@@ -489,6 +521,14 @@ dialog::backdrop { background: #06090be6; }
   <button class="secondary" id="closeUpdates" type="button" autofocus>Close</button>
  </div>
  <div class="updates-body">
+  <article class="update-entry">
+   <time datetime="2026-12-18">December 18, 2026</time>
+   <h3>Two-player Versus</h3>
+   <ul>
+    <li>Added invite lobbies with Same Card and Individual Cards.</li>
+    <li>Refined the 2000s Kane and Shawn Michaels crops.</li>
+   </ul>
+  </article>
   <article class="update-entry">
    <time datetime="2026-12-18">December 18, 2026</time>
    <h3>Kane and Jeff Hardy portraits</h3>
@@ -1311,12 +1351,13 @@ function renderAchievements() {
 }
 
 
-const rand=n=>Math.floor(Math.random()*n);
+const rand=(n, random = Math.random)=>Math.floor(random()*n);
+let layoutRandom = Math.random;
 const FORMAT_WEIGHTS = [['S',30],['T',20],['N',18],['F',14],['C',10],['L',8]];
 const ERA_WEIGHTS = [8,12,20,24,20,16];
 
 function weightedChoice(entries) {
- let roll = Math.random() * entries.reduce((sum, [, weight]) => sum + weight, 0);
+ let roll = layoutRandom() * entries.reduce((sum, [, weight]) => sum + weight, 0);
  for (const [value, weight] of entries) {
   roll -= weight;
   if (roll < 0) return value;
@@ -1327,10 +1368,10 @@ function weightedChoice(entries) {
 function rollEra() {
  return weightedChoice(ERA_WEIGHTS.map((weight, era) => [era, weight]));
 }
-function sample(list,count){
+function sample(list,count,random = Math.random){
  const pool=[...list];
  for(let i=pool.length-1;i>0;i--){
-  const j=rand(i+1); [pool[i],pool[j]]=[pool[j],pool[i]];
+  const j=rand(i+1, random); [pool[i],pool[j]]=[pool[j],pool[i]];
  }
  return pool.slice(0,count);
 }
@@ -1344,7 +1385,8 @@ function cancelRerollHold() {
  holdTimer = null;
  delete $('reroll').dataset.holding;
 }
-function reset(){
+function reset(random = Math.random){
+ layoutRandom = random;
  eventUnlocks = [];
  cancelRerollHold();
  if($('picker').open) $('picker').close();
@@ -1451,7 +1493,7 @@ function next() {
     ? [rollEra(), rollEra()].flatMap(era => [era, era])
     : Array.from({length: size}, rollEra);
    segment.slots = eras.map(era => ({era, pick: null}));
-   segment.rare = Boolean(segment.number && Math.random() < RULES.titleChance &&
+   segment.rare = Boolean(segment.number && layoutRandom() < RULES.titleChance &&
     eras.some(era => roster[era].some(wrestler => wrestler.wins.includes(winCategory(segment.format)))));
   }
   phase = 'draft';
@@ -1460,6 +1502,12 @@ function next() {
    setTimeout(() => { delete document.body.dataset.reveal; }, 950);
   }
  } else if (phase === 'draft' && allSlots().every(slot => slot.pick)) {
+  if (versus?.round) {
+   if (versus.locked || $('advance').disabled) return;
+   $('advance').disabled = true;
+   saveVersus('lock');
+   return;
+  }
   phase = 'result';
   recordAchievements();
   render();
@@ -1474,6 +1522,17 @@ function next() {
 }
 
 function drawPool(slot, previous = []) {
+ if (versus?.round) {
+  const key = versus.seed + ':slot:' + allSlots().indexOf(slot);
+  const order = sample(roster[slot.era], roster[slot.era].length, seededRandom(key));
+  const offset = (slot.roll ?? 0) * 8;
+  const offers = order.slice(offset, offset + 8);
+  if (offers.every(wrestler => booked(wrestler.id))) {
+   const available = order.find(wrestler => !booked(wrestler.id));
+   if (available) offers.push(available);
+  }
+  return offers;
+ }
  const excluded = new Set(previous.map(wrestler => wrestler.id));
  return sample(roster[slot.era].filter(wrestler => !booked(wrestler.id) && !excluded.has(wrestler.id)), 8);
 }
@@ -1484,7 +1543,7 @@ function showPool(segment, index) {
  active = {slot, segment, index, pool: drawPool(slot)};
  renderPicker();
  $('picker').showModal();
- $('options').querySelector('button').focus();
+ ($('options').querySelector('button:enabled') || $('reroll')).focus();
 }
 
 function stakesLabel(segment) {
@@ -1505,7 +1564,8 @@ function renderPicker() {
  for (const wrestler of pool) {
   const button = document.createElement('button');
   button.type = 'button';
-  button.append(portrait(wrestler, false), slotCopy(wrestler.name));
+  button.disabled = Boolean(versus?.round && booked(wrestler.id));
+  button.append(portrait(wrestler, false), slotCopy(wrestler.name, button.disabled ? 'Already booked' : undefined));
   button.onclick = () => {
    if (active?.slot !== slot || slot.pick || booked(wrestler.id)) return;
    cancelRerollHold();
@@ -1516,6 +1576,7 @@ function renderPicker() {
    active = null;
    $('picker').close();
    render(slot);
+   if (versus?.round) saveVersus('save');
    (document.querySelector('.slot:enabled') || $('advance')).focus();
   };
   $('options').append(button);
@@ -1534,9 +1595,13 @@ function startRerollHold() {
    finalRerollMatch = current.segment.number;
    finalRerollBeforeOpener = segments.find(segment => segment.number === 1).slots.some(slot => !slot.pick);
   }
+  if (versus?.round) {
+   current.slot.roll = (current.slot.roll ?? 0) + 1;
+   saveVersus('save');
+  }
   current.pool = drawPool(current.slot, current.pool);
   renderPicker();
-  if (!rerolls) $('options').querySelector('button').focus();
+  if (!rerolls) ($('options').querySelector('button:enabled') || $('reroll')).focus();
  }, REROLL_HOLD_MS);
 }
 
@@ -1560,12 +1625,12 @@ function recap(s,index){
 const PORTRAIT_TUNING = [
  [2, 'kane', '15%', 1, 1],
  [3, 'jeff-hardy', '15%', 1, 1],
- [3, 'kane', '11%', 1, 1],
+ [3, 'kane', '7%', 1.1, 1],
  [1, 'ted-dibiase', '9%', 1.13, 1],
  [3, 'triple-h', null, 1, 1.16],
  [3, 'john-cena', '11%', 1.08, 1],
  [3, 'batista', '15%', 1.15, 1],
- [3, 'shawn-michaels', '9%', 1.13, 1],
+ [3, 'shawn-michaels', '15%', 1.13, 1],
  [3, 'randy-orton', '9%', 1.13, 1],
  [3, 'eddie-guerrero', '15%', 1.28, 1],
  [4, 'roman-reigns', '0%', 1, 1],
@@ -1975,6 +2040,10 @@ function render(revealedSlot) {
  $('progress').value = complete;
  $('advance').textContent = {formats:'Spin match types',eras:'Reveal eras',draft:'Score event',result:'Book another event'}[phase];
  $('advance').disabled = inDraft && complete < slots.length;
+ if (versus?.round) {
+  $('advance').textContent = phase === 'result' ? 'Lobby' : versus.locked ? 'Waiting for opponent' : 'Lock card';
+  $('advance').disabled = inDraft && (complete < slots.length || versus.locked);
+ }
  $('card').replaceChildren(...segments.map((segment, index) => renderSegment(segment, index, result, revealedSlot)));
 }
 
@@ -1996,8 +2065,14 @@ $('setupAdvance').onclick = () => {
  next();
  if (phase === 'draft') document.querySelector('.slot:enabled')?.focus();
 };
-$('advance').onclick = next;
-$('reset').onclick = reset;
+$('advance').onclick = () => {
+ if (versus?.round && phase === 'result') $('versusDialog').showModal();
+ else next();
+};
+$('reset').onclick = () => {
+ if (versus) $('versusDialog').showModal();
+ else reset();
+};
 $('picker').addEventListener('cancel', event => event.preventDefault());
 const rerollButton = $('reroll');
 for (const event of ['contextmenu', 'selectstart']) {
@@ -2021,5 +2096,195 @@ rerollButton.addEventListener('keyup', event => {
  if (event.key === ' ' || event.key === 'Enter') cancelRerollHold();
 });
 window.addEventListener('blur', cancelRerollHold);
+const VERSUS_RELEASE = 'versus-2026-12-18-v1';
+const SUPABASE_URL = 'https://gihyamrindgviskzpzgt.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_q5_XXBm4do46adZ_Ndz8XA_rboxFv16';
+let versus, versusClient, versusPoll;
+let versusWork = Promise.resolve();
+
+function seededRandom(key) {
+ let state = 2166136261;
+ for (const char of key) state = Math.imul(state ^ char.charCodeAt(0), 16777619);
+ return () => {
+  state = (state + 0x6d2b79f5) | 0;
+  let value = Math.imul(state ^ state >>> 15, state | 1);
+  value ^= value + Math.imul(value ^ value >>> 7, value | 61);
+  return ((value ^ value >>> 14) >>> 0) / 4294967296;
+ };
+}
+
+async function requestRoom(action, code, payload) {
+ if (!versusClient) {
+  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+  versusClient = createClient(SUPABASE_URL, SUPABASE_KEY);
+ }
+ const {data: {session}, error: sessionError} = await versusClient.auth.getSession();
+ if (sessionError) throw sessionError;
+ if (!session) {
+  const {error} = await versusClient.auth.signInAnonymously();
+  if (error) throw error;
+ }
+ const {data, error} = await versusClient.rpc('ring_draft_room', {
+  action, room_code: code, payload: {...payload, version: VERSUS_RELEASE}
+ });
+ if (error) throw error;
+ return data;
+}
+
+function roomAction(action, payload = {}, code = versus?.code ?? null) {
+ const run = async () => {
+  if (['status','save','lock','start'].includes(action) && versus?.code !== code) return;
+  try {
+   const room = await requestRoom(action, code, payload);
+   if (['status','save','lock','start'].includes(action) && versus?.code !== code) return;
+   showRoom(room);
+   $('versusError').textContent = '';
+  } catch (error) {
+   $('versusError').textContent = error.message || 'Could not reach the lobby. Try again.';
+   if (action === 'lock' || action === 'save') {
+    render();
+    $('status').textContent = error.message || 'Could not save to the lobby. Try again.';
+   }
+  }
+ };
+ versusWork = versusWork.then(run);
+ return versusWork;
+}
+
+function restoreCard(seed, draft) {
+ reset(seededRandom(seed + ':layout'));
+ next();
+ next();
+ for (const [key, id] of draft.picks ?? []) {
+  const slot = allSlots()[key];
+  if (slot) slot.pick = roster[slot.era].find(wrestler => wrestler.id === id) ?? null;
+ }
+ for (const [key, roll] of draft.rolls ?? []) {
+  if (allSlots()[key]) allSlots()[key].roll = roll;
+ }
+ rerolls = REROLL_LIMIT - (draft.rolls ?? []).reduce((sum, [, roll]) => sum + roll, 0);
+ for (const segment of segments.filter(segment => segment.number)) {
+  if (segment.slots.some(slot => slot.pick)) segment.backdropIndex = segment.number % MATCH_BACKDROPS.length;
+ }
+}
+
+function draftState() {
+ const slots = allSlots();
+ return {
+  picks: slots.flatMap((slot, index) => slot.pick ? [[index, slot.pick.id]] : []),
+  rolls: slots.flatMap((slot, index) => slot.roll ? [[index, slot.roll]] : [])
+ };
+}
+
+function saveVersus(action) {
+ return roomAction(action, {round: versus.round, draft: draftState()});
+}
+
+function showRoom(room) {
+ const newRound = room.round && (versus?.round !== room.round || versus?.code !== room.code);
+ const newlyRevealed = room.otherDraft && !versus?.otherDraft;
+ const newlyLocked = room.locked && !versus?.locked;
+ versus = room;
+ if (newRound) {
+  $('versusDialog').close();
+  restoreCard(room.seed, room.draft);
+ }
+ const url = new URL(location.href);
+ url.searchParams.set('lobby', room.code);
+ history.replaceState(null, '', url);
+ $('versusLobby').hidden = false;
+ $('versusInvite').value = url.href;
+ $('versusCreate').hidden = true;
+ $('versusStart').hidden = !room.host || !room.ready || (room.round > 0 && !room.otherDraft);
+ $('versusStart').textContent = room.round ? 'Rematch' : 'Start round';
+ $('versusProgress').textContent = room.round
+  ? room.otherLocked ? 'Opponent locked in' : 'Opponent · ' + room.otherCount + ' booked'
+  : room.ready ? 'Both players joined' : 'Waiting for your opponent';
+ if (newlyRevealed || (newRound && room.otherDraft)) revealVersus();
+ else if (newRound || newlyLocked) render();
+ if (!versusPoll) versusPoll = setInterval(() => {
+  if (versus && !versusPolling) {
+   versusPolling = true;
+   roomAction('status').finally(() => { versusPolling = false; });
+  }
+ }, 2000);
+}
+let versusPolling = false;
+
+function revealVersus() {
+ const own = segments;
+ const ownRerolls = rerolls;
+ const ownResult = shareSnapshot();
+ restoreCard(versus.otherSeed, versus.otherDraft);
+ const opponent = allSlots().every(slot => slot.pick) ? shareSnapshot() : null;
+ segments = own;
+ rerolls = ownRerolls;
+ phase = 'result';
+ render();
+ const comparison = opponent && ((ownResult.stars - opponent.stars) || (ownResult.power - opponent.power));
+ $('versusWinner').textContent = !opponent ? 'Opponent card could not be scored'
+  : comparison > 0 ? 'You win' : comparison < 0 ? 'Your opponent wins' : 'Draw';
+ $('versusCards').replaceChildren(...[[ownResult, 'Your card'], [opponent, 'Opponent card']].flatMap(([card, label]) => {
+  if (!card) return [];
+  const article = document.createElement('article');
+  const heading = document.createElement('h3');
+  heading.textContent = label + ' · ' + card.stars.toFixed(2) + ' ★ · ' + formatPower(card.power);
+  article.append(heading);
+  for (const row of card.rows) {
+   const line = document.createElement('p');
+   line.textContent = row.title + ' · ' + row.groups.map(group => group.join(' & ')).join(row.versus || row.tag ? ' vs ' : ' / ');
+   article.append(line);
+  }
+  return [article];
+ }));
+ $('versusResults').hidden = false;
+}
+
+$('showVersus').onclick = () => $('versusDialog').showModal();
+$('closeVersus').onclick = () => $('versusDialog').close();
+$('versusCreate').onclick = event => {
+ const mode = event.target.dataset.mode;
+ if (!mode) return;
+ const buttons = [...$('versusCreate').querySelectorAll('button')];
+ buttons.forEach(button => { button.disabled = true; });
+ roomAction('create', {mode}).finally(() => buttons.forEach(button => { button.disabled = false; }));
+};
+$('versusStart').onclick = async () => {
+ $('versusStart').disabled = true;
+ await roomAction('start');
+ $('versusStart').disabled = false;
+};
+$('copyVersus').onclick = async () => {
+ try {
+  await navigator.clipboard.writeText($('versusInvite').value);
+  $('copyVersus').textContent = 'Copied';
+ } catch {
+  $('versusInvite').select();
+ }
+};
+$('leaveVersus').onclick = () => {
+ clearInterval(versusPoll);
+ versusPoll = null;
+ versus = null;
+ const url = new URL(location.href);
+ url.searchParams.delete('lobby');
+ history.replaceState(null, '', url);
+ $('versusLobby').hidden = true;
+ $('versusResults').hidden = true;
+ $('versusCreate').hidden = false;
+ $('versusError').textContent = '';
+ $('versusDialog').close();
+ reset();
+};
+
+const inviteCode = new URL(location.href).searchParams.get('lobby');
+if (inviteCode) {
+ $('versusDialog').showModal();
+ $('versusCreate').hidden = true;
+ roomAction('join', {}, inviteCode).then(() => {
+  if (!versus) $('versusCreate').hidden = false;
+ });
+}
+
 reset();
 </script></body></html>
