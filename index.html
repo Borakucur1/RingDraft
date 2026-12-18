@@ -439,7 +439,7 @@ dialog::backdrop { background: #06090be6; }
 .versus-verdict { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:clamp(16px,4vw,36px); background:linear-gradient(110deg,#29361a,#101719 70%); border:1px solid #4b5c36; }
 #versusWinner { margin:0; font-size:clamp(2rem,6vw,4.4rem); color:#d4ff34; }
 #versusCall { margin:.4em 0; }
-#versusMargin, #versusTakeaway { color:#d4ff34; }
+#versusTakeaway { color:#d4ff34; }
 #versusScoreboard { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:12px; margin-block:12px; }
 .versus-score { min-width:0; display:grid; gap:4px; text-align:center; padding:14px 6px; border:1px solid #424d4e; background:#151c1e; }
 .versus-score strong { font-size:clamp(1.5rem,5vw,3rem); }
@@ -451,17 +451,52 @@ dialog::backdrop { background: #06090be6; }
 .versus-comparison-row h3 { grid-column:1/-1; color:#d4ff34; }
 .versus-comparison-row small { display:block; color:#bdc8c7; }
 .versus-comparison-row p { margin-top:6px; overflow-wrap:anywhere; }
-#versusFullCards { margin-top:16px; }
-#versusFullCards details + details { margin-top:8px; }
 .creator-credit {
   margin: 4px 0 0;
   color: #dce5dc;
   font: 600 .88rem/1.25 system-ui, sans-serif;
 }
 .creator-credit strong { color: #d4ff34; }
-#versusResults .creator-credit { margin-bottom: 12px; }
 .dialoghead > div { min-width: 0; }
+
+#versusCreate button.mode-card {
+ --mode-color:#d4ff34;
+ min-width:0;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ padding:clamp(14px,3vw,22px);
+ border:1px solid color-mix(in srgb,var(--mode-color) 40%,#354046);
+ background:radial-gradient(ellipse at top left,color-mix(in srgb,var(--mode-color) 19%,#131b20),#131b20 72%);
+ font:400 1rem/1.4 Inter,system-ui,sans-serif;
+ color:#f2f3ee;
+ text-transform:none;
+}
+#versusCreate button.mode-card[data-mode="individual"] { --mode-color:#91d5ff; }
+#versusCreate button.mode-card:is(:hover,:focus-visible) { border-color:var(--mode-color); background-color:#202b32; outline:2px solid var(--mode-color); outline-offset:2px; }
+#versusCreate .mode-card strong { font:800 clamp(1.45rem,4vw,2.5rem)/1 "Barlow Condensed",system-ui,sans-serif; }
+#versusCreate .mode-card .mode-action { color:var(--mode-color); font-weight:800; margin-top:8px; }
+.mode-preview { display:flex; gap:7px; margin-bottom:5px; color:var(--mode-color); }
+.mode-preview i { width:44px; height:28px; border:1px solid currentColor; border-radius:3px; background:linear-gradient(currentColor,currentColor) 6px 7px/21px 2px no-repeat,linear-gradient(currentColor,currentColor) 6px 14px/16px 2px no-repeat; }
+[data-mode="individual"] .mode-preview i:last-child { transform:translateY(4px); background-size:12px 2px,26px 2px; }
+.versus-name-field { grid-column:1/-1; display:grid; gap:5px; font:600 .95rem Inter,system-ui,sans-serif; }
+.versus-name-field input { width:100%; padding:10px; background:#151b1d; color:inherit; border:1px solid #58605b; border-radius:4px; font:inherit; }
+#versusJoinForm { display:grid; gap:12px; justify-items:start; }
+#versusJoinForm .versus-name-field { width:min(100%,340px); }
+#versusMatchup { overflow-wrap:anywhere; }
+.versus-verdict { padding:12px 4px; background:none; border:0; justify-content:center; text-align:center; }
+#versusWinner { font:800 clamp(1.25rem,4vw,1.85rem)/1.15 Inter,system-ui,sans-serif; color:#f2f3ee; overflow-wrap:anywhere; }
+#versusRound { text-align:center; color:#d4ff34; overflow-wrap:anywhere; }
+.versus-score > span { font:800 clamp(1rem,4vw,2rem)/1.1 "Barlow Condensed",system-ui,sans-serif; overflow-wrap:anywhere; }
+.versus-score button { justify-self:center; white-space:normal; margin-top:5px; font:700 .85rem/1.2 Inter,system-ui,sans-serif; }
+#versusRoundHistory { margin-top:12px; }
+#versusRoundHistory li { margin:6px 0; overflow-wrap:anywhere; }
+@media (max-width:560px) {
+ #versusCreate { grid-template-columns:minmax(0,1fr); }
+ #versusScoreboard { gap:5px; }
+ .versus-score { padding-inline:4px; }
+}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
 <body>
 <div class="arena" aria-hidden="true"></div>
@@ -482,17 +517,19 @@ dialog::backdrop { background: #06090be6; }
   <button id="showSolo" class="secondary" type="button" aria-pressed="true">Solo Draft</button>
   <button id="showVersus" class="secondary" type="button" aria-pressed="false">Versus</button>
  </nav>
+ <p id="versusConnection" role="status" hidden>Reconnecting to the lobby…</p>
  <p id="versusDraftStatus" class="versus-draft-status" role="status" hidden></p>
  <section id="versusResults" aria-labelledby="versusWinner" hidden>
-  <div class="versus-verdict">
-   <div><h2 id="versusWinner" tabindex="-1"></h2><p class="creator-credit">Game created by <strong>Bora Kucur</strong></p><p id="versusCall"></p><p id="versusMargin"></p></div>
-   <button id="versusRematch" class="action" type="button">Rematch</button>
-   <p id="versusRematchWait" hidden>Waiting for host to start a rematch</p>
-  </div>
+  <p id="versusRound"></p>
   <div id="versusScoreboard"></div>
+  <div class="versus-verdict">
+   <div><h2 id="versusWinner" tabindex="-1"></h2><p id="versusCall"></p></div>
+   <button id="versusRematch" class="action" type="button">Request Rematch</button>
+   <p id="versusRematchWait" role="status" hidden></p>
+  </div>
   <p id="versusTakeaway"></p>
   <div id="versusComparison" aria-label="Segment comparison"></div>
-  <div id="versusFullCards"></div>
+  <details id="versusRoundHistory"><summary>Round history</summary><ol id="versusHistory"></ol></details>
  </section>
  <div class="page-heading" id="eventHeading">
   <div><h1 id="headline" tabindex="-1">Event card</h1><p class="creator-credit">Game created by <strong>Bora Kucur</strong></p></div>
@@ -527,11 +564,18 @@ dialog::backdrop { background: #06090be6; }
  </div>
  <div class="updates-body">
   <div id="versusCreate">
-   <button data-mode="same" class="secondary" type="button"><strong>Same Card</strong><span>Start with shared match types, eras, and wrestler offers.</span></button>
-   <button data-mode="individual" class="secondary" type="button"><strong>Individual Cards</strong><span>Draft from independently generated matches and wrestler offers.</span></button>
+   <label class="versus-name-field">Your display name <input id="versusHostName" type="text" maxlength="24" required autocomplete="nickname"></label>
+   <button data-mode="same" class="mode-card" type="button"><span class="mode-preview" aria-hidden="true"><i></i><i></i></span><strong>Same Card</strong><span>Both players start with the same matches, eras, and wrestler offers.</span><span class="mode-action">Create lobby →</span></button>
+   <button data-mode="individual" class="mode-card" type="button"><span class="mode-preview" aria-hidden="true"><i></i><i></i></span><strong>Individual Cards</strong><span>Each player drafts from their own matches, eras, and wrestler offers.</span><span class="mode-action">Create lobby →</span></button>
   </div>
+  <form id="versusJoinForm" hidden>
+   <p id="versusChallenge"></p>
+   <label class="versus-name-field">Your display name <input id="versusGuestName" type="text" maxlength="24" required autocomplete="nickname"></label>
+   <button class="action" type="submit">Join lobby</button>
+  </form>
   <div id="versusLobby" hidden>
    <h3 id="versusMode"></h3>
+   <p id="versusMatchup"></p>
    <div class="versus-seats">
     <div><strong>Host</strong><span id="versusHostSeat"></span></div>
     <div><strong>Challenger</strong><span id="versusGuestSeat"></span></div>
@@ -548,6 +592,20 @@ dialog::backdrop { background: #06090be6; }
   </div>
   <p id="versusError" role="status"></p>
  </div>
+</dialog>
+<dialog id="versusRematchDialog" aria-labelledby="versusRematchTitle">
+ <div class="dialoghead"><h2 id="versusRematchTitle">Rematch request</h2></div>
+ <div class="updates-body">
+  <p id="versusRematchRequest"></p>
+  <div><button id="versusAccept" class="action" type="button">Accept</button>
+   <button id="versusDecline" class="secondary" type="button">Decline</button></div>
+  <p id="versusRematchError" role="status"></p>
+ </div>
+</dialog>
+<dialog id="versusClosedDialog" aria-labelledby="versusClosedTitle">
+ <div class="dialoghead"><div><h2 id="versusClosedTitle">Lobby closed</h2><p class="creator-credit">Game created by <strong>Bora Kucur</strong></p></div></div>
+ <div class="updates-body"><p id="versusClosedMessage"></p>
+  <button id="versusBackHome" class="action" type="button">Back to Home</button></div>
 </dialog>
 <dialog id="picker" aria-labelledby="pickTitle" aria-describedby="pickMeta pickStakes">
  <div class="dialoghead">
@@ -575,6 +633,14 @@ dialog::backdrop { background: #06090be6; }
   <button class="secondary" id="closeUpdates" type="button" autofocus>Close</button>
  </div>
  <div class="updates-body">
+  <article class="update-entry">
+   <time datetime="2026-12-18">December 18, 2026</time>
+   <h3>Versus series and rematches</h3>
+   <ul>
+    <li>Added player names, mutual rematch confirmation, series records, and lobby exit notices.</li>
+    <li>Redesigned the Versus mode picker and made both results cards available as share-style posters.</li>
+   </ul>
+  </article>
   <article class="update-entry">
    <time datetime="2026-12-18">December 18, 2026</time>
    <h3>Creator credit</h3>
@@ -2008,7 +2074,11 @@ function clearSharePoster() {
 
 function openShareResults() {
  if (phase !== 'result') return;
- const snapshot = shareSnapshot();
+ openCardPoster(shareSnapshot());
+}
+
+function openCardPoster(snapshot, playerName) {
+ $('shareTitle').textContent = playerName ? playerName + '’s card' : 'Share results';
  const dialog = $('shareResultsDialog');
  clearSharePoster();
  const summary = $('shareSummary');
@@ -2178,7 +2248,7 @@ rerollButton.addEventListener('keyup', event => {
  if (event.key === ' ' || event.key === 'Enter') cancelRerollHold();
 });
 window.addEventListener('blur', cancelRerollHold);
-const VERSUS_RELEASE = 'versus-2026-12-18-v2';
+const VERSUS_RELEASE = 'versus-2026-12-18-v3';
 const SUPABASE_URL = 'https://gihyamrindgviskzpzgt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_q5_XXBm4do46adZ_Ndz8XA_rboxFv16';
 let versus, versusClient, versusPoll;
@@ -2214,19 +2284,36 @@ async function requestRoom(action, code, payload) {
 }
 
 function roomAction(action, payload = {}, code = versus?.code ?? null) {
+ const entering = ['create','join','resume'].includes(action);
  const run = async () => {
-  if (['status','save','lock','start'].includes(action) && versus?.code !== code) return;
+  if (!entering && versus?.code !== code) return;
   try {
    const room = await requestRoom(action, code, payload);
-   if (['status','save','lock','start'].includes(action) && versus?.code !== code) return;
-   showRoom(room);
-   $('versusError').textContent = '';
+   if (!entering && versus?.code !== code) return;
+   if (room.closed) {
+    if (room.selfClosed && room.reason === 'left') resetLobby();
+    else closeVersusLobby(room);
+   } else if (room.inviteHost !== undefined) {
+    $('versusChallenge').textContent = (room.inviteHost || 'Your opponent') + ' invited you to ' +
+     (room.mode === 'same' ? 'Same Card' : 'Individual Cards') + '.';
+    $('versusJoinForm').hidden = false;
+   } else {
+    showRoom(room);
+   }
+   if (action !== 'status') $('versusError').textContent = '';
   } catch (error) {
-   $('versusError').textContent = error.message || 'Could not reach the lobby. Try again.';
+   const message = error.message || 'Could not reach the lobby. Try again.';
+   if (action === 'status') {
+    $('versusConnection').hidden = false;
+    return;
+   }
+   $('versusError').textContent = message;
+   if (action.endsWith('_rematch')) $('versusRematchError').textContent = message;
    if (action === 'lock' || action === 'save') {
     render();
-    $('status').textContent = error.message || 'Could not save to the lobby. Try again.';
+    $('status').textContent = message;
    }
+   if (action === 'request_rematch' && !$('versusDialog').open) $('versusDialog').showModal();
   }
  };
  versusWork = versusWork.then(run);
@@ -2259,7 +2346,12 @@ function draftState() {
 }
 
 function saveVersus(action) {
- return roomAction(action, {round: versus.round, draft: draftState()});
+ const draft = draftState();
+ if (action === 'lock') {
+  const {stars, power} = eventScore();
+  draft.score = {stars, power};
+ }
+ return roomAction(action, {round: versus.round, draft});
 }
 
 function showRoom(room) {
@@ -2278,18 +2370,19 @@ function showRoom(room) {
  $('versusLobby').hidden = false;
  $('versusInvite').value = url.href;
  $('versusCreate').hidden = true;
- $('versusStart').hidden = !room.host || !room.ready || (room.round > 0 && !room.otherDraft);
- $('versusStart').textContent = room.round ? 'Rematch' : 'Start round';
+ $('versusStart').hidden = !room.host || !room.ready || room.round > 0;
  $('versusMode').textContent = room.mode === 'same' ? 'Same Card' : 'Individual Cards';
- $('versusHostSeat').textContent = room.host ? 'You' : 'Joined';
- $('versusGuestSeat').textContent = !room.ready ? 'Open seat' : room.host ? 'Joined' : 'You';
+ $('versusJoinForm').hidden = true;
+ $('versusHostSeat').textContent = room.hostName + (room.host ? ' (you)' : '');
+ $('versusGuestSeat').textContent = !room.ready ? 'Open seat' : room.guestName + (room.host ? '' : ' (you)');
+ $('versusMatchup').textContent = room.ready ? room.hostName + ' vs ' + room.guestName : '';
+ $('versusConnection').hidden = true;
  $('versusInviteRow').hidden = room.ready;
- $('versusRematch').hidden = !room.host;
- $('versusRematchWait').hidden = room.host;
- $('versusProgress').textContent = room.round
-  ? room.otherDraft ? (room.host ? 'Ready for a rematch' : 'Waiting for host to start a rematch')
+ $('versusProgress').textContent = room.reconnecting ? 'Reconnecting ' + opponentName(room) + '…'
+  : room.round ? room.otherDraft ? 'Round complete'
    : room.otherLocked ? 'Opponent locked in' : 'Opponent · ' + room.otherCount + ' booked'
   : room.ready ? (room.host ? 'Both players joined' : 'Waiting for host to start') : 'Waiting for your opponent';
+ updateRematch(room);
  updateVersusProgress();
  if (newlyRevealed || (newRound && room.otherDraft)) revealVersus();
  else if (newRound || newlyLocked) render();
@@ -2309,8 +2402,9 @@ function updateVersusProgress() {
  const slots = allSlots();
  const own = slots.filter(slot => slot.pick).length;
  const other = versus.mode === 'same' ? versus.otherCount + '/' + slots.length : versus.otherCount;
- const message = 'You · ' + own + '/' + slots.length + ' booked' + (versus.locked ? ' · Locked' : '') +
-  '    |    Opponent · ' + other + ' booked' + (versus.otherLocked ? ' · Locked' : '');
+ const message = playerName(versus) + ' · ' + own + '/' + slots.length + ' booked' + (versus.locked ? ' · Locked' : '') +
+  '    |    ' + opponentName(versus) + ' · ' + (versus.reconnecting ? 'Reconnecting…' :
+   other + ' booked' + (versus.otherLocked ? ' · Locked' : ''));
  if (banner.textContent !== message) banner.textContent = message;
 }
 
@@ -2336,8 +2430,12 @@ function versusElement(tag, value, className) {
 function scorePanel(label, card, won) {
  const panel = document.createElement('div');
  panel.className = 'versus-score' + (won ? ' versus-score--winner' : '');
+ const view = versusElement('button', 'View card', 'secondary');
+ view.type = 'button';
+ view.setAttribute('aria-label', 'View ' + label + '’s card');
+ view.onclick = () => openCardPoster(card, label);
  panel.append(versusElement('span', label), versusElement('strong', card.stars.toFixed(2) + ' ★'),
-  versusElement('small', 'Power ' + formatPower(card.power)));
+  versusElement('small', 'Power ' + formatPower(card.power)), view);
  return panel;
 }
 
@@ -2346,7 +2444,6 @@ function revealVersus() {
  const ownRerolls = rerolls;
  const ownResult = shareSnapshot();
  restoreCard(versus.otherSeed, versus.otherDraft);
- const opponentSegments = segments;
  const opponent = allSlots().every(slot => slot.pick) ? shareSnapshot() : null;
  segments = own;
  rerolls = ownRerolls;
@@ -2355,19 +2452,20 @@ function revealVersus() {
  const starDelta = opponent ? Math.round((ownResult.stars - opponent.stars) * 100) : 0;
  const powerDelta = opponent ? Math.round((ownResult.power - opponent.power) * 100) / 100 : 0;
  const decision = starDelta || powerDelta;
+ const ownName = playerName(versus);
+ const otherName = opponentName(versus);
+ const winner = decision > 0 ? ownName : otherName;
  $('versusWinner').textContent = !opponent ? 'Opponent card could not be scored'
-  : decision > 0 ? 'You win' : decision < 0 ? 'Your opponent wins' : 'Draw';
- $('versusScoreboard').replaceChildren(scorePanel('Your card', ownResult, decision > 0));
+  : starDelta ? winner + ' wins by ' + (Math.abs(starDelta) / 100).toFixed(2) + ' ★'
+  : powerDelta ? winner + ' wins on Power by ' + Math.abs(powerDelta) : 'Draw';
+ $('versusScoreboard').replaceChildren(scorePanel(ownName, ownResult, decision > 0));
  $('versusComparison').replaceChildren();
- $('versusFullCards').replaceChildren();
  $('versusTakeaway').textContent = '';
  $('versusCall').textContent = opponent ? versusCall(Math.abs(starDelta), Math.abs(powerDelta)) : '';
- $('versusMargin').textContent = starDelta ? 'Won by ' + (Math.abs(starDelta) / 100).toFixed(2) + ' ★'
-  : powerDelta ? 'Won on Power by ' + Math.abs(powerDelta) + ' points' : '';
 
  if (opponent) {
   $('versusScoreboard').append(versusElement('span', 'VS', 'versus-score-divider'),
-   scorePanel('Opponent card', opponent, decision < 0));
+   scorePanel(otherName, opponent, decision < 0));
   let leadingSegment;
   let largestEdge = 0;
   for (const number of [1, 2, 0, 3]) {
@@ -2382,47 +2480,112 @@ function revealVersus() {
    const row = document.createElement('div');
    row.className = 'versus-comparison-row';
    row.append(versusElement('h3', label));
-   for (const [card, owner] of [[first, 'You'], [second, 'Opponent']]) {
+   for (const [card, owner] of [[first, ownName], [second, otherName]]) {
     const side = document.createElement('div');
-    const lineup = card.groups.map(group => group.join(' & ')).join(card.tag || card.versus ? ' vs ' : ' / ');
-    side.append(versusElement('strong', owner + ' · ' + shareScore(card.score)),
-     versusElement('small', card.title.split(' · ').at(-1) + (card.rare ? ' · ' + card.rare : '')),
-     versusElement('p', lineup));
+    side.append(versusElement('small', owner), versusElement('strong', shareScore(card.score)));
     row.append(side);
    }
    $('versusComparison').append(row);
   }
   if (leadingSegment) $('versusTakeaway').textContent = leadingSegment + ' gave the winner their biggest weighted scoring edge.';
  }
- for (const [card, title] of [[own, 'Your full card'], [opponent ? opponentSegments : null, 'Opponent’s full card']]) {
-  if (!card) continue;
-  const details = document.createElement('details');
-  details.append(versusElement('summary', title), ...card.map((segment, index) => renderSegment(segment, index, true)));
-  $('versusFullCards').append(details);
- }
+ renderSeries(versus);
  $('versusResults').hidden = false;
  render();
  $('versusWinner').focus({preventScroll:true});
  window.scrollTo(0, 0);
 }
 
+function playerName(room) {
+ return (room.host ? room.hostName : room.guestName) || 'You';
+}
+
+function opponentName(room) {
+ return (room.host ? room.guestName : room.hostName) || 'Opponent';
+}
+
+function renderSeries(room) {
+ let hostWins = 0;
+ let guestWins = 0;
+ let draws = 0;
+ const rows = (room.history ?? []).map(entry => {
+  const delta = entry.host.stars - entry.guest.stars || entry.host.power - entry.guest.power;
+  if (delta > 0) hostWins++;
+  else if (delta < 0) guestWins++;
+  else draws++;
+  const verdict = delta > 0 ? room.hostName + ' wins' : delta < 0 ? room.guestName + ' wins' : 'Draw';
+  const tieBreak = entry.host.stars === entry.guest.stars && delta
+   ? ' · Power ' + entry.host.power + '–' + entry.guest.power : '';
+  return versusElement('li', 'Round ' + entry.round + ' · ' + verdict + ' · ' +
+   entry.host.stars.toFixed(2) + '–' + entry.guest.stars.toFixed(2) + ' ★' + tieBreak);
+ });
+ $('versusHistory').replaceChildren(...rows);
+ $('versusRoundHistory').hidden = rows.length === 0;
+ $('versusRound').textContent = 'Round ' + room.round + ' · ' + room.hostName + ' ' +
+  hostWins + '–' + guestWins + ' ' + room.guestName + (draws ? ' · ' + draws + (draws === 1 ? ' draw' : ' draws') : '');
+}
+
+function updateRematch(room) {
+ const incoming = room.rematch === 'received';
+ const pending = room.rematch === 'sent';
+ const prompt = $('versusRematchDialog');
+ $('versusRematch').hidden = pending || incoming;
+ $('versusRematchWait').hidden = !pending && room.rematch !== 'declined';
+ $('versusRematchWait').textContent = pending ? 'Waiting for ' + opponentName(room) + ' to respond'
+  : opponentName(room) + ' declined the rematch';
+ if (incoming && !prompt.open && !$('shareResultsDialog').open) {
+  $('versusRematchRequest').textContent = opponentName(room) + ' wants a rematch.';
+  $('versusRematchError').textContent = '';
+  prompt.showModal();
+ } else if (!incoming && prompt.open) prompt.close();
+}
+
+function submitRematch(action, buttons) {
+ buttons.forEach(button => { button.disabled = true; });
+ return roomAction(action, {round: versus.round}).finally(() => {
+  buttons.forEach(button => { button.disabled = false; });
+ });
+}
+
 $('showVersus').onclick = () => $('versusDialog').showModal();
 $('showSolo').onclick = () => {
  if (versus) $('leaveVersus').click();
 };
-$('versusRematch').onclick = async () => {
- $('versusRematch').disabled = true;
- await roomAction('start');
- $('versusRematch').disabled = false;
- if (!$('versusResults').hidden && $('versusError').textContent) $('versusDialog').showModal();
-};
+$('versusRematch').onclick = () => submitRematch('request_rematch', [$('versusRematch')]);
+const rematchButtons = [$('versusAccept'), $('versusDecline')];
+$('versusAccept').onclick = () => submitRematch('accept_rematch', rematchButtons);
+$('versusDecline').onclick = () => submitRematch('decline_rematch', rematchButtons);
+$('versusRematchDialog').addEventListener('cancel', event => {
+ event.preventDefault();
+ if (!$('versusDecline').disabled) $('versusDecline').click();
+});
 $('closeVersus').onclick = () => $('versusDialog').close();
 $('versusCreate').onclick = event => {
- const mode = event.target.dataset.mode;
+ const mode = event.target.closest('button[data-mode]')?.dataset.mode;
  if (!mode) return;
+ const input = $('versusHostName');
+ const name = input.value.trim();
+ if (!name) {
+  input.value = '';
+  input.reportValidity();
+  return;
+ }
  const buttons = [...$('versusCreate').querySelectorAll('button')];
  buttons.forEach(button => { button.disabled = true; });
- roomAction('create', {mode}).finally(() => buttons.forEach(button => { button.disabled = false; }));
+ roomAction('create', {mode, name}).finally(() => buttons.forEach(button => { button.disabled = false; }));
+};
+$('versusJoinForm').onsubmit = event => {
+ event.preventDefault();
+ const input = $('versusGuestName');
+ const name = input.value.trim();
+ if (!name) {
+  input.value = '';
+  input.reportValidity();
+  return;
+ }
+ const button = event.submitter || $('versusJoinForm').querySelector('button');
+ button.disabled = true;
+ roomAction('join', {name}, inviteCode).finally(() => { button.disabled = false; });
 };
 $('versusStart').onclick = async () => {
  $('versusStart').disabled = true;
@@ -2437,28 +2600,59 @@ $('copyVersus').onclick = async () => {
   $('versusInvite').select();
  }
 };
-$('leaveVersus').onclick = () => {
+function stopVersus() {
  clearInterval(versusPoll);
  versusPoll = null;
  versus = null;
+}
+
+function resetLobby() {
+ stopVersus();
  const url = new URL(location.href);
  url.searchParams.delete('lobby');
  history.replaceState(null, '', url);
  $('versusLobby').hidden = true;
  $('versusResults').hidden = true;
+ $('versusConnection').hidden = true;
  $('versusCreate').hidden = false;
+ $('versusJoinForm').hidden = true;
  $('copyVersus').textContent = 'Copy invite link';
  $('versusError').textContent = '';
- $('versusDialog').close();
+ for (const id of ['versusDialog','versusRematchDialog','shareResultsDialog','versusClosedDialog']) $(id).close();
  reset();
+}
+
+function closeVersusLobby(room) {
+ stopVersus();
+ for (const id of ['picker','versusDialog','versusRematchDialog','shareResultsDialog']) $(id).close();
+ cancelRerollHold();
+ $('versusClosedMessage').textContent = (room.playerName || 'Your opponent') +
+  (room.reason === 'left' ? ' left the lobby.' : ' disconnected.');
+ $('versusClosedDialog').showModal();
+}
+$('versusBackHome').onclick = resetLobby;
+$('versusClosedDialog').addEventListener('cancel', event => event.preventDefault());
+
+$('leaveVersus').onclick = async () => {
+ $('leaveVersus').disabled = true;
+ await roomAction('leave');
+ $('leaveVersus').disabled = false;
+ if (versus && !$('versusDialog').open) $('versusDialog').showModal();
 };
+
+document.addEventListener('visibilitychange', () => {
+ if (!document.hidden && versus && !versusPolling) {
+  versusPolling = true;
+  roomAction('status').finally(() => { versusPolling = false; });
+ }
+});
 
 const inviteCode = new URL(location.href).searchParams.get('lobby');
 if (inviteCode) {
  $('versusDialog').showModal();
  $('versusCreate').hidden = true;
- roomAction('join', {}, inviteCode).then(() => {
-  if (!versus) $('versusCreate').hidden = false;
+ roomAction('resume', {}, inviteCode).then(() => {
+  if (!versus && $('versusJoinForm').hidden) $('versusCreate').hidden = false;
  });
 }
 
