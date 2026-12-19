@@ -497,7 +497,7 @@ dialog::backdrop { background: #06090be6; }
 }
 
 .topbar .shell { column-gap: 8px; }
-.page-footer { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.page-footer { display:flex; justify-content:flex-end; margin-top:12px; }
 .history-total { display:flex; justify-content:space-between; align-items:center; padding:12px; background:#1b2326; }
 .history-total strong { color:var(--lime); font-size:1.4rem; }
 .history-entries { list-style:none; margin:6px 0 0; padding:0; }
@@ -528,10 +528,28 @@ dialog::backdrop { background: #06090be6; }
 }
 @media (max-width:660px) {
  .topbar .shell { display:grid; grid-template-columns:minmax(0,1fr) auto; padding-block:8px; }
- .top-actions { grid-column:1/-1; grid-row:2; margin:0; flex-wrap:wrap; }
+ .top-actions { grid-column:1/-1; grid-row:2; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+ .top-actions .secondary, .top-actions .help-link {
+  min-width:0; padding-inline:4px; min-height:44px; text-align:center;
+  white-space:normal; overflow-wrap:anywhere; line-height:1.15; border-color:#56643c;
+ }
+ .top-actions #showAchievements { padding-inline:4px; min-height:44px; }
  #reset { grid-column:2; grid-row:1; }
  .brand { max-width:100%; }
- .page { padding-bottom:calc(32px + env(safe-area-inset-bottom, 0px)); }
+ body { display:flex; flex-direction:column; min-height:100dvh; }
+ .page { flex:1 0 auto; display:flex; flex-direction:column; padding-bottom:calc(16px + env(safe-area-inset-bottom, 0px)); }
+ .page-footer { margin-top:auto; padding-top:16px; }
+ .play-modes { align-self:center; gap:0; margin:4px 0 18px; border:1px solid var(--lime); border-radius:100px; overflow:hidden; }
+ .play-modes .secondary { min-width:108px; border:0; border-radius:0; padding-inline:10px; min-height:44px; }
+ .play-modes .secondary[aria-pressed="true"] { background:var(--lime); color:#101519; }
+ .play-modes .secondary:focus-visible { outline-offset:-4px; outline-color:currentColor; }
+ body:is([data-phase="formats"], [data-phase="eras"]) .page-heading {
+  display:grid; justify-items:center; justify-content:stretch; text-align:center; gap:14px; margin-bottom:16px;
+ }
+ .setup-action { width:min(100%, 290px); }
+ #reset, #showUpdates { border-color:#56643c; }
+ #showUpdates { min-height:44px; }
+
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
@@ -544,6 +562,7 @@ dialog::backdrop { background: #06090be6; }
   <a class="draft-tab" href="#headline" aria-current="page"><span>Draft</span></a>
   <div class="top-actions">
    <button class="secondary" id="showAchievements" type="button">Achievements</button>
+   <button class="secondary" id="showHistory" type="button">History</button>
    <a class="help-link" href="#howToPlay" id="showHelp">How to play</a>
   </div>
   <button class="secondary" id="reset" type="button">New card</button>
@@ -594,7 +613,6 @@ dialog::backdrop { background: #06090be6; }
   <p>New card or refresh starts a fresh run.</p>
  </details>
  <footer class="page-footer">
-  <button class="secondary" id="showHistory" type="button">History</button>
   <button class="secondary" id="showUpdates" type="button">Updates</button>
  </footer>
 </main>
@@ -685,6 +703,14 @@ dialog::backdrop { background: #06090be6; }
   <button class="secondary" id="closeUpdates" type="button" autofocus>Close</button>
  </div>
  <div class="updates-body">
+  <article class="update-entry">
+   <time datetime="2026-12-19">December 19, 2026</time>
+   <h3>Streamlined home screen</h3>
+   <ul>
+    <li>Grouped Achievements, History, and How to Play at the top and moved Updates to the bottom right.</li>
+    <li>Refined the mobile mode switch and draft setup button.</li>
+   </ul>
+  </article>
   <article class="update-entry">
    <time datetime="2026-12-19">December 19, 2026</time>
    <h3>Card history and iPhone polish</h3>
