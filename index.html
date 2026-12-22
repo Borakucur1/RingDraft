@@ -550,6 +550,25 @@ dialog::backdrop { background: #06090be6; }
  #showUpdates { min-height:44px; }
 
 }
+.top-actions { flex-wrap:wrap; }
+#accountDialog { width:min(460px,calc(100% - 24px)); }
+#accountFields,#accountLinks { display:grid; gap:12px; }
+#accountFields label { display:grid; gap:6px; }
+#accountFields input { width:100%; min-height:44px; background:#11191d; color:#fff; border:1px solid #69746c; border-radius:4px; padding:10px; font:inherit; font-size:16px; }
+#accountLinks { margin-top:12px; }
+#accountMessage { overflow-wrap:anywhere; }
+#rankRows { list-style:none; padding:0; }
+#rankRows li { padding:10px 0; border-bottom:1px solid #46524e; }
+#scoreSync:empty { display:none; }
+.current-rank { color:#d6ff30; }
+@media(max-width:660px) {
+ #accountDialog { margin:0; width:100%; max-width:none; height:100%; max-height:none; border:0; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+ #showAccount { grid-column:2; grid-row:1; }
+ .topbar .shell { grid-template-columns:minmax(0,1fr) auto auto; gap:6px; }
+ #reset { grid-column:3; }
+ .top-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ #showAccount,#reset { min-width:0; padding-inline:7px; }
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -562,9 +581,11 @@ dialog::backdrop { background: #06090be6; }
   <div class="top-actions">
    <button class="secondary" id="showAchievements" type="button">Achievements</button>
    <button class="secondary" id="showHistory" type="button">History</button>
+   <button class="secondary" id="showRankings" type="button">Leaderboard</button>
    <a class="help-link" href="#howToPlay" id="showHelp">How to play</a>
   </div>
-  <button class="secondary" id="reset" type="button">New card</button>
+  <button class="secondary" id="showAccount" type="button">Sign in</button>
+  <button class="secondary" id="reset" hidden type="button">New card</button>
  </div>
 </header>
 <main class="shell page">
@@ -596,6 +617,8 @@ dialog::backdrop { background: #06090be6; }
    <progress id="progress" aria-label="Wrestlers booked"></progress>
   </div>
  </div>
+ <p id="scoreSync" role="status"></p>
+ <button class="secondary" id="retryRanking" type="button" hidden>Retry ranking submission</button>
  <p id="unlockNotice" class="unlock-notice" role="status" hidden></p>
  <section id="card" aria-label="Event lineup"></section>
  <section class="console" id="draftControls" aria-label="Draft controls">
@@ -633,13 +656,13 @@ dialog::backdrop { background: #06090be6; }
  </div>
  <div class="updates-body">
   <div id="versusCreate">
-   <label class="versus-name-field">Your display name <input id="versusHostName" type="text" maxlength="24" required autocomplete="nickname"></label>
+   
    <button data-mode="same" class="mode-card" type="button"><span class="mode-preview" aria-hidden="true"><i></i><i></i></span><strong>Same Card</strong><span>Both players start with the same matches, eras, and wrestler offers.</span><span class="mode-action">Create lobby →</span></button>
    <button data-mode="individual" class="mode-card" type="button"><span class="mode-preview" aria-hidden="true"><i></i><i></i></span><strong>Individual Cards</strong><span>Each player drafts from their own matches, eras, and wrestler offers.</span><span class="mode-action">Create lobby →</span></button>
   </div>
   <form id="versusJoinForm" hidden>
    <p id="versusChallenge"></p>
-   <label class="versus-name-field">Your display name <input id="versusGuestName" type="text" maxlength="24" required autocomplete="nickname"></label>
+   
    <button class="action" type="submit">Join lobby</button>
   </form>
   <div id="versusLobby" hidden>
@@ -702,6 +725,12 @@ dialog::backdrop { background: #06090be6; }
   <button class="secondary" id="closeUpdates" type="button" autofocus>Close</button>
  </div>
  <div class="updates-body">
+  <article class="update-entry">
+   <time datetime="2026-12-22">December 22, 2026</time>
+   <h3>Accounts and Power Score leaderboard</h3>
+   <ul><li>Sign in to draft, keep your achievements, and rank your best verified Power Score.</li>
+   <li>Raised the portraits for Hollywood Hulk Hogan, Will Ospreay, Bret Hart, and Roddy Piper.</li></ul>
+  </article>
   <article class="update-entry">
    <time datetime="2026-12-19">December 19, 2026</time>
    <h3>Streamlined home screen</h3>
@@ -815,6 +844,14 @@ dialog::backdrop { background: #06090be6; }
    <textarea class="share-summary" id="shareSummary" aria-label="Results summary" readonly hidden></textarea>
   </div>
  </div>
+</dialog>
+<dialog id="accountDialog" aria-labelledby="accountTitle">
+ <div class="dialoghead"><h2 id="accountTitle">Sign in</h2><button class="secondary" id="closeAccount" type="button">Close</button></div>
+ <div class="updates-body"><p id="accountMessage" role="status"></p><form id="accountForm"><div id="accountFields"></div></form><div id="accountLinks"></div></div>
+</dialog>
+<dialog id="rankings" aria-labelledby="rankTitle">
+ <div class="dialoghead"><h2 id="rankTitle">Leaderboard</h2><button class="secondary" id="closeRankings" type="button">Close</button></div>
+ <div class="updates-body"><p id="rankMine" role="status"></p><ol id="rankRows"></ol></div>
 </dialog>
 <script>
 'use strict';
@@ -1511,6 +1548,7 @@ const ACHIEVEMENTS = [
  {id:'y2j', name:'Y2J', icon:'◆', detail:'Book 2000s Chris Jericho vs. 2000s The Rock in singles.',
   earns:() => hasSinglesPair('chris-jericho','the-rock',3)}
 ];
+let accountUser;
 let achievementProgress = loadAchievements();
 let eventUnlocks = [];
 
@@ -1531,7 +1569,8 @@ function hasTagPair(first, second, era) {
 
 function loadAchievements() {
  try {
-  const save = JSON.parse(localStorage.getItem(ACHIEVEMENT_SAVE_KEY) || '{}') || {};
+  const save = JSON.parse((accountUser && localStorage.getItem(ACHIEVEMENT_SAVE_KEY + ':' + accountUser)) ||
+   localStorage.getItem(ACHIEVEMENT_SAVE_KEY) || '{}') || {};
   const events = Number.isSafeInteger(save.events) && save.events >= 0 ? save.events : 0;
   const unlocked = Array.isArray(save.unlocked) ? save.unlocked : [];
   const promoStreak = Number.isInteger(save.promoStreak) ? Math.max(0, Math.min(5, save.promoStreak)) : 0;
@@ -1550,7 +1589,7 @@ function recordAchievements() {
  eventUnlocks = ACHIEVEMENTS.filter(badge => !achievementProgress.unlocked.has(badge.id) && badge.earns(context));
  for (const badge of eventUnlocks) achievementProgress.unlocked.add(badge.id);
  try {
-  localStorage.setItem(ACHIEVEMENT_SAVE_KEY,JSON.stringify({
+  localStorage.setItem(ACHIEVEMENT_SAVE_KEY + (accountUser ? ':' + accountUser : ''),JSON.stringify({
    events:achievementProgress.events, promoStreak:achievementProgress.promoStreak, unlocked:[...achievementProgress.unlocked]
   }));
  } catch {
@@ -1621,6 +1660,8 @@ function cancelRerollHold() {
  delete $('reroll').dataset.holding;
 }
 function reset(random = Math.random){
+ pickOrder = [];
+ soloSeed = null;
  versusShare = null;
  layoutRandom = random;
  eventUnlocks = [];
@@ -1747,6 +1788,8 @@ function next() {
   phase = 'result';
   recordAchievements();
   recordEvent(shareSnapshot(), 'Solo');
+  syncProgress();
+  publishRanking('solo',{seed:soloSeed,draft:draftState()});
   render();
   $('headline').focus({preventScroll:true});
   window.scrollTo(0,0);
@@ -1763,10 +1806,11 @@ const versusSlotOrders = new WeakMap();
 function drawPool(slot, previous = []) {
  const slots = allSlots();
  const taken = new Set(slots.flatMap(entry => entry.pick ? [entry.pick.id] : []));
- if (versus?.round) {
+ const draftSeed = versus?.round ? versus.seed : soloSeed;
+ if (draftSeed) {
   let order = versusSlotOrders.get(slot);
   if (!order) {
-   const key = versus.seed + ':slot:' + slots.indexOf(slot);
+   const key = draftSeed + ':slot:' + slots.indexOf(slot);
    order = sample(roster[slot.era], roster[slot.era].length, seededRandom(key));
    versusSlotOrders.set(slot, order);
   }
@@ -1814,6 +1858,7 @@ function renderPicker(opening = false) {
    if (active?.slot !== slot || slot.pick || booked(wrestler.id)) return;
    cancelRerollHold();
    slot.pick = wrestler;
+   pickOrder.push(allSlots().indexOf(slot));
    if (segment.number && segment.backdropIndex === undefined) {
     segment.backdropIndex = rand(MATCH_BACKDROPS.length);
    }
@@ -1840,9 +1885,9 @@ function startRerollHold() {
    finalRerollMatch = current.segment.number;
    finalRerollBeforeOpener = segments.find(segment => segment.number === 1).slots.some(slot => !slot.pick);
   }
-  if (versus?.round) {
+  if (versus?.round || soloSeed) {
    current.slot.roll = (current.slot.roll ?? 0) + 1;
-   saveVersus('save');
+   if (versus?.round) saveVersus('save');
   }
   current.pool = drawPool(current.slot, current.pool);
   renderPicker();
@@ -1868,6 +1913,10 @@ function recap(s,index){
  return note;
 }
 const PORTRAIT_TUNING = [
+ [1, 'roddy-piper', '19%', 1.08, 1],
+ [2, 'bret-hart', '18%', 1.06, 1],
+ [2, 'hollywood-hulk-hogan', '21%', 1.08, 1],
+ [5, 'will-ospreay', '24%', 1.05, 1],
  [2, 'kane', '15%', 1, 1],
  [3, 'jeff-hardy', '15%', 1, 1],
  [3, 'kane', '7%', 1.1, 1],
@@ -2390,7 +2439,7 @@ let eventHistory = {total:0, best:null, recent:[], versusRounds:{}};
 
 function readEventHistory() {
  try {
-  const saved = JSON.parse(localStorage.getItem(EVENT_HISTORY_KEY));
+  const saved = JSON.parse(localStorage.getItem(EVENT_HISTORY_KEY + ':' + accountUser));
   if (saved && Array.isArray(saved.recent)) eventHistory = saved;
  } catch {}
  return eventHistory;
@@ -2409,7 +2458,7 @@ function recordEvent(snapshot, mode, room) {
  const best = history.best?.snapshot;
  if (!best || (snapshot.stars - best.stars || snapshot.power - best.power) > 0) history.best = entry;
  try {
-  localStorage.setItem(EVENT_HISTORY_KEY, JSON.stringify(history));
+  localStorage.setItem(EVENT_HISTORY_KEY + ':' + accountUser, JSON.stringify(history));
  } catch {}
 }
 
@@ -2478,18 +2527,38 @@ if (safariDraftFeedback) {
 
 $('closeUpdates').onclick = () => $('updates').close();
 $('showHelp').onclick = () => { $('howToPlay').open = true; };
-$('setupAdvance').onclick = () => {
+$('setupAdvance').onclick = () => requireAccount(async () => {
+ if (phase === 'formats' && !versus?.round) {
+  if (soloStarting) return;
+  soloStarting = true;
+  $('setupAdvance').disabled = true;
+  const player = accountUser;
+  try {
+   const {seed} = await scoreRequest('start');
+   if (player !== accountUser || versus?.round || phase !== 'formats') return;
+   reset(seededRandom(seed + ':layout'));
+   soloSeed = seed;
+   $('scoreSync').textContent = '';
+   $('retryRanking').hidden = true;
+  } catch (error) {
+   $('scoreSync').textContent = error.message || 'Could not start a ranked card.';
+   return;
+  } finally {
+   soloStarting = false;
+   $('setupAdvance').disabled = false;
+  }
+ }
  next();
  if (phase === 'draft') document.querySelector('.slot:enabled')?.focus();
-};
-$('advance').onclick = () => {
+});
+$('advance').onclick = () => requireAccount(() => {
  if (versus?.round && phase === 'result') $('versusDialog').showModal();
  else next();
-};
-$('reset').onclick = () => {
+});
+$('reset').onclick = () => requireAccount(() => {
  if (versus) $('versusDialog').showModal();
  else reset();
-};
+});
 $('picker').addEventListener('cancel', event => event.preventDefault());
 const rerollButton = $('reroll');
 for (const event of ['contextmenu', 'selectstart']) {
@@ -2513,10 +2582,10 @@ rerollButton.addEventListener('keyup', event => {
  if (event.key === ' ' || event.key === 'Enter') cancelRerollHold();
 });
 window.addEventListener('blur', cancelRerollHold);
-const VERSUS_RELEASE = 'versus-2026-12-18-v3';
+const VERSUS_RELEASE = 'versus-2026-12-22-v4';
 const SUPABASE_URL = 'https://gihyamrindgviskzpzgt.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_q5_XXBm4do46adZ_Ndz8XA_rboxFv16';
-let versus, versusClient, versusPoll;
+let versus, versusPoll;
 let versusWork = Promise.resolve();
 
 function seededRandom(key) {
@@ -2531,16 +2600,8 @@ function seededRandom(key) {
 }
 
 async function requestRoom(action, code, payload) {
- if (!versusClient) {
-  const {createClient} = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
-  versusClient = createClient(SUPABASE_URL, SUPABASE_KEY);
- }
- const {data: {session}, error: sessionError} = await versusClient.auth.getSession();
- if (sessionError) throw sessionError;
- if (!session) {
-  const {error} = await versusClient.auth.signInAnonymously();
-  if (error) throw error;
- }
+ const versusClient = await getClient();
+ if (!account) throw new Error('Sign in to join Versus.');
  const {data, error} = await versusClient.rpc('ring_draft_room', {
   action, room_code: code, payload: {...payload, version: VERSUS_RELEASE}
  });
@@ -2592,6 +2653,7 @@ function restoreCard(seed, draft) {
  for (const [key, id] of draft.picks ?? []) {
   const slot = allSlots()[key];
   if (slot) slot.pick = roster[slot.era].find(wrestler => wrestler.id === id) ?? null;
+  if (slot?.pick) pickOrder.push(key);
  }
  for (const [key, roll] of draft.rolls ?? []) {
   if (allSlots()[key]) allSlots()[key].roll = roll;
@@ -2605,7 +2667,7 @@ function restoreCard(seed, draft) {
 function draftState() {
  const slots = allSlots();
  return {
-  picks: slots.flatMap((slot, index) => slot.pick ? [[index, slot.pick.id]] : []),
+  picks: pickOrder.map(index => [index,slots[index].pick.id]),
   rolls: slots.flatMap((slot, index) => slot.roll ? [[index, slot.roll]] : [])
  };
 }
@@ -2724,6 +2786,7 @@ function revealVersus() {
   : starDelta ? winner + ' wins by ' + (Math.abs(starDelta) / 100).toFixed(2) + ' ★'
   : powerDelta ? winner + ' wins on Power by ' + Math.abs(powerDelta) : 'Draw';
  if (opponent) {
+  publishRanking('versus',{room:versus.code,round:versus.round});
   recordEvent(ownResult, versus.mode === 'same' ? 'Versus · Same Card' : 'Versus · Individual Cards', versus);
   const players = [
    {name: ownName, stars: ownResult.stars, won: decision > 0},
@@ -2821,9 +2884,9 @@ function submitRematch(action, buttons) {
  });
 }
 
-$('showVersus').onclick = () => $('versusDialog').showModal();
+$('showVersus').onclick = () => requireAccount(() => $('versusDialog').showModal());
 $('showSolo').onclick = () => {
- if (versus) $('leaveVersus').click();
+ requireAccount(() => { if (versus) $('leaveVersus').click(); });
 };
 $('versusRematch').onclick = () => submitRematch('request_rematch', [$('versusRematch')]);
 const rematchButtons = [$('versusAccept'), $('versusDecline')];
@@ -2837,26 +2900,14 @@ $('closeVersus').onclick = () => $('versusDialog').close();
 $('versusCreate').onclick = event => {
  const mode = event.target.closest('button[data-mode]')?.dataset.mode;
  if (!mode) return;
- const input = $('versusHostName');
- const name = input.value.trim();
- if (!name) {
-  input.value = '';
-  input.reportValidity();
-  return;
- }
+ const name = account.username;
  const buttons = [...$('versusCreate').querySelectorAll('button')];
  buttons.forEach(button => { button.disabled = true; });
  roomAction('create', {mode, name}).finally(() => buttons.forEach(button => { button.disabled = false; }));
 };
 $('versusJoinForm').onsubmit = event => {
  event.preventDefault();
- const input = $('versusGuestName');
- const name = input.value.trim();
- if (!name) {
-  input.value = '';
-  input.reportValidity();
-  return;
- }
+ const name = account.username;
  const button = event.submitter || $('versusJoinForm').querySelector('button');
  button.disabled = true;
  roomAction('join', {name}, inviteCode).finally(() => { button.disabled = false; });
@@ -2922,7 +2973,275 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const inviteCode = new URL(location.href).searchParams.get('lobby');
-if (inviteCode) {
+let account, accountClientPromise, pendingPlay, soloSeed, soloStarting;
+let pickOrder = [];
+let accountBusy = false;
+let accountScreen = 'signin';
+let accountEmail = '';
+let recovery = false;
+
+function getClient() {
+ if (!accountClientPromise) {
+  accountClientPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+   .then(({createClient}) => createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {detectSessionInUrl: false}
+   })).catch(error => { accountClientPromise = null; throw error; });
+ }
+ return accountClientPromise;
+}
+
+async function accountRpc(action, payload = {}) {
+ const client = await getClient();
+ const {data, error} = await client.rpc('ring_draft_account', {action, payload});
+ if (error) throw error;
+ return data;
+}
+
+async function scoreRequest(action, payload = {}) {
+ const client = await getClient();
+ const {data:{session}} = await client.auth.getSession();
+ if (!session || session.user.id !== accountUser) throw new Error('Sign in to submit your score.');
+ const response = await fetch(SUPABASE_URL + '/functions/v1/ring-draft-score', {
+  method:'POST', headers:{apikey:SUPABASE_KEY, Authorization:'Bearer ' + session.access_token, 'Content-Type':'application/json'},
+  body:JSON.stringify({action, ...payload})
+ });
+ const data = await response.json();
+ if (!response.ok) throw new Error(data.error || 'Score verification is unavailable.');
+ return data;
+}
+
+function requireAccount(callback) {
+ if (account && !recovery) return callback();
+ pendingPlay = callback;
+ showAccount(recovery ? 'new-password' : accountScreen);
+}
+
+function showAccount(screen, message = '') {
+ accountScreen = screen;
+ const dialog = $('accountDialog');
+ const title = {
+  signin:'Sign in', email:'Create account', inbox:'Check your inbox', verified:'Email verified',
+  setup:'Finish setup', account:'Account', rename:'Change username', reset:'Reset password',
+  'reset-inbox':'Check your inbox', 'new-password':'Set new password', expired:'Link expired'
+ }[screen];
+ $('accountTitle').textContent = title;
+ $('accountMessage').textContent = message;
+ const fields = $('accountFields');
+ const links = $('accountLinks');
+ fields.replaceChildren();
+ links.replaceChildren();
+ const form = $('accountForm');
+ form.onsubmit = null;
+ function field(label, name, type, autocomplete) {
+  const wrapper = document.createElement('label');
+  const input = document.createElement('input');
+  input.name = name;
+  input.type = type;
+  input.autocomplete = autocomplete;
+  input.required = true;
+  wrapper.append(label, input);
+  fields.append(wrapper);
+  return input;
+ }
+ function password(autocomplete) {
+  const input = field('Password','password','password',autocomplete);
+  if (autocomplete === 'new-password') input.minLength = 6;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'secondary';
+  toggle.textContent = 'Show password';
+  toggle.onclick = () => {
+   input.type = input.type === 'password' ? 'text' : 'password';
+   toggle.textContent = input.type === 'password' ? 'Show password' : 'Hide password';
+  };
+  fields.append(toggle);
+ }
+ function username() {
+  const input = field('Username','username','text','username');
+  input.pattern = '[A-Za-z0-9_]{1,24}';
+  input.maxLength = 24;
+  input.setAttribute('aria-describedby','usernameHelp');
+  const help = document.createElement('small');
+  help.id = 'usernameHelp';
+  help.textContent = 'Use up to 24 letters, numbers, or underscores. Your username appears on the leaderboard.';
+  fields.append(help);
+ }
+ function link(label, callback) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'secondary';
+  button.textContent = label;
+  button.onclick = () => runAccountAction(callback);
+  links.append(button);
+  return button;
+ }
+ function submit(label, callback) {
+  const button = document.createElement('button');
+  button.className = 'action';
+  button.textContent = label;
+  fields.append(button);
+  form.onsubmit = event => {
+   event.preventDefault();
+   const values = Object.fromEntries(new FormData(form));
+   runAccountAction(() => callback(values));
+  };
+ }
+ if (['signin','email','reset'].includes(screen)) field('Email','email','email','email').value = accountEmail;
+ if (screen === 'signin') {
+  password('current-password');
+  submit('Sign in', async values => {
+   accountEmail = values.email.trim();
+   const client = await getClient();
+   const {data, error} = await client.auth.signInWithPassword({email:accountEmail,password:values.password});
+   if (error) throw error;
+   await loadAccount(data.user);
+  });
+  link('Create account', () => showAccount('email'));
+  link('Forgot password?', () => showAccount('reset'));
+ } else if (screen === 'email' || screen === 'reset') {
+  submit(screen === 'email' ? 'Send verification link' : 'Send reset link', values =>
+   sendAccountEmail(values.email.trim(), screen === 'reset'));
+  link('Back to sign in', () => showAccount('signin'));
+ } else if (screen === 'inbox' || screen === 'reset-inbox') {
+  $('accountMessage').textContent = 'Open the link we sent to ' + accountEmail + '.';
+  link('Resend email', () => sendAccountEmail(accountEmail, screen === 'reset-inbox'));
+  link('Change email', () => showAccount(screen === 'inbox' ? 'email' : 'reset'));
+ } else if (screen === 'expired') {
+  link('Send a new link', () => showAccount(recovery ? 'reset' : 'email'));
+ } else if (screen === 'verified') {
+  $('accountMessage').textContent = 'Choose a username and password to finish setup.';
+  submit('Continue', () => showAccount('setup'));
+ } else if (screen === 'setup' || screen === 'new-password') {
+  if (screen === 'setup') username();
+  password('new-password');
+  submit(screen === 'setup' ? 'Create account' : 'Save password', async values => {
+   const client = await getClient();
+   const {data, error} = await client.auth.updateUser({password:values.password});
+   if (error) throw error;
+   if (screen === 'setup') await accountRpc('create', {username:values.username});
+   recovery = false;
+   try { sessionStorage.removeItem('ring-draft-recovery'); } catch {}
+   await loadAccount(data.user, screen === 'new-password' ? 'Password updated.' : '');
+  });
+ } else if (screen === 'account') {
+  $('accountMessage').textContent = account.username;
+  const change = link('Change username', () => showAccount('rename'));
+  if (account.renameAfter && Date.parse(account.renameAfter) > Date.now()) {
+   change.disabled = true;
+   $('accountMessage').textContent += ' · Next change available ' + new Date(account.renameAfter).toLocaleString();
+  }
+  link('Sign out', async () => {
+   if (versus) await roomAction('leave');
+   const client = await getClient();
+   const {error} = await client.auth.signOut({scope:'local'});
+   if (error) throw error;
+   clearAccount();
+   showAccount('signin');
+  });
+ } else if (screen === 'rename') {
+  username();
+  submit('Save username', async values => {
+   account = await accountRpc('rename', {username:values.username});
+   showAccount('account');
+  });
+  link('Back to account', () => showAccount('account'));
+ }
+ if (!dialog.open) dialog.showModal();
+ if (accountBusy) dialog.querySelectorAll('button').forEach(button => {
+  if (!button.disabled) { button.disabled = true; button.dataset.accountBusy = ''; }
+ });
+}
+
+async function runAccountAction(action) {
+ if (accountBusy) return;
+ accountBusy = true;
+ const dialog = $('accountDialog');
+ dialog.setAttribute('aria-busy','true');
+ dialog.querySelectorAll('button:enabled').forEach(button => { button.disabled = true; button.dataset.accountBusy = ''; });
+ try { await action(); }
+ catch (error) { $('accountMessage').textContent = error.message || 'Please try again.'; }
+ finally {
+  accountBusy = false;
+  dialog.removeAttribute('aria-busy');
+  dialog.querySelectorAll('[data-account-busy]').forEach(button => { button.disabled = false; delete button.dataset.accountBusy; });
+ }
+}
+
+async function sendAccountEmail(email, resetPassword) {
+ accountEmail = email;
+ const client = await getClient();
+ const emailRedirectTo = new URL(location.pathname,location.origin);
+ if (inviteCode) emailRedirectTo.searchParams.set('lobby',inviteCode);
+ const result = resetPassword
+  ? await client.auth.resetPasswordForEmail(email,{redirectTo:emailRedirectTo.href})
+  : await client.auth.signInWithOtp({email,options:{emailRedirectTo:emailRedirectTo.href}});
+ if (result.error) throw result.error;
+ showAccount(resetPassword ? 'reset-inbox' : 'inbox');
+}
+
+function clearAccount() {
+ account = accountUser = soloSeed = pendingPlay = null;
+ accountScreen = 'signin';
+ eventHistory = {total:0,best:null,recent:[],versusRounds:{}};
+ achievementProgress = loadAchievements();
+ $('showAccount').textContent = 'Sign in';
+ $('reset').hidden = true;
+ if (versus) resetLobby();
+ reset();
+}
+
+function progressData() {
+ return {...achievementProgress, unlocked:[...achievementProgress.unlocked]};
+}
+
+function syncProgress() {
+ if (account) accountRpc('achievements',progressData()).catch(() => {});
+}
+
+async function loadAccount(user, message = '') {
+ if (!user || user.is_anonymous || !user.email_confirmed_at) {
+  showAccount('signin');
+  return;
+ }
+ const profile = await accountRpc('get');
+ if (!profile) { showAccount('verified'); return; }
+ account = profile;
+ accountUser = user.id;
+ eventHistory = {total:0,best:null,recent:[],versusRounds:{}};
+ try {
+  const key = EVENT_HISTORY_KEY + ':' + accountUser;
+  const legacy = localStorage.getItem(EVENT_HISTORY_KEY);
+  if (legacy && !localStorage.getItem(key)) {
+   localStorage.setItem(key,legacy);
+   localStorage.removeItem(EVENT_HISTORY_KEY);
+  }
+ } catch {}
+ accountScreen = 'account';
+ const local = loadAchievements();
+ const cloud = profile.achievements;
+ achievementProgress = {
+  events:Math.max(local.events, cloud.events || 0),
+  promoStreak:Math.max(local.promoStreak, cloud.promoStreak || 0),
+  unlocked:new Set([...local.unlocked, ...(cloud.unlocked || [])])
+ };
+ try {
+  localStorage.setItem(ACHIEVEMENT_SAVE_KEY + ':' + accountUser, JSON.stringify(progressData()));
+  if (localStorage.getItem(ACHIEVEMENT_SAVE_KEY)) {
+   await accountRpc('achievements', progressData());
+   localStorage.removeItem(ACHIEVEMENT_SAVE_KEY);
+  }
+ } catch {}
+ $('showAccount').textContent = 'Account';
+ $('reset').hidden = false;
+ $('accountDialog').close();
+ if (message) $('scoreSync').textContent = message;
+ const resume = pendingPlay || (inviteCode ? openInvite : null);
+ pendingPlay = null;
+ resume?.();
+}
+
+function openInvite() {
+ if (versus?.code === inviteCode || $('versusDialog').open) return;
  $('versusDialog').showModal();
  $('versusCreate').hidden = true;
  roomAction('resume', {}, inviteCode).then(() => {
@@ -2930,5 +3249,69 @@ if (inviteCode) {
  });
 }
 
+async function initializeAccount() {
+ const url = new URL(location.href);
+ const link = new URLSearchParams(url.hash.slice(1));
+ const token_hash = link.get('token_hash');
+ const type = link.get('type');
+ try {
+  const client = await getClient();
+  const {data:{session}} = await client.auth.getSession();
+  client.auth.onAuthStateChange((event) => {
+   if (event === 'SIGNED_OUT' && account) setTimeout(clearAccount,0);
+  });
+  if (token_hash) {
+   recovery = type === 'recovery';
+   url.hash = '';
+   history.replaceState(null,'',url);
+   const {data,error} = await client.auth.verifyOtp({token_hash,type:recovery ? 'recovery' : 'email'});
+   if (error) { showAccount('expired','This email link has expired or was already used.'); return; }
+   if (recovery) {
+    try { sessionStorage.setItem('ring-draft-recovery','1'); } catch {}
+    showAccount('new-password');
+   } else await loadAccount(data.user);
+  } else {
+   try { recovery = sessionStorage.getItem('ring-draft-recovery') === '1' && Boolean(session); } catch {}
+   if (recovery) showAccount('new-password');
+   else if (session && !session.user.is_anonymous) await loadAccount(session.user);
+   else if (inviteCode) showAccount('signin','Sign in to join the Versus lobby.');
+  }
+ } catch (error) {
+  $('scoreSync').textContent = 'Could not restore your account. Open Sign In to try again.';
+ }
+}
+
+function publishRanking(action, payload) {
+ const status = $('scoreSync');
+ const retry = $('retryRanking');
+ status.textContent = 'Verifying Power Score…';
+ retry.hidden = true;
+ retry.onclick = () => publishRanking(action,payload);
+ return scoreRequest(action,payload).then(() => {
+  status.textContent = 'Power Score verified for the leaderboard.';
+ }).catch(error => {
+  status.textContent = error.message || 'Could not submit this score.';
+  retry.hidden = false;
+ });
+}
+
+$('showAccount').onclick = () => showAccount(account ? 'account' : accountScreen);
+$('closeAccount').onclick = () => $('accountDialog').close();
+$('closeRankings').onclick = () => $('rankings').close();
+$('showRankings').onclick = () => requireAccount(async () => {
+ $('rankings').showModal();
+ $('rankMine').textContent = 'Loading rankings…';
+ $('rankRows').replaceChildren();
+ try {
+  const client = await getClient();
+  const {data, error} = await client.rpc('ring_draft_rankings');
+  if (error) throw error;
+  const description = row => '#' + row.rank + ' · ' + row.username + ' · ' + formatPower(row.power) + ' / 400 · ' + row.mode;
+  $('rankMine').textContent = 'Your rank · ' + (data.mine ? description(data.mine) : 'Score a card to earn a rank.');
+  $('rankRows').replaceChildren(...data.top.map(row => versusElement('li',description(row),row.mine ? 'current-rank' : '')));
+ } catch (error) { $('rankMine').textContent = error.message || 'Rankings unavailable.'; }
+});
+
 reset();
+initializeAccount();
 </script></body></html>
