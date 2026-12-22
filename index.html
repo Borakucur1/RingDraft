@@ -569,6 +569,39 @@ dialog::backdrop { background: #06090be6; }
  .top-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
  #showAccount,#reset { min-width:0; padding-inline:7px; }
 }
+
+#accountMessage:empty,#rankStatus:empty,#accountFields:empty { display:none; }
+.account-profile,.rank-player { display:flex; align-items:center; min-width:0; gap:10px; }
+.account-profile { padding:12px; border:1px solid #46524e; border-radius:6px; background:#192127; }
+.account-identity { display:grid; gap:4px; overflow-wrap:anywhere; }
+.account-identity strong { font-size:1.4rem; }
+.profile-portrait { display:grid; place-items:center; aspect-ratio:1; width:42px; flex:none; color:var(--lime); background:#243035; border:1px solid #56643c; border-radius:5px; font-weight:800; }
+.profile-portrait--image { background-size:auto 145%; background-position:center 12%; background-repeat:no-repeat; }
+.profile-portrait--low { background-position:center 37%; }
+.account-profile .profile-portrait { width:70px; border-color:var(--lime); }
+#accountLinks .account-signout { border-color:transparent; background:transparent; justify-self:start; }
+.profile-picker { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.profile-picker button { display:grid; gap:6px; justify-items:center; min-width:0; padding:8px 3px; white-space:normal; overflow-wrap:anywhere; }
+.profile-picker [aria-pressed="true"] { border-color:var(--lime); color:var(--lime); }
+#rankings { width:min(800px,calc(100% - 16px)); }
+#rankRows { list-style:none; padding:0; margin:4px 0 0; }
+.rank-entry { display:grid; grid-template-columns:54px minmax(0,1fr) 76px 100px; align-items:center; gap:8px; padding:6px 8px; border:1px solid transparent; font-variant-numeric:tabular-nums; }
+#rankRows li { border-bottom-color:#46524e; }
+#rankRows .rank-leader { border-color:var(--lime); border-radius:4px; }
+.current-rank,#rankMine { background:#252e18; }
+#rankMine > strong { display:block; padding:8px 8px 0; color:var(--lime); }
+.rank-labels { background:#22292c; font-weight:700; font-size:.8rem; }
+.rank-entry > :nth-child(n+3) { text-align:right; white-space:nowrap; }
+.rank-name { overflow-wrap:anywhere; font-weight:700; }
+.rank-stars b { color:var(--lime); }
+.rank-you { display:inline-block; margin-left:5px; padding:1px 4px; background:var(--lime); color:#151916; border-radius:2px; font-size:.65rem; }
+@media(max-width:520px) {
+ #rankings .updates-body { padding:8px; }
+ .rank-entry { grid-template-columns:32px minmax(0,1fr) 49px 65px; gap:4px; padding-inline:4px; font-size:.79rem; }
+ .rank-player { gap:5px; }
+ .rank-player .profile-portrait { width:30px; }
+ .rank-labels { font-size:.67rem; }
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -727,6 +760,11 @@ dialog::backdrop { background: #06090be6; }
  <div class="updates-body">
   <article class="update-entry">
    <time datetime="2026-12-22">December 22, 2026</time>
+   <h3>Top 10 leaderboard and account portraits</h3>
+   <ul><li>See verified Power Scores, star ratings, and your rank. Pick a wrestler portrait in Account.</li></ul>
+  </article>
+  <article class="update-entry">
+   <time datetime="2026-12-22">December 22, 2026</time>
    <h3>Accounts and Power Score leaderboard</h3>
    <ul><li>Sign in to draft, keep your achievements, and rank your best verified Power Score.</li>
    <li>Raised the portraits for Hollywood Hulk Hogan, Will Ospreay, Bret Hart, and Roddy Piper.</li></ul>
@@ -850,8 +888,8 @@ dialog::backdrop { background: #06090be6; }
  <div class="updates-body"><p id="accountMessage" role="status"></p><form id="accountForm"><div id="accountFields"></div></form><div id="accountLinks"></div></div>
 </dialog>
 <dialog id="rankings" aria-labelledby="rankTitle">
- <div class="dialoghead"><h2 id="rankTitle">Leaderboard</h2><button class="secondary" id="closeRankings" type="button">Close</button></div>
- <div class="updates-body"><p id="rankMine" role="status"></p><ol id="rankRows"></ol></div>
+ <div class="dialoghead"><div><h2 id="rankTitle">Leaderboard</h2><small>All-Time Top 10</small></div><button class="secondary" id="closeRankings" type="button">Close</button></div>
+ <div class="updates-body"><p id="rankStatus" role="status"></p><button class="action" type="button" id="rankStart" hidden>Start Solo Draft</button><div id="rankBoard" hidden><div class="rank-entry rank-labels" aria-hidden="true"><span>Rank</span><span>Player</span><span>Stars</span><span>Power / 400</span></div><ol id="rankRows"></ol></div><section id="rankMine" aria-label="Your rank" hidden></section></div>
 </dialog>
 <script>
 'use strict';
@@ -3021,7 +3059,7 @@ function showAccount(screen, message = '') {
  const dialog = $('accountDialog');
  const title = {
   signin:'Sign in', email:'Create account', inbox:'Check your inbox', verified:'Email verified',
-  setup:'Finish setup', account:'Account', rename:'Change username', reset:'Reset password',
+  setup:'Finish setup', account:'Account', portraits:'Choose portrait', rename:'Change username', reset:'Reset password',
   'reset-inbox':'Check your inbox', 'new-password':'Set new password', expired:'Link expired'
  }[screen];
  $('accountTitle').textContent = title;
@@ -3124,12 +3162,19 @@ function showAccount(screen, message = '') {
    await loadAccount(data.user, screen === 'new-password' ? 'Password updated.' : '');
   });
  } else if (screen === 'account') {
-  $('accountMessage').textContent = account.username;
+  const profile = versusElement('div', '', 'account-profile');
+  const identity = versusElement('div', '', 'account-identity');
+  identity.append(versusElement('small', 'Leaderboard name'), versusElement('strong', account.username));
+  profile.append(profilePortrait(account.avatar, account.username), identity);
+  fields.append(profile);
   const change = link('Change username', () => showAccount('rename'));
+  change.className = 'action';
   if (account.renameAfter && Date.parse(account.renameAfter) > Date.now()) {
    change.disabled = true;
-   $('accountMessage').textContent += ' · Next change available ' + new Date(account.renameAfter).toLocaleString();
+   links.append(versusElement('small', 'Username change available ' + new Date(account.renameAfter).toLocaleString()));
+
   }
+  link('Change portrait', () => showAccount('portraits'));
   link('Sign out', async () => {
    if (versus) await roomAction('leave');
    const client = await getClient();
@@ -3137,7 +3182,22 @@ function showAccount(screen, message = '') {
    if (error) throw error;
    clearAccount();
    showAccount('signin');
-  });
+  }).classList.add('account-signout');
+ } else if (screen === 'portraits') {
+  const grid = versusElement('div', '', 'profile-picker');
+  for (const [id, wrestler] of profilePortraits) {
+   const choice = versusElement('button', '', 'secondary');
+   choice.type = 'button';
+   choice.setAttribute('aria-pressed', String(account.avatar === id));
+   choice.append(profilePortrait(id, wrestler.name), versusElement('span', wrestler.name));
+   choice.onclick = () => runAccountAction(async () => {
+    account = await accountRpc('avatar', {avatar:id});
+    showAccount('account');
+   });
+   grid.append(choice);
+  }
+  fields.append(grid);
+  link('Back to account', () => showAccount('account'));
  } else if (screen === 'rename') {
   username();
   submit('Save username', async values => {
@@ -3298,18 +3358,65 @@ function publishRanking(action, payload) {
 $('showAccount').onclick = () => showAccount(account ? 'account' : accountScreen);
 $('closeAccount').onclick = () => $('accountDialog').close();
 $('closeRankings').onclick = () => $('rankings').close();
+const profilePortraits = new Map([["1:roddy-piper", 1, "roddy-piper"], ["2:bret-hart", 2, "bret-hart"], ["3:shawn-michaels", 3, "shawn-michaels"], ["2:hollywood-hulk-hogan", 2, "hollywood-hulk-hogan"], ["3:kane", 3, "kane"], ["4:john-cena", 4, "john-cena"], ["3:eddie-guerrero", 3, "eddie-guerrero"], ["3:batista", 3, "batista"], ["5:roman-reigns", 5, "roman-reigns"], ["5:cody-rhodes", 5, "cody-rhodes"], ["5:kenny-omega", 5, "kenny-omega"], ["5:will-ospreay", 5, "will-ospreay"]].map(([key,era,id]) =>
+ [key,roster[era].find(wrestler => wrestler.id === id)]));
+
+function profilePortrait(key, username) {
+ const wrestler = profilePortraits.get(key);
+ const badge = versusElement('span', wrestler ? '' : username.slice(0,2).toUpperCase(), 'profile-portrait');
+ badge.setAttribute('aria-hidden','true');
+ if (wrestler) {
+  badge.style.backgroundImage = 'url("' + (wrestler.photo || wrestler.stockArt) + '")';
+  badge.classList.add('profile-portrait--image');
+  if (wrestler.lowStockPose) badge.classList.add('profile-portrait--low');
+ }
+ return badge;
+}
+
+function rankingRow(row, tag) {
+ const entry = versusElement(tag, '', 'rank-entry');
+ if (Number(row.rank) === 1) entry.classList.add('rank-leader');
+ if (row.mine) entry.classList.add('current-rank');
+ const player = versusElement('span', '', 'rank-player');
+ const name = versusElement('span', row.username, 'rank-name');
+ if (row.mine) name.append(versusElement('small', 'You', 'rank-you'));
+ player.append(profilePortrait(row.avatar, row.username), name);
+ const stars = versusElement('span', starsForPower(Number(row.power)).toFixed(2), 'rank-stars');
+ stars.append(versusElement('b', ' ★'));
+ entry.append(versusElement('strong', '#' + row.rank), player, stars,
+  versusElement('strong', Number(row.power).toFixed(2), 'rank-power'));
+ return entry;
+}
+
+$('rankStart').onclick = () => {
+ $('rankings').close();
+ if (!versus && phase === 'formats') $('setupAdvance').click();
+ else $('headline').focus();
+};
 $('showRankings').onclick = () => requireAccount(async () => {
- $('rankings').showModal();
- $('rankMine').textContent = 'Loading rankings…';
+ const dialog = $('rankings');
+ if (dialog.open) return;
+ dialog.showModal();
+ $('rankStatus').textContent = 'Loading rankings…';
  $('rankRows').replaceChildren();
+ $('rankBoard').hidden = true;
+ $('rankMine').hidden = true;
+ $('rankStart').hidden = true;
  try {
   const client = await getClient();
   const {data, error} = await client.rpc('ring_draft_rankings');
   if (error) throw error;
-  const description = row => '#' + row.rank + ' · ' + row.username + ' · ' + formatPower(row.power) + ' / 400 · ' + row.mode;
-  $('rankMine').textContent = 'Your rank · ' + (data.mine ? description(data.mine) : 'Score a card to earn a rank.');
-  $('rankRows').replaceChildren(...data.top.map(row => versusElement('li',description(row),row.mine ? 'current-rank' : '')));
- } catch (error) { $('rankMine').textContent = error.message || 'Rankings unavailable.'; }
+  const rows = data.top.slice(0,10);
+  $('rankStatus').textContent = rows.length ? '' : 'No ranked cards yet.';
+  $('rankStart').hidden = Boolean(rows.length || versus || phase !== 'formats');
+  $('rankBoard').hidden = !rows.length;
+  $('rankRows').replaceChildren(...rows.map(row => rankingRow(row,'li')));
+  if (rows.length && !rows.some(row => row.mine)) {
+   $('rankMine').hidden = false;
+   $('rankMine').replaceChildren(versusElement('strong','Your Rank'),
+    data.mine ? rankingRow(data.mine,'div') : versusElement('p','Score a card to earn a rank.'));
+  }
+ } catch (error) { $('rankStatus').textContent = error.message || 'Rankings unavailable.'; }
 });
 
 reset();
