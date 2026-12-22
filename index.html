@@ -498,8 +498,6 @@ dialog::backdrop { background: #06090be6; }
 
 .topbar .shell { column-gap: 8px; }
 .page-footer { display:flex; justify-content:flex-end; margin-top:12px; }
-.history-total { display:flex; justify-content:space-between; align-items:center; padding:12px; background:#1b2326; }
-.history-total strong { color:var(--lime); font-size:1.4rem; }
 .history-entries { list-style:none; margin:6px 0 0; padding:0; }
 .history-entry { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:10px; margin-top:6px; background:#1b2326; border:1px solid var(--line); }
 .history-entry p { color:var(--muted); margin:3px 0 0; overflow-wrap:anywhere; }
@@ -686,9 +684,7 @@ dialog::backdrop { background: #06090be6; }
   <button class="secondary" id="closeHistory" type="button">Close</button>
  </div>
  <div class="updates-body">
-  <p class="history-total">Cards Created <strong id="cardsCreated">0</strong></p>
-  <section aria-labelledby="bestTitle"><h3 id="bestTitle">Personal Best</h3><div id="personalBest"></div></section>
-  <section aria-labelledby="recentTitle"><h3 id="recentTitle">Last 10 Events</h3><ol id="recentEvents" class="history-entries"></ol></section>
+  <section aria-labelledby="recentTitle"><h3 id="recentTitle">Last 10 Events on This Browser</h3><ol id="recentEvents" class="history-entries"></ol></section>
  </div>
 </dialog>
 <dialog id="versusDialog" aria-labelledby="versusTitle">
@@ -770,7 +766,7 @@ dialog::backdrop { background: #06090be6; }
   <article class="update-entry">
    <time datetime="2026-12-22">December 22, 2026</time>
    <h3>Player profiles</h3>
-   <ul><li>Open player profiles from the leaderboard, view verified draft stats and best cards, and search every dedicated wrestler portrait.</li></ul>
+   <ul><li>Open player profiles from the leaderboard, view verified draft stats and best cards, and search every dedicated wrestler portrait.</li><li>History now focuses on the last 10 events.</li></ul>
   </article>
   <article class="update-entry">
    <time datetime="2026-12-22">December 22, 2026</time>
@@ -2543,10 +2539,12 @@ function historyEntry(entry, tag, showMainEvent = false) {
  return item;
 }
 
-$('showHistory').onclick = () => {
+function verifiedCardCount(player) {
+ return Number(player.cardsCreated).toLocaleString();
+}
+
+$('showHistory').onclick = () => requireAccount(() => {
  const history = readEventHistory();
- $('cardsCreated').textContent = history.total.toLocaleString();
- $('personalBest').replaceChildren(history.best ? historyEntry(history.best, 'div', true) : 'Score a card to set your personal best.');
  const entries = history.recent.map(entry => historyEntry(entry, 'li'));
  if (!entries.length) {
   const empty = document.createElement('li');
@@ -2555,7 +2553,8 @@ $('showHistory').onclick = () => {
  }
  $('recentEvents').replaceChildren(...entries);
  $('eventHistory').showModal();
-};
+
+});
 $('closeHistory').onclick = () => $('eventHistory').close();
 
 const iPhoneOrIPad = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -3459,7 +3458,7 @@ function playerStats(player) {
  const best = player.power == null ? '—' :
   starsForPower(Number(player.power)).toFixed(2) + ' ★ · ' + Number(player.power).toFixed(2) + ' / 400';
  for (const [label,value] of [
-  ['Personal Best',best], ['Cards Created',Number(player.cardsCreated).toLocaleString()],
+  ['Personal Best',best], ['Verified Cards',verifiedCardCount(player)],
   ['Last Card',lastCardLabel(player.lastCard)]
  ]) {
   const item = versusElement('div','');
