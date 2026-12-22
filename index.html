@@ -602,6 +602,15 @@ dialog::backdrop { background: #06090be6; }
  .rank-player .profile-portrait { width:30px; }
  .rank-labels { font-size:.67rem; }
 }
+#playerProfileDialog { width:min(520px,calc(100% - 16px)); }
+.player-stat-panel { display:grid; gap:10px; }
+.player-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:0; }
+.player-stats div { border:1px solid #46524e; border-radius:5px; padding:8px; }
+.player-stats div:first-child { grid-column:1/-1; }
+.player-stats dt { color:#c6cecc; font-size:.82rem; }
+.player-stats dd { margin:3px 0 0; font-weight:750; }
+.rank-profile-link { color:inherit; font:inherit; text-align:left; text-decoration:underline; overflow-wrap:anywhere; background:none; border:0; padding:6px 0; min-height:32px; letter-spacing:normal; text-transform:none; }
+#accountDialog .profile-picker button[hidden] { display:none; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -760,8 +769,13 @@ dialog::backdrop { background: #06090be6; }
  <div class="updates-body">
   <article class="update-entry">
    <time datetime="2026-12-22">December 22, 2026</time>
+   <h3>Player profiles</h3>
+   <ul><li>Open player profiles from the leaderboard, view verified draft stats and best cards, and search every dedicated wrestler portrait.</li></ul>
+  </article>
+  <article class="update-entry">
+   <time datetime="2026-12-22">December 22, 2026</time>
    <h3>Top 10 leaderboard and account portraits</h3>
-   <ul><li>See verified Power Scores, star ratings, and your rank. Pick a wrestler portrait in Account.</li></ul>
+   <ul><li>See verified Power Scores, star ratings, and your rank. Pick a wrestler portrait in Account.</li><li>Solo Draft prepares the next card in the background for a faster reveal.</li></ul>
   </article>
   <article class="update-entry">
    <time datetime="2026-12-22">December 22, 2026</time>
@@ -886,6 +900,10 @@ dialog::backdrop { background: #06090be6; }
 <dialog id="accountDialog" aria-labelledby="accountTitle">
  <div class="dialoghead"><h2 id="accountTitle">Sign in</h2><button class="secondary" id="closeAccount" type="button">Close</button></div>
  <div class="updates-body"><p id="accountMessage" role="status"></p><form id="accountForm"><div id="accountFields"></div></form><div id="accountLinks"></div></div>
+</dialog>
+<dialog id="playerProfileDialog" aria-labelledby="playerProfileTitle">
+ <div class="dialoghead"><h2 id="playerProfileTitle">Player Profile</h2><button class="secondary" id="profileBack" type="button">Back to Leaderboard</button></div>
+ <div class="updates-body" id="playerProfileBody" aria-live="polite"></div>
 </dialog>
 <dialog id="rankings" aria-labelledby="rankTitle">
  <div class="dialoghead"><div><h2 id="rankTitle">Leaderboard</h2><small>All-Time Top 10</small></div><button class="secondary" id="closeRankings" type="button">Close</button></div>
@@ -2572,10 +2590,15 @@ $('setupAdvance').onclick = () => requireAccount(async () => {
   $('setupAdvance').disabled = true;
   const player = accountUser;
   try {
-   const {seed} = await scoreRequest('start');
-   if (player !== accountUser || versus?.round || phase !== 'formats') return;
+   const card = segments;
+   const preparation = prepareSolo();
+   const seed = preparation.seed ?? await preparation.request;
+   if (player !== accountUser || versus?.round || phase !== 'formats' || segments !== card) return;
+   if (!seed) throw new Error('Could not start a ranked card. Try spinning again.');
+   preparedSolo = null;
    reset(seededRandom(seed + ':layout'));
    soloSeed = seed;
+   prepareSolo();
    $('scoreSync').textContent = '';
    $('retryRanking').hidden = true;
   } catch (error) {
@@ -3011,7 +3034,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const inviteCode = new URL(location.href).searchParams.get('lobby');
-let account, accountClientPromise, pendingPlay, soloSeed, soloStarting;
+let account, accountClientPromise, pendingPlay, soloSeed, soloStarting, preparedSolo;
 let pickOrder = [];
 let accountBusy = false;
 let accountScreen = 'signin';
@@ -3046,6 +3069,21 @@ async function scoreRequest(action, payload = {}) {
  const data = await response.json();
  if (!response.ok) throw new Error(data.error || 'Score verification is unavailable.');
  return data;
+}
+
+function prepareSolo() {
+ const player = accountUser;
+ if (preparedSolo?.player === player && Date.now() - preparedSolo.created < 3600000) return preparedSolo;
+ const preparation = {player, created:Date.now()};
+ preparedSolo = preparation;
+ preparation.request = scoreRequest('start').then(({seed}) => {
+  preparation.seed = seed;
+  return seed;
+ }, () => {
+  if (preparedSolo === preparation) preparedSolo = null;
+  return null;
+ });
+ return preparation;
 }
 
 function requireAccount(callback) {
@@ -3162,11 +3200,11 @@ function showAccount(screen, message = '') {
    await loadAccount(data.user, screen === 'new-password' ? 'Password updated.' : '');
   });
  } else if (screen === 'account') {
-  const profile = versusElement('div', '', 'account-profile');
-  const identity = versusElement('div', '', 'account-identity');
-  identity.append(versusElement('small', 'Leaderboard name'), versusElement('strong', account.username));
-  profile.append(profilePortrait(account.avatar, account.username), identity);
-  fields.append(profile);
+  const stats = versusElement('div', 'Loading profile…');
+  fields.append(profileHeader(account), stats);
+  loadPlayerProfile(null).then(player => {
+   if (stats.isConnected) stats.replaceChildren(playerStats(player));
+  }).catch(() => { if (stats.isConnected) stats.textContent = 'Profile stats unavailable.'; });
   const change = link('Change username', () => showAccount('rename'));
   change.className = 'action';
   if (account.renameAfter && Date.parse(account.renameAfter) > Date.now()) {
@@ -3185,18 +3223,31 @@ function showAccount(screen, message = '') {
   }).classList.add('account-signout');
  } else if (screen === 'portraits') {
   const grid = versusElement('div', '', 'profile-picker');
+  const search = field('Search portraits','portraitSearch','search','off');
+  search.required = false;
+  const empty = versusElement('p','No matching portraits.');
+  empty.hidden = true;
+  const options = [];
   for (const [id, wrestler] of profilePortraits) {
    const choice = versusElement('button', '', 'secondary');
    choice.type = 'button';
    choice.setAttribute('aria-pressed', String(account.avatar === id));
-   choice.append(profilePortrait(id, wrestler.name), versusElement('span', wrestler.name));
+   const era = ERAS[Number(id.split(':')[0])];
+   choice.append(profilePortrait(id, wrestler.name), versusElement('span', wrestler.name), versusElement('small', era));
+   options.push({choice, label:(wrestler.name + ' ' + era).toLowerCase()});
    choice.onclick = () => runAccountAction(async () => {
     account = await accountRpc('avatar', {avatar:id});
     showAccount('account');
    });
    grid.append(choice);
   }
-  fields.append(grid);
+  search.oninput = () => {
+   const query = search.value.trim().toLowerCase();
+   for (const {choice,label} of options) choice.hidden = !label.includes(query);
+   empty.hidden = options.some(({choice}) => !choice.hidden);
+  };
+  form.onsubmit = event => event.preventDefault();
+  fields.append(grid,empty);
   link('Back to account', () => showAccount('account'));
  } else if (screen === 'rename') {
   username();
@@ -3240,7 +3291,7 @@ async function sendAccountEmail(email, resetPassword) {
 }
 
 function clearAccount() {
- account = accountUser = soloSeed = pendingPlay = null;
+ account = accountUser = soloSeed = pendingPlay = preparedSolo = null;
  accountScreen = 'signin';
  eventHistory = {total:0,best:null,recent:[],versusRounds:{}};
  achievementProgress = loadAchievements();
@@ -3267,6 +3318,7 @@ async function loadAccount(user, message = '') {
  if (!profile) { showAccount('verified'); return; }
  account = profile;
  accountUser = user.id;
+ if (!inviteCode) prepareSolo();
  eventHistory = {total:0,best:null,recent:[],versusRounds:{}};
  try {
   const key = EVENT_HISTORY_KEY + ':' + accountUser;
@@ -3358,8 +3410,10 @@ function publishRanking(action, payload) {
 $('showAccount').onclick = () => showAccount(account ? 'account' : accountScreen);
 $('closeAccount').onclick = () => $('accountDialog').close();
 $('closeRankings').onclick = () => $('rankings').close();
-const profilePortraits = new Map([["1:roddy-piper", 1, "roddy-piper"], ["2:bret-hart", 2, "bret-hart"], ["3:shawn-michaels", 3, "shawn-michaels"], ["2:hollywood-hulk-hogan", 2, "hollywood-hulk-hogan"], ["3:kane", 3, "kane"], ["4:john-cena", 4, "john-cena"], ["3:eddie-guerrero", 3, "eddie-guerrero"], ["3:batista", 3, "batista"], ["5:roman-reigns", 5, "roman-reigns"], ["5:cody-rhodes", 5, "cody-rhodes"], ["5:kenny-omega", 5, "kenny-omega"], ["5:will-ospreay", 5, "will-ospreay"]].map(([key,era,id]) =>
- [key,roster[era].find(wrestler => wrestler.id === id)]));
+const profilePortraits = new Map(roster.flatMap((group,era) => group
+ .filter(wrestler => wrestler.stockArt || wrestler.photo)
+ .map(wrestler => [era + ':' + wrestler.id, wrestler]))
+ .sort(([,a],[,b]) => a.name.localeCompare(b.name)));
 
 function profilePortrait(key, username) {
  const wrestler = profilePortraits.get(key);
@@ -3373,12 +3427,90 @@ function profilePortrait(key, username) {
  return badge;
 }
 
+async function loadPlayerProfile(username) {
+ const {data,error} = await (await getClient()).rpc('ring_draft_player_profile',{player_name:username});
+ if (error || !data) throw new Error('Player profile unavailable.');
+ return data;
+}
+
+function profileHeader(player) {
+ const header = versusElement('div','','account-profile');
+ const identity = versusElement('div','','account-identity');
+ identity.append(versusElement('strong',player.username));
+ if (player.rank != null) identity.append(versusElement('small','Rank #' + player.rank));
+ header.append(profilePortrait(player.avatar,player.username),identity);
+ return header;
+}
+
+function lastCardLabel(value) {
+ if (!value) return '—';
+ const now = new Date();
+ const date = new Date(value);
+ const localDay = time => Date.UTC(time.getFullYear(),time.getMonth(),time.getDate());
+ const days = Math.max(0,Math.round((localDay(now) - localDay(date)) / 86400000));
+ if (!days) return 'Today';
+ if (days === 1) return 'Yesterday';
+ return days >= 30 ? '30+ days ago' : days + ' days ago';
+}
+
+function playerStats(player) {
+ const panel = versusElement('div','','player-stat-panel');
+ const stats = versusElement('dl','','player-stats');
+ const best = player.power == null ? '—' :
+  starsForPower(Number(player.power)).toFixed(2) + ' ★ · ' + Number(player.power).toFixed(2) + ' / 400';
+ for (const [label,value] of [
+  ['Personal Best',best], ['Cards Created',Number(player.cardsCreated).toLocaleString()],
+  ['Last Card',lastCardLabel(player.lastCard)]
+ ]) {
+  const item = versusElement('div','');
+  item.append(versusElement('dt',label),versusElement('dd',value));
+  stats.append(item);
+ }
+ panel.append(stats);
+ if (player.lineup) {
+  const view = versusElement('button','View Best Card','secondary');
+  view.type = 'button';
+  view.onclick = () => openCardPoster(player.lineup,player.username);
+  panel.append(view);
+ } else if (player.power != null) {
+  panel.append(versusElement('small','A lineup will appear when a new personal best is saved.'));
+ }
+ return panel;
+}
+
+async function openPlayerProfile(username, trigger) {
+ const rankings = $('rankings');
+ const dialog = $('playerProfileDialog');
+ const body = $('playerProfileBody');
+ const scroll = rankings.scrollTop;
+ const request = versusElement('p','Loading profile…');
+ body.replaceChildren(request);
+ rankings.close();
+ dialog.addEventListener('close', () => {
+  rankings.showModal();
+  trigger.focus({preventScroll:true});
+  rankings.scrollTop = scroll;
+ }, {once:true});
+ dialog.showModal();
+ try {
+  const player = await loadPlayerProfile(username);
+  if (request.isConnected) body.replaceChildren(profileHeader(player),playerStats(player));
+ } catch (error) {
+  if (request.isConnected) request.textContent = error.message;
+ }
+}
+$('profileBack').onclick = () => $('playerProfileDialog').close();
+
 function rankingRow(row, tag) {
  const entry = versusElement(tag, '', 'rank-entry');
  if (Number(row.rank) === 1) entry.classList.add('rank-leader');
  if (row.mine) entry.classList.add('current-rank');
  const player = versusElement('span', '', 'rank-player');
- const name = versusElement('span', row.username, 'rank-name');
+ const name = versusElement('span', '', 'rank-name');
+ const profileLink = versusElement('button', row.username, 'rank-profile-link');
+ profileLink.type = 'button';
+ profileLink.onclick = () => openPlayerProfile(row.username, profileLink);
+ name.append(profileLink);
  if (row.mine) name.append(versusElement('small', 'You', 'rank-you'));
  player.append(profilePortrait(row.avatar, row.username), name);
  const stars = versusElement('span', starsForPower(Number(row.power)).toFixed(2), 'rank-stars');
