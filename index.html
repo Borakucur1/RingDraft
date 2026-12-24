@@ -688,6 +688,69 @@ body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px
  .profile-banner {font-size:.95rem}
  .reward-bar #creditBalance {margin-inline-start:auto}
 }
+#seasonIdentity {display:flex; align-items:center; gap:8px; min-width:0}
+#homeSeasonName {color:var(--lime); font:italic 800 1.18rem var(--display); text-transform:uppercase}
+.lobby-spotlight {display:none}
+.banner-pages {display:flex; overflow-x:auto; scroll-snap-type:x mandatory; position:relative; gap:0}
+.banner-page {flex:0 0 100%; min-width:0; scroll-snap-align:start; grid-template-columns:repeat(2,minmax(0,1fr))}
+.banner-page .banner-preview {width:100%; min-height:56px}
+.banner-pagination {display:flex; justify-content:space-between; align-items:center; gap:6px; margin-top:8px}
+#rewardDialog .dialoghead,#playerProfileDialog .dialoghead,#accountDialog:is([data-screen="account"],[data-screen="portraits"]) .dialoghead {position:sticky; top:0; z-index:2; background:var(--panel)}
+#rewardDialog .dialoghead {display:flex; gap:8px; flex-wrap:wrap}
+#rewardDialog .dialoghead h2 {flex:1}
+#rewardDialog #walletBalance {font-size:.78rem; max-width:104px; text-align:right}
+#rewardDialog .reward-tabs[hidden] {display:none}
+.poster-grid button {white-space:normal; display:grid; gap:5px; padding:6px}
+.poster-grid button[aria-pressed="true"] {border-color:var(--lime)}
+#purchasePreview:empty {display:none}
+#purchaseBalance {color:var(--lime)}
+.profile-aside h3 {margin:0 0 6px}
+.profile-record ul {margin:6px 0 0; padding-inline-start:18px}
+#playerProfileDialog .profile-aside img,#accountDialog .profile-aside img {max-height:260px}
+@media(max-width:660px) {
+ .topbar .shell {grid-template-columns:minmax(54px,1fr) minmax(54px,.86fr) auto auto; padding-block:5px; gap:5px}
+ .topbar .brand {grid-column:1; grid-row:1; width:100%; min-width:0}
+ #seasonIdentity {grid-column:2; grid-row:1; display:grid; gap:0; line-height:1.04; text-align:center}
+ #homeSeasonName {font-size:.9rem}
+ #homeSeason {font-size:.66rem; line-height:1.22; overflow-wrap:anywhere}
+ #showAccount {grid-column:3}
+ #reset {grid-column:4}
+ #showAccount,#reset {min-height:44px; padding-inline:6px; font-size:.78rem}
+ .top-actions {grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px}
+ .top-actions #showHelp {display:none}
+ .top-actions .secondary {font-size:clamp(.75rem,3.45vw,.95rem); overflow-wrap:normal}
+ .page {padding-top:10px}
+ .reward-bar {margin-bottom:8px; padding:0 6px 0 9px; justify-content:space-between}
+ .reward-bar #creditBalance {margin:0; font-size:.8rem}
+ .reward-bar #openShop {min-height:44px; padding:5px 11px}
+ .lobby-spotlight:not([hidden]) {display:grid; width:100%; text-align:left; gap:2px; padding:8px 12px; margin:0 0 7px; border:1px solid #85703e; background:linear-gradient(90deg,#100e11 26%,#160e14a0 55%,#160e1420),var(--spotlight-art) right 45%/63% auto no-repeat; color:var(--ink)}
+ .lobby-spotlight strong {font:italic 800 1.38rem var(--display); text-transform:uppercase}
+ .lobby-spotlight span {color:var(--lime); font-size:.8rem}
+ body:is([data-phase="formats"],[data-phase="eras"]) .draft-main .page-heading {margin:4px 0 7px; gap:4px}
+ .draft-main .page-heading h1 {font-size:clamp(1.8rem,8vw,2.55rem); color:var(--lime)}
+ .draft-main .page-heading .creator-credit {font-size:.77rem; margin:2px 0}
+ #card .lineup-preview {min-height:0; padding:7px 10px; gap:6px}
+ #card .lineup-preview .preview-label {font-size:1.12rem}
+ .draft-layout .play-modes {margin-block:9px 6px}
+ #setupAdvance {width:100%; min-height:48px; font-size:1.25rem}
+ .lobby-footer {display:flex; align-items:flex-start; gap:8px; margin-top:8px}
+ .lobby-footer #howToPlay {flex:1; min-width:0; margin:0}
+ .lobby-footer .page-footer {margin:0}
+ #howToPlay summary {min-height:44px; display:list-item; align-content:center; padding-block:5px}
+ #rewardDialog .updates-body {padding:10px}
+ #rewardDialog .reward-tabs {margin-bottom:0}
+ .banner-page {gap:8px}
+ .banner-page .reward-tile {padding:6px; gap:5px}
+ .banner-page .reward-tile > strong {font-size:.84rem; line-height:1.2}
+ .banner-page .secondary {min-height:44px; padding-inline:5px}
+ .profile-stats {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .profile-stats div:first-child {grid-column:auto}
+ .profile-stats dt {font-size:.73rem}
+ .profile-stats dd {font-size:.85rem}
+ .profile-stat-panel .customize-link {width:100%}
+ .profile-overview {gap:10px}
+ #accountDialog[data-screen="account"] {width:100%}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -709,9 +772,12 @@ body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px
 </header>
 <main class="shell page">
  <section class="reward-bar" aria-label="Season and Ring Credits">
-  <strong id="homeSeasonName">Season 1</strong><span id="homeSeason" class="season-clock"></span>
+  <span id="seasonIdentity"><strong id="homeSeasonName">Season 1</strong><span id="homeSeason" class="season-clock"></span></span>
   <span id="creditBalance" class="credit-balance" aria-live="polite"></span><button class="secondary" id="openShop" type="button">Shop</button>
  </section>
+ <button type="button" class="lobby-spotlight" id="lobbyChallenge" hidden>
+  <strong>Debut Faceoff</strong><span>View Challenge ›</span>
+ </button>
  <div class="draft-layout">
  <nav class="play-modes" aria-label="Game mode">
   <button id="showSolo" class="secondary" type="button" aria-pressed="true">Solo Draft</button>
@@ -751,6 +817,7 @@ body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px
   <button class="secondary" id="shareResults" type="button" hidden>Share results</button>
   <button class="action" id="advance" type="button"></button>
  </section>
+ <div class="lobby-footer">
  <details id="howToPlay">
   <summary>How to play</summary>
   <p class="creator-credit">Game created by <strong>Bora Kucur</strong></p>
@@ -762,6 +829,7 @@ body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px
  <footer class="page-footer">
   <button class="secondary" id="showUpdates" type="button">Updates</button>
  </footer>
+ </div>
  </div>
  </div>
 </main>
@@ -996,16 +1064,16 @@ body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px
  </div><p class="season-clock" id="boardSeason" hidden></p><p id="rankStatus" role="status"></p><button class="action" type="button" id="rankStart" hidden>Start Solo Draft</button><div id="rankBoard" hidden><div class="rank-entry rank-labels" aria-hidden="true"><span>Rank</span><span>Player</span><span>Stars</span><span>Power / 400</span></div><ol id="rankRows"></ol></div><section id="rankMine" aria-label="Your rank" hidden></section><div id="pastPodium" hidden></div></div>
 </dialog>
 <dialog id="rewardDialog" aria-labelledby="rewardTitle">
- <div class="dialoghead"><h2 id="rewardTitle">Ring Credits</h2><button class="secondary" id="closeRewards" type="button">Close</button></div>
+ <div class="dialoghead"><button class="secondary" id="closeRewards" type="button">‹ Back</button><h2 id="rewardTitle">Credits Shop</h2><strong id="walletBalance" class="credit-balance"></strong></div>
  <div class="updates-body">
   <div class="reward-tabs" aria-label="Rewards"><button class="secondary" id="shopTab" type="button">Banner Shop</button><button class="secondary" id="lockerTab" type="button">Collection</button></div>
-  <strong id="walletBalance" class="credit-balance"></strong><p id="rewardMessage" class="reward-message" role="status"></p>
+  <p id="rewardMessage" class="reward-message" role="status"></p>
   <div id="rewardContent"></div>
  </div>
 </dialog>
 <dialog id="purchaseConfirm" aria-labelledby="purchaseTitle">
  <div class="dialoghead"><h2 id="purchaseTitle">Are you sure?</h2></div>
- <div class="updates-body"><p id="purchaseDescription"></p><div class="reward-actions">
+ <div class="updates-body"><div id="purchasePreview"></div><p id="purchaseDescription"></p><p id="purchaseBalance"></p><div class="reward-actions">
   <button class="secondary" id="purchaseCancel" type="button" autofocus>Cancel</button>
   <button class="action" id="purchaseContinue" type="button">Confirm unlock</button>
  </div></div>
@@ -2560,6 +2628,7 @@ function render(revealedSlot) {
  const complete = slots.filter(slot => slot.pick).length;
  const inDraft = phase === 'draft';
  document.body.dataset.phase = phase;
+ $('lobbyChallenge').hidden = phase !== 'formats' || Boolean(versus);
  const versusResult = Boolean(versus?.round && phase === 'result');
  $('eventHeading').hidden = versusResult;
  $('card').hidden = versusResult;
@@ -3226,6 +3295,9 @@ function requireAccount(callback) {
 function showAccount(screen, message = '') {
  accountScreen = screen;
  const dialog = $('accountDialog');
+ dialog.dataset.screen = screen;
+ $('closeAccount').textContent = ['portraits','rename'].includes(screen) ? '‹ Back' : 'Close';
+ dialog.scrollTop = 0;
  const title = {
   signin:'Sign in', email:'Create account', inbox:'Check your inbox', verified:'Email verified',
   setup:'Finish setup', account:'Account', portraits:'Choose portrait', rename:'Change username', reset:'Reset password',
@@ -3337,7 +3409,9 @@ function showAccount(screen, message = '') {
   loadPlayerProfile(null).then(player => {
    if (stats.isConnected) {
     header.replaceWith(profileHeader(player));
-    stats.replaceChildren(profileOverview(player));
+    const overview = profileOverview(player);
+    overview.firstElementChild.append(customize);
+    stats.replaceChildren(overview);
    }
   }).catch(() => { if (stats.isConnected) stats.textContent = 'Profile stats unavailable.'; });
   const change = link('Change username', () => showAccount('rename'));
@@ -3348,10 +3422,11 @@ function showAccount(screen, message = '') {
 
   }
   link('Change portrait', () => showAccount('portraits'));
-  link('Customize profile', () => {
+  const customize = link('Customize profile', () => {
    $('accountDialog').close();
-   openRewards('locker', true);
+   openRewards('customize', true);
   });
+  customize.classList.add('customize-link');
   link('Sign out', async () => {
    if (versus) await roomAction('leave');
    const client = await getClient();
@@ -3538,7 +3613,10 @@ function publishRanking(action, payload, achievements) {
 }
 
 $('showAccount').onclick = () => showAccount(account ? 'account' : accountScreen);
-$('closeAccount').onclick = () => $('accountDialog').close();
+$('closeAccount').onclick = () => {
+ if (['portraits','rename'].includes(accountScreen)) showAccount('account');
+ else $('accountDialog').close();
+};
 $('closeRankings').onclick = () => $('rankings').close();
 const profilePortraits = new Map(roster.flatMap((group,era) => group
  .filter(wrestler => wrestler.stockArt || wrestler.photo)
@@ -3561,8 +3639,12 @@ async function loadPlayerProfile(username) {
  const client = await getClient();
  const {data,error} = await client.rpc('ring_draft_player_profile',{player_name:username});
  if (error || !data) throw new Error('Player profile unavailable.');
- const cosmetics = await client.rpc('ring_draft_profile_rewards',{player_name:data.username});
- return {...data, rewards: cosmetics.data};
+ const [cosmetics, season] = await Promise.all([
+  client.rpc('ring_draft_profile_rewards',{player_name:data.username}),
+  client.rpc('ring_draft_player_season_rank',{player_name:data.username})
+ ]);
+ return {...data, rewards:cosmetics.data, seasonRank:season.error ? undefined : season.data?.rank,
+  seasonNumber:season.data?.season};
 }
 
 function profileHeader(player) {
@@ -3572,24 +3654,13 @@ function profileHeader(player) {
  const {banner,title} = player.rewards || {};
 
  if (title) identity.append(versusElement('strong',title.label,'profile-title ' + title.tone));
- if (player.rank != null) identity.append(versusElement('small','Rank #' + player.rank));
+
  header.append(profilePortrait(player.avatar,player.username),identity);
  if (banner) {
   const label = bannerNames[banner] || ('Season ' + banner.split(':')[1] + ' Podium');
   header.append(versusElement('span',label,'profile-banner '+bannerClass(banner)));
  }
  return header;
-}
-
-function lastCardLabel(value) {
- if (!value) return '—';
- const now = new Date();
- const date = new Date(value);
- const localDay = time => Date.UTC(time.getFullYear(),time.getMonth(),time.getDate());
- const days = Math.max(0,Math.round((localDay(now) - localDay(date)) / 86400000));
- if (!days) return 'Today';
- if (days === 1) return 'Yesterday';
- return days >= 30 ? '30+ days ago' : days + ' days ago';
 }
 
 function playerStats(player) {
@@ -3599,7 +3670,7 @@ function playerStats(player) {
   starsForPower(Number(player.power)).toFixed(2) + ' ★ · ' + Number(player.power).toFixed(2) + ' / 400';
  for (const [label,value] of [
   ['Personal Best',best], ['Cards Created',verifiedCardCount(player)],
-  ['Last Card',lastCardLabel(player.lastCard)]
+  ['Season '+(player.seasonNumber || seasonInfo?.number || 1)+' Rank',player.seasonRank === undefined ? '—' : player.seasonRank === null ? 'Unranked' : '#'+player.seasonRank]
  ]) {
   const item = versusElement('div','');
   item.append(versusElement('dt',label),versusElement('dd',value));
@@ -3609,6 +3680,7 @@ function playerStats(player) {
  if (player.lineup) {
   const view = versusElement('button','View Best Card','secondary');
   view.type = 'button';
+  view.className = 'action';
   view.onclick = () => openCardPoster(player.lineup,player.username);
   panel.append(view);
  } else if (player.power != null) {
@@ -3633,7 +3705,10 @@ async function openPlayerProfile(username, trigger) {
  dialog.showModal();
  try {
   const player = await loadPlayerProfile(username);
-  if (request.isConnected) body.replaceChildren(profileHeader(player),profileOverview(player));
+  if (request.isConnected) {
+   body.replaceChildren(profileHeader(player),profileOverview(player));
+   dialog.scrollTop = 0;
+  }
  } catch (error) {
   if (request.isConnected) request.textContent = error.message;
  }
@@ -3790,7 +3865,8 @@ function profileShowcase(player) {
    return total ? total+'× '+label : '';
   }).filter(Boolean);
   const summary = versusElement('details','','profile-record');
-  summary.append(versusElement('summary',totals.join(' · ')));
+  summary.append(versusElement('summary','Season Record'),versusElement('strong',totals.join(' · ')));
+  summary.open = true;
   const seasons = versusElement('ul','');
   for (const result of record) seasons.append(versusElement('li','Season '+result.season+' '+labels[result.place-1]));
   summary.append(seasons);
@@ -3799,7 +3875,7 @@ function profileShowcase(player) {
  if (posterArt[poster]) {
   const figure = versusElement('figure','','profile-poster');
   figure.append(posterImage(poster),versusElement('figcaption',posterArt[poster].name));
-  area.append(figure);
+  area.prepend(versusElement('h3','Showcase'),figure);
  }
  return area;
 }
@@ -3812,7 +3888,7 @@ function posterImage(key) {
 }
 function paintBalance() {
  const balance = wallet ? wallet.balance+' Ring Credits' : '';
- $('creditBalance').textContent = balance;
+ $('creditBalance').textContent = balance ? 'Balance: ' + balance : '';
  $('walletBalance').textContent = balance ? 'Balance: ' + balance : '';
 }
 async function refreshWallet(action='get',item=null) {
@@ -3853,10 +3929,23 @@ function rewardTile(label,art,button) {
  return tile;
 }
 function confirmUnlock(key,label,price) {
- $('purchaseDescription').textContent = 'Unlock ' + label + ' for ' + price + ' Ring Credits?';
+ const visual = $('purchasePreview');
+ visual.replaceChildren();
+ if (bannerNames[key] && account) visual.append(profileHeader({...account,rewards:{...wallet.profile,banner:key}}));
+ const owned = wallet.owned.includes(key);
+ const remaining = wallet.balance-price;
+ $('purchaseBalance').textContent = owned ? 'Owned' : remaining >= 0
+  ? 'Balance after unlock: '+remaining+' Ring Credits'
+  : 'You need '+(-remaining)+' more Ring Credits.';
+ $('purchaseContinue').textContent = owned ? 'Equip banner' : 'Confirm unlock';
+ $('purchaseContinue').hidden = wallet.profile.banner === key;
+
+ $('purchaseTitle').textContent = bannerNames[key] ? 'Banner Preview' : 'Confirm Challenge';
+ $('purchaseDescription').textContent = label + ' · ' + price + ' Ring Credits';
  const dialog = $('purchaseConfirm');
  $('purchaseContinue').onclick = () => {
   dialog.close();
+  if (owned) { rewardAction('banner',key); return; }
   if (wallet.balance < price) {
    $('rewardMessage').textContent = 'Not enough Ring Credits. You need ' + (price-wallet.balance) + ' more.';
    return;
@@ -3871,7 +3960,10 @@ function bannerTile(key,label,buyPrice) {
  const equipped = wallet.profile.banner === key;
  const owned = !buyPrice || wallet.owned.includes(key);
  const activate = owned ? () => rewardAction('banner',key) : () => confirmUnlock(key,label,buyPrice);
- return rewardTile(label,versusElement('div','','banner-preview '+bannerClass(key)),
+ const art = rewardButton('',() => confirmUnlock(key,label,buyPrice));
+ art.className = 'banner-preview '+bannerClass(key);
+ art.setAttribute('aria-label','Preview '+label);
+ return rewardTile(label,art,
   rewardButton(equipped ? 'Equipped' : owned ? 'Equip' : 'Unlock · '+buyPrice,activate,equipped));
 }
 function equipSelect(label,action,items,selected) {
@@ -3884,49 +3976,81 @@ function equipSelect(label,action,items,selected) {
  wrapper.append(select);
  return wrapper;
 }
+function paintBannerPages(body) {
+ const products = Object.entries(bannerNames);
+ const pages = versusElement('div','','banner-pages');
+ body.append(pages);
+ for (let i=0;i<products.length;i+=4) {
+  const page = versusElement('div','','reward-grid banner-page');
+  for (const [key,label] of products.slice(i,i+4)) {
+   page.append(bannerTile(key,label,{spotlights:30,championship:60,cage:90}[key]));
+  }
+  pages.append(page);
+ }
+ if (pages.children.length < 2) return;
+ const controls = versusElement('nav','','banner-pagination');
+ controls.setAttribute('aria-label','Banner pages');
+ const status = versusElement('span','');
+ status.setAttribute('aria-live','polite');
+ const position = () => Math.round(pages.scrollLeft / (pages.clientWidth || 1));
+ const jump = offset => pages.scrollTo({left:(position()+offset)*pages.clientWidth,behavior:'instant'});
+ const previous = rewardButton('‹ Previous',() => jump(-1));
+ const next = rewardButton('Next ›',() => jump(1));
+ const reflect = () => {
+  const index = position();
+  status.textContent = 'Page '+(index+1)+' of '+pages.children.length;
+  previous.disabled = index === 0;
+  next.disabled = index === pages.children.length-1;
+ };
+ controls.append(previous,status,next);
+ pages.addEventListener('scroll',reflect,{passive:true});
+ body.append(controls);
+ reflect();
+}
+
 function paintRewards() {
  const shop = rewardTab === 'shop';
- $('walletBalance').hidden = !shop;
- $('rewardTitle').textContent = shop ? 'Credits Shop' : 'Collection';
+ const customize = rewardTab === 'customize';
+ $('walletBalance').hidden = customize;
+ $('shopTab').parentElement.hidden = customize;
+ $('rewardTitle').textContent = customize ? 'Customize Profile' : 'Credits Shop';
  $('shopTab').setAttribute('aria-pressed',String(shop));
- $('lockerTab').setAttribute('aria-pressed',String(!shop));
+ $('lockerTab').setAttribute('aria-pressed',String(!shop && !customize));
  const body = $('rewardContent');
  body.replaceChildren();
  if (!wallet) return;
- const grid = versusElement('div','','reward-grid');
- body.append(grid);
- if (shop) {
-  const banner = wallet.profile.banner;
-  const preview = versusElement('div','','shop-preview');
-  if (account) preview.append(profileHeader({...account,rewards:wallet.profile}));
-  if (!banner) preview.append(versusElement('small','Choose a banner to preview it on your profile.'));
-  body.prepend(preview);
-  [30,60,90].forEach((price,i) => {
-   const [key,label] = Object.entries(bannerNames)[i];
-   const tile = bannerTile(key,label,price);
-   tile.append(rewardButton('Preview',() => {
-    if (account) preview.replaceChildren(profileHeader({...account,rewards:{...wallet.profile,banner:key}}));
-   }));
-   grid.append(tile);
-  });
+ if (shop) { paintBannerPages(body); return; }
+ const profile = wallet.profile;
+ if (customize) {
+  body.append(rewardButton('Change portrait',() => $('rewardDialog').close('portraits')));
+  const grid = versusElement('div','','reward-grid');
+  body.append(grid);
+  grid.append(equipSelect('Profile title','title',wallet.titles,profile.title?.id));
+  grid.append(equipSelect('Profile banner','banner',[
+   ...Object.entries(bannerNames).filter(([key]) => wallet.owned.includes(key)).map(([id,label]) => ({id,label})),
+   ...profile.record.map(({season}) => ({id:'podium:'+season,label:'Season '+season+' Podium'}))
+  ],profile.banner));
+  const posters = versusElement('div','','reward-grid poster-grid');
+  body.append(versusElement('h3','Posters'));
+  if (!wallet.posters.length) body.append(versusElement('p','No unlocked posters yet.'));
+  else body.append(posters);
+  for (const key of wallet.posters) {
+   if (!posterArt[key]) continue;
+   const equipped = profile.poster === key;
+   const button = rewardButton('',() => rewardAction('poster',key));
+   button.append(posterImage(key),versusElement('strong',posterArt[key].name),
+    versusElement('small',equipped ? 'Equipped' : 'Equip poster'));
+   button.setAttribute('aria-pressed',String(equipped));
+   posters.append(button);
+  }
+  if (profile.poster) body.append(rewardButton('Remove poster',() => rewardAction('poster')));
   return;
  }
- const profile = wallet.profile;
- grid.append(equipSelect('Profile title','title',wallet.titles,profile.title?.id));
- grid.append(equipSelect('Profile banner','banner',[
-  ...Object.entries(bannerNames).filter(([key]) => wallet.owned.includes(key)).map(([id,label]) => ({id,label})),
-  ...profile.record.map(({season}) => ({id:'podium:'+season,label:'Season '+season+' Podium'}))
- ],profile.banner));
- grid.append(equipSelect('Showcase poster','poster',wallet.posters.map(id => ({id,label:posterArt[id].name})),profile.poster));
- const posters = versusElement('div','','reward-grid');
- posters.classList.add('poster-grid');
+ const posters = versusElement('div','','reward-grid poster-grid');
  body.append(versusElement('h3','Posters'),posters);
  for (const [key,art] of Object.entries(posterArt)) {
-  const owned = wallet.posters.includes(key);
-  const equipped = profile.poster === key;
-  posters.append(rewardTile(art.name,posterImage(key),owned ?
-   rewardButton(equipped ? 'Equipped' : 'Equip poster',() => rewardAction('poster',key),equipped) :
-   versusElement('small',key === 'brothers' ? 'Locked · Book 2000s Kane and American Badass Undertaker on the same tag team.' : 'Locked · Win the Debut Faceoff challenge.')));
+  posters.append(rewardTile(art.name,posterImage(key),versusElement('small',wallet.posters.includes(key) ? 'Unlocked' :
+   key === 'brothers' ? 'Locked · Book 2000s Kane and American Badass Undertaker on the same tag team.' : 'Locked · Win the Debut Faceoff challenge.')));
  }
  if (wallet.posters.includes('debut-faceoff')) return;
  const challenge = versusElement('section','','reward-tile');
@@ -3944,14 +4068,16 @@ function paintRewards() {
   if (!remaining) choices.append(rewardButton('Start a new attempt',() => rewardAction('challenge-reset')));
   challenge.append(choices);
  }
- body.append(challenge);
+ body.prepend(challenge);
 }
 function openRewards(tab,returnToAccount=false) {
  rewardTab = tab;
  const dialog = $('rewardDialog');
+ dialog.returnValue = '';
  dialog.showModal();
+ dialog.scrollTop = 0;
  if (returnToAccount) dialog.addEventListener('close',() => {
-  if (account) showAccount('account');
+  if (account) showAccount(dialog.returnValue === 'portraits' ? 'portraits' : 'account');
  },{once:true});
  paintRewards();
  const request = wallet ? '' : 'Loading rewards…';
@@ -3962,6 +4088,30 @@ function openRewards(tab,returnToAccount=false) {
  }).catch(error => { $('rewardMessage').textContent = error.message; });
 }
 $('openShop').onclick = () => requireAccount(() => openRewards('shop'));
+$('lobbyChallenge').onclick = () => requireAccount(() => openRewards('locker'));
+$('lobbyChallenge').style.setProperty('--spotlight-art','url("'+posterArt['debut-faceoff'].src+'")');
+
+const compactLobby = matchMedia('(max-width: 660px)');
+const modes = document.querySelector('.play-modes');
+const setup = $('setupAdvance');
+const seasonStatus = $('seasonIdentity');
+const seasonHome = document.querySelector('.reward-bar');
+const modeAnchor = document.createComment('desktop mode position');
+const setupAnchor = document.createComment('desktop setup position');
+modes.before(modeAnchor);
+setup.before(setupAnchor);
+function placeLobbyControls() {
+ if (compactLobby.matches) {
+  $('showAccount').before(seasonStatus);
+  $('card').after(modes,setup);
+ } else {
+  seasonHome.prepend(seasonStatus);
+  modeAnchor.after(modes);
+  setupAnchor.after(setup);
+ }
+}
+compactLobby.addEventListener('change',placeLobbyControls);
+placeLobbyControls();
 $('closeRewards').onclick = () => $('rewardDialog').close();
 $('shopTab').onclick = () => { rewardTab='shop'; paintRewards(); };
 $('lockerTab').onclick = () => { rewardTab='locker'; paintRewards(); };
