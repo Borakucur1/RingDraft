@@ -1498,6 +1498,35 @@ body[data-phase="result"] #eventHeading :is(#stars,#powerScore) {justify-self:ce
 }
 #closeRewardNotice:focus-visible {outline-offset:-5px;outline-color:#17230d}
 .credit-flight {width:26px;position:fixed}
+
+/* Lobby spacing, picker ergonomics and profile activity. */
+body[data-phase="eras"] .topbar #revealRankings {grid-area:1/2}
+body[data-phase="eras"] .topbar #reset {grid-area:1/3}
+#picker #reroll {min-height:49px;padding:6px clamp(8px,2.5vw,14px);font-size:clamp(13px,3.85vw,19px)}
+#rerollCount {font-size:.93em}
+#rankings:not([data-compact="true"]) :is(.rank-entry,.rank-labels) {padding-inline:10px}
+#rankings[data-compact="true"] #rankRows li {padding-inline:10px}
+.account-identity .profile-last-online {
+ display:block;margin:5px 0 0;color:#aeb8b1;font:600 clamp(12px,3.6vw,15px)/1.25 system-ui,sans-serif;
+}
+@media(max-width:660px) {
+ body[data-phase="formats"] #card {margin-bottom:16px}
+ body[data-phase="formats"] .draft-layout .play-modes {margin-top:0}
+ body[data-phase="formats"] .top-actions {grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+ body[data-phase="formats"] .top-actions :is(#showAchievements,#showHistory,#showRankings) {
+  box-sizing:border-box;display:grid;place-items:center;width:100%;height:44px;min-height:44px;
+  padding:0 3px;text-align:center;white-space:nowrap;font-size:clamp(12px,3.55vw,21px);
+ }
+ body[data-phase="formats"] .lobby-footer:has(#howToPlay:not([open])) {align-items:center}
+ body[data-phase="formats"] .lobby-footer :is(#howToPlay summary,#showUpdates) {
+  display:grid;min-height:44px;align-content:center;justify-content:center;box-sizing:border-box;
+  margin:0;padding-block:0;line-height:1
+ }
+ #picker[open] {
+  margin-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  max-height:calc(90dvh - 16px - env(safe-area-inset-bottom,0px));
+ }
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -1517,8 +1546,8 @@ body[data-phase="result"] #eventHeading :is(#stars,#powerScore) {justify-self:ce
    <a class="help-link" href="#howToPlay" id="showHelp">How to play</a>
   </div>
   <button class="secondary" id="showAccount" type="button">Sign in</button>
-  <button class="secondary" id="reset" hidden type="button"><span>New card</span></button>
   <button class="secondary" id="revealRankings" type="button" hidden><span>Leaderboard</span></button>
+  <button class="secondary" id="reset" hidden type="button"><span>New card</span></button>
  </div>
 </header>
 <main class="shell page">
@@ -1675,6 +1704,16 @@ body[data-phase="result"] #eventHeading :is(#stars,#powerScore) {justify-self:ce
   <button class="secondary" id="closeUpdates" type="button" autofocus>Close</button>
  </div>
  <div class="updates-body">
+  <article class="update-entry">
+   <time datetime="2026-12-24">December 24, 2026</time>
+   <h3>Draft, results, and Ring Credits</h3>
+   <ul>
+    <li>Illustrated match types and slot-by-slot eras make the Event Card easier to scan. The wrestler picker uses four generic poses, with dedicated portraits revealed after booking.</li>
+    <li>Open the season or all-time leaderboard during a draft. Player profiles now show Last Online based on the latest completed card.</li>
+    <li>See which matches fell short of 84 and share all three matches and the promo in one image.</li>
+    <li>Tap a Ring Credits balance to see how credits are earned and spent.</li>
+   </ul>
+  </article>
   <article class="update-entry">
    <time datetime="2026-12-22">December 22, 2026</time>
    <h3>Player profiles</h3>
@@ -4551,6 +4590,19 @@ async function loadPlayerProfile(username) {
   seasonNumber:season.data?.season};
 }
 
+function lastOnlineLabel(timestamp,now = Date.now()) {
+ if (!timestamp) return 'No activity yet';
+ const time = Date.parse(timestamp);
+ if (!Number.isFinite(time)) return 'No activity yet';
+ const minutes = Math.max(0,Math.floor((now-time)/60000));
+ if (minutes < 1) return 'Just now';
+ if (minutes < 60) return minutes+' min ago';
+ const hours = Math.floor(minutes/60);
+ if (hours < 24) return hours+(hours === 1 ? ' hour ago' : ' hours ago');
+ const days = Math.floor(hours/24);
+ if (days >= 21) return '21+ days ago';
+ return days+(days === 1 ? ' day ago' : ' days ago');
+}
 function profileHeader(player) {
  const header = versusElement('div','','account-profile');
  const identity = versusElement('div','','account-identity');
@@ -4558,6 +4610,9 @@ function profileHeader(player) {
  const {banner,title} = player.rewards || {};
 
  if (title) identity.append(versusElement('strong',title.label,'profile-title ' + title.tone));
+ if (Object.hasOwn(player,'lastCard')) {
+  identity.append(versusElement('small','Last Online: '+lastOnlineLabel(player.lastCard),'profile-last-online'));
+ }
 
  header.append(profilePortrait(player.avatar,player.username),identity);
  if (banner) {
@@ -4872,7 +4927,7 @@ document.addEventListener('keydown',event => {
  }
 });
 function paintBalance() {
- setCreditBalance($('creditBalance'),wallet?.balance);
+ setCreditBalance($('creditBalance'),rewardFlight?.start ?? wallet?.balance);
  setCreditBalance($('walletBalance'),wallet?.balance,rewardTab === 'customize');
 }
 async function refreshWallet(action='get',item=null) {
@@ -5233,7 +5288,7 @@ async function showEventRewards(player,action,payload,achievements) {
  });
  if (error) throw error;
  const start = wallet?.balance;
- await refreshWallet().catch(() => {});
+ refreshWallet().catch(() => {});
  if (player !== accountUser || !data?.length || phase !== 'result') return;
  if (action === 'solo' && soloSeed !== payload.seed) return;
  const total = data.reduce((sum,entry) => sum+entry.amount,0);
