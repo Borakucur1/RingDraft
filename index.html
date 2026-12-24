@@ -1445,6 +1445,59 @@ body[data-phase="result"] #card details .segment-head :is(.label,.segment-name,.
 body[data-phase="result"] #card .segment-head .score {
  background:var(--lime);color:#111609;padding:4px 8px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
 }
+
+:root {--ring-coin:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9InIiIHgyPSIxIiB5Mj0iMSIgZ3JhZGllbnRVbml0cz0ib2JqZWN0Qm91bmRpbmdCb3giPjxzdG9wIHN0b3AtY29sb3I9IiNlY2ZmOTAiLz48c3RvcCBvZmZzZXQ9Ii4zNCIgc3RvcC1jb2xvcj0iI2E0ZDIxZCIvPjxzdG9wIG9mZnNldD0iLjUiIHN0b3AtY29sb3I9IiNmMGZmNzkiLz48c3RvcCBvZmZzZXQ9Ii43NiIgc3RvcC1jb2xvcj0iIzVhODAwYyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2QwZmY0MyIvPjwvbGluZWFyR3JhZGllbnQ+PHJhZGlhbEdyYWRpZW50IGlkPSJmIiBjeD0iLjMyIiBjeT0iLjI2IiByPSIuOCI+PHN0b3Agc3RvcC1jb2xvcj0iI2Q2ZmI1OCIvPjxzdG9wIG9mZnNldD0iLjczIiBzdG9wLWNvbG9yPSIjOGFhYTIwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNTM3MDBlIi8+PC9yYWRpYWxHcmFkaWVudD48L2RlZnM+PGNpcmNsZSBjeD0iNTAiIGN5PSI1MCIgcj0iNDciIGZpbGw9IiMzMzQ2MDgiIHN0cm9rZT0iIzEyMWMwNCIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGNpcmNsZSBjeD0iNDkiIGN5PSI0OCIgcj0iNDMiIGZpbGw9InVybCgjcikiIHN0cm9rZT0iI2VmZmY5ZCIgc3Ryb2tlLXdpZHRoPSIxLjciLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjQ4IiByPSIzNSIgZmlsbD0idXJsKCNmKSIgc3Ryb2tlPSIjNTU3MzBkIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSI0OSIgY3k9IjQ4IiByPSIzMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZGZmZjczIiBzdHJva2Utd2lkdGg9IjEuMiIvPjxnIHN0cm9rZT0iIzFkMjYwYSIgc3Ryb2tlLXdpZHRoPSIyLjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTI1IDU0IDI0LTEwIDI0IDEwLTI0IDEyeiIgZmlsbD0iI2MwZTI0NSIvPjxwYXRoIGQ9Im0yNSA1NCAyNCAxMiAyNC0xMnY1TDQ5IDcyIDI1IDYweiIgZmlsbD0iIzNiNTAxMCIvPjxwYXRoIGQ9Ik0yNSA1M1YzOW0yNCAyNVY0OG0yNCA1VjM5TTQ5IDQ0VjMwbS0yNCA5IDI0LTkgMjQgOS0yNCA5em0wIDcgMjQtOSAyNCA5LTI0IDl6IiBmaWxsPSJub25lIi8+PC9nPjwvc3ZnPg==);--credit-type:"Event Display","Lobby Condensed","Arial Narrow",sans-serif}
+.credit-icon,.credit-token {
+ display:inline-block;flex:none;width:1.25em;aspect-ratio:1;vertical-align:middle;
+ background:var(--ring-coin) center/contain no-repeat;border:0;border-radius:50%;box-shadow:none
+}
+.credit-wallet {position:relative;justify-self:end;min-width:0}
+.reward-bar .credit-wallet {margin-inline-start:auto}
+#creditBalance::before,#creditBalance:not(:empty)::before,body[data-phase="formats"] #creditBalance::before,
+#rewardDialog[data-destination="shop"] #walletBalance::before,
+#rewardDialog[data-destination="shop"] .shop-price::before,
+#rewardDialog[data-destination="shop"] .shop-price:not([disabled])::before {content:none}
+button.credit-display:not([hidden]),#rewardDialog[data-destination="shop"] #walletBalance:not([hidden]) {
+ display:inline-flex;align-items:center;gap:5px;position:relative;padding:5px 8px;min-height:34px;
+ color:#fff;background:#101514;border:1px solid #b5ce52;border-radius:5px;
+ font:italic 700 clamp(16px,5vw,25px)/1 var(--credit-type);white-space:nowrap
+}
+.credit-price {display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.credit-info {
+ position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(240px,75vw);
+ padding:9px 11px;border:1px solid #94a646;border-radius:6px;background:#171d1b;
+ color:#f0f2e9;line-height:1.35;font:500 13px/1.35 system-ui,sans-serif;text-align:left;
+ box-shadow:0 8px 20px #0009
+}
+.credit-info strong {display:block;color:var(--lime);margin-bottom:3px}
+body[data-phase="result"] .topbar {position:relative;z-index:6}
+body[data-phase="result"] .reward-bar {display:none}
+body[data-phase="result"] #reset {display:none}
+body[data-phase="result"] #eventHeading:not([hidden]) {justify-content:center;justify-items:center;text-align:center}
+body[data-phase="result"] #eventHeading :is(#stars,#powerScore) {justify-self:center}
+#rewardNotice {
+ --coin-cut:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);
+ width:min(355px,calc(100% - 30px));isolation:isolate;border:0;border-radius:0;background:transparent
+}
+#rewardNotice::before,#rewardNotice::after {
+ content:"";position:absolute;inset:0;z-index:-2;clip-path:var(--coin-cut);
+ background:linear-gradient(135deg,#eeff91,#859b3c 40%,#efff94);pointer-events:none
+}
+#rewardNotice::after {inset:1.5px;z-index:-1;background:linear-gradient(139deg,#282d2b,#101412 68%)}
+#rewardNoticeTitle {
+ margin:0;padding:14px 15px 4px;color:#fff;text-transform:uppercase;
+ font:italic 700 clamp(24px,7vw,34px)/.98 var(--credit-type);
+}
+#rewardNoticeBody {gap:3px;justify-items:center;padding:5px 12px 9px}
+#rewardNoticeBody .credit-award {color:var(--lime);font:italic 700 clamp(47px,15vw,71px)/1 var(--credit-type)}
+#rewardNoticeBody .credit-token {width:clamp(82px,28vw,128px);margin:0;filter:drop-shadow(0 5px 13px #bcfb436c)}
+#rewardNoticeBody p {margin:2px 0;font:600 13px/1.2 system-ui,sans-serif}
+#closeRewardNotice {
+ min-height:43px;margin:0 15px 15px;color:#141b08;background:linear-gradient(#e4ff65,#c7f52a);
+ font:italic 700 23px/1 var(--credit-type);clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+#closeRewardNotice:focus-visible {outline-offset:-5px;outline-color:#17230d}
+.credit-flight {width:26px;position:fixed}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -1471,7 +1524,7 @@ body[data-phase="result"] #card .segment-head .score {
 <main class="shell page">
  <section class="reward-bar" aria-label="Season and Ring Credits">
   <span id="seasonIdentity"><strong id="homeSeasonName">Season 1</strong><span id="homeSeason" class="season-clock"></span></span>
-  <span id="creditBalance" class="credit-balance" aria-live="polite"></span><button class="secondary" id="openShop" type="button">Shop</button>
+  <div class="credit-wallet" id="creditBalanceWallet"><button id="creditBalance" class="credit-balance credit-display" type="button" aria-expanded="false" aria-controls="creditBalanceInfo" hidden></button><div class="credit-info" id="creditBalanceInfo" hidden><strong>Ring Credits</strong>Earn them by completing events and unlocking achievements. Spend them in the Credits Shop.</div></div><button class="secondary" id="openShop" type="button">Shop</button>
  </section>
  <button type="button" class="lobby-spotlight" id="lobbyChallenge" hidden>
   <strong>Debut Faceoff</strong><span>View Challenge ›</span>
@@ -1769,7 +1822,7 @@ body[data-phase="result"] #card .segment-head .score {
 </dialog>
 <dialog id="rewardDialog" aria-labelledby="rewardTitle">
  <header class="shop-chrome">
-  <div class="dialoghead"><button class="secondary" id="closeRewards" type="button">‹ Back</button><h2 id="rewardTitle" tabindex="-1" autofocus>Credits Shop</h2><strong id="walletBalance" class="credit-balance" aria-live="polite"></strong></div>
+  <div class="dialoghead"><button class="secondary" id="closeRewards" type="button">‹ Back</button><h2 id="rewardTitle" tabindex="-1" autofocus>Credits Shop</h2><div class="credit-wallet" id="walletBalanceWallet"><button id="walletBalance" class="credit-balance credit-display" type="button" aria-expanded="false" aria-controls="walletBalanceInfo" hidden></button><div class="credit-info" id="walletBalanceInfo" hidden><strong>Ring Credits</strong>Earn them by completing events and unlocking achievements. Spend them in the Credits Shop.</div></div></div>
   <div class="reward-tabs" aria-label="Rewards"><button class="secondary" id="shopTab" type="button">Banner Shop</button><button class="secondary" id="lockerTab" type="button">Collection</button></div>
  </header>
  <div class="updates-body" id="shopScroll">
@@ -2710,7 +2763,11 @@ function eventNote(result) {
  if (result.stars === 5) return 'A five-star event. Every segment delivered.';
  if (result.promoIndex === 3) return 'Book the promo before the Main Event to give this card a shot at five stars.';
  if (result.mic < RULES.promoFloor) return 'A five-star event needs a promo score of at least 70.';
- if (result.matches.some(score => score < RULES.matchFloor)) return 'A five-star event needs every match to score at least 84.';
+ const lowMatches = segments.filter(segment => segment.number)
+  .map((segment,index) => ({name:MATCH_NAMES[segment.number],score:result.matches[index]}))
+  .filter(match => match.score < RULES.matchFloor);
+ if (lowMatches.length) return 'Below ' + RULES.matchFloor + ': ' +
+  lowMatches.map(match => match.name + ' (' + Number(match.score.toFixed(2)) + ')').join(', ') + '.';
  return 'A stronger lineup or promo could lift this card’s Power Score.';
 }
 
@@ -3410,6 +3467,13 @@ function render(revealedSlot) {
  const complete = slots.filter(slot => slot.pick).length;
  const inDraft = phase === 'draft';
  document.body.dataset.phase = phase;
+ const balanceWallet = $('creditBalanceWallet');
+ const balanceParent = phase === 'result' ? document.querySelector('.topbar .shell') : seasonHome;
+ if (balanceWallet.parentElement !== balanceParent) {
+  setCreditInfo($('creditBalance'),false);
+  if (phase === 'result') balanceParent.append(balanceWallet);
+  else $('openShop').before(balanceWallet);
+ }
  $('draftRankings').hidden = !inDraft;
  $('liveSeason').hidden = !inDraft;
  $('revealActions').hidden = phase !== 'eras';
@@ -3436,7 +3500,7 @@ function render(revealedSlot) {
  updateVersusProgress();
  const inSetup = phase === 'formats' || phase === 'eras';
  $('setupAdvance').hidden = !inSetup;
- $('reset').hidden = !account || Boolean(versus) || phase === 'formats';
+ $('reset').hidden = !account || Boolean(versus) || phase === 'formats' || phase === 'result';
  $('setupLabel').textContent = phase === 'formats' ? 'Spin match types' : 'Reveal eras';
  $('draftControls').hidden = inSetup;
  const result = phase === 'result' ? eventScore() : null;
@@ -4766,12 +4830,50 @@ function paintLiveSeason() {
  $('liveSeason').replaceChildren(document.createTextNode($('homeSeasonName').textContent),
   versusElement('small',clock));
 }
+function creditIcon(className = 'credit-icon') {
+ const icon = versusElement('span','',className);
+ icon.setAttribute('aria-hidden','true');
+ return icon;
+}
+function creditPrice(amount) {
+ const price = versusElement('span','','credit-price');
+ price.append(creditIcon(),document.createTextNode(String(amount)));
+ price.setAttribute('aria-label',amount + ' Ring Credits');
+ return price;
+}
+function setCreditInfo(counter,open) {
+ $(counter.id + 'Info').hidden = !open;
+ counter.setAttribute('aria-expanded',String(open));
+}
+function setCreditBalance(counter,balance,hide = false) {
+ counter.hidden = hide || balance == null;
+ if (counter.hidden) {
+  setCreditInfo(counter,false);
+  return;
+ }
+ counter.replaceChildren(creditIcon(),versusElement('span',String(balance),'credit-count'));
+ counter.setAttribute('aria-label',balance + ' Ring Credits. About Ring Credits');
+}
+for (const counter of [$('creditBalance'),$('walletBalance')]) {
+ counter.onclick = () => setCreditInfo(counter,counter.getAttribute('aria-expanded') !== 'true');
+}
+document.addEventListener('click',event => {
+ for (const counter of [$('creditBalance'),$('walletBalance')]) {
+  if (!counter.parentElement.contains(event.target)) setCreditInfo(counter,false);
+ }
+});
+document.addEventListener('keydown',event => {
+ if (event.key !== 'Escape') return;
+ for (const counter of [$('creditBalance'),$('walletBalance')]) {
+  if (counter.getAttribute('aria-expanded') !== 'true') continue;
+  event.preventDefault();
+  setCreditInfo(counter,false);
+  counter.focus({preventScroll:true});
+ }
+});
 function paintBalance() {
- const balance = wallet ? wallet.balance+' Ring Credits' : '';
- $('creditBalance').textContent = balance;
- const counter = $('walletBalance');
- counter.replaceChildren();
- if (wallet) counter.append(versusElement('strong',String(wallet.balance)),versusElement('small','Ring Credits'));
+ setCreditBalance($('creditBalance'),wallet?.balance);
+ setCreditBalance($('walletBalance'),wallet?.balance,rewardTab === 'customize');
 }
 async function refreshWallet(action='get',item=null) {
  const player = accountUser;
@@ -4822,14 +4924,17 @@ function confirmUnlock(key,label,price) {
  if (bannerNames[key] && account) visual.append(profileHeader({...account,rewards:{...wallet.profile,banner:key}}));
  const owned = wallet.owned.includes(key);
  const remaining = wallet.balance-price;
- $('purchaseBalance').textContent = owned ? 'Owned' : remaining >= 0
-  ? 'Balance after unlock: '+remaining+' Ring Credits'
-  : 'You need '+(-remaining)+' more Ring Credits.';
+ const balanceNote = $('purchaseBalance');
+ if (owned) balanceNote.textContent = 'Owned';
+ else balanceNote.replaceChildren(
+  document.createTextNode(remaining >= 0 ? 'Balance after unlock: ' : 'Still needed: '),
+  creditPrice(Math.abs(remaining)));
+
  $('purchaseContinue').textContent = owned ? 'Equip banner' : 'Confirm unlock';
  $('purchaseContinue').hidden = wallet.profile.banner === key;
 
  $('purchaseTitle').textContent = bannerNames[key] ? 'Banner Preview' : 'Confirm Challenge';
- $('purchaseDescription').textContent = label + ' · ' + price + ' Ring Credits';
+ $('purchaseDescription').replaceChildren(document.createTextNode(label + ' · '),creditPrice(price));
  const preview = $('purchaseConfirm');
  shopPreviewOrigin = document.activeElement;
  shopScrollBeforePreview = $('shopScroll').scrollTop;
@@ -4845,7 +4950,7 @@ function confirmUnlock(key,label,price) {
    return;
   }
   if (wallet.balance < price) {
-   $('purchaseBalance').textContent = 'Not enough Ring Credits. You need ' + (price-wallet.balance) + ' more.';
+   $('purchaseBalance').replaceChildren(document.createTextNode('Still needed: '),creditPrice(price-wallet.balance));
    return;
   }
   closeShopPreview();
@@ -4876,7 +4981,10 @@ function bannerTile(key,label,buyPrice) {
  art.setAttribute('aria-label','Preview '+label);
  const action = rewardButton(equipped ? 'Equipped' : owned ? 'Equip' : String(buyPrice),activate,equipped);
  action.classList.add('shop-price');
- if (!owned) action.setAttribute('aria-label','Unlock '+label+' for '+buyPrice+' Ring Credits');
+ if (!owned) {
+  action.replaceChildren(creditPrice(buyPrice));
+  action.setAttribute('aria-label','Unlock '+label+' for '+buyPrice+' Ring Credits');
+ }
  return rewardTile(label,art,action);
 }
 function equipSelect(label,action,items,selected) {
@@ -4924,7 +5032,8 @@ function paintBannerPages(body) {
 function paintRewards() {
  const shop = rewardTab === 'shop';
  const customize = rewardTab === 'customize';
- $('walletBalance').hidden = customize;
+ $('walletBalance').hidden = customize || !wallet;
+ if (customize) setCreditInfo($('walletBalance'),false);
  $('shopTab').parentElement.hidden = customize;
  $('rewardTitle').textContent = customize ? 'Customize Profile' : 'Credits Shop';
  $('shopTab').setAttribute('aria-pressed',String(shop));
@@ -4989,7 +5098,10 @@ function paintRewards() {
   versusElement('span','Draft 1990s Undertaker to face 1990s Kane in an Enclosed Cell.','shop-section-note'));
 
  if (!wallet.owned.includes('debut-challenge')) {
-  challenge.append(rewardButton('Unlock challenge · 60',() => confirmUnlock('debut-challenge','Debut Faceoff',60)));
+  const unlock = rewardButton('Unlock challenge',() => confirmUnlock('debut-challenge','Debut Faceoff',60));
+  unlock.append(document.createTextNode(' · '),creditPrice(60));
+  unlock.setAttribute('aria-label','Unlock challenge for 60 Ring Credits');
+  challenge.append(unlock);
  } else if (!wallet.challenge) {
   challenge.append(rewardButton('Start challenge',() => rewardAction('challenge-start')));
  } else {
@@ -5050,6 +5162,7 @@ function placeLobbyControls() {
 }
 compactLobby.addEventListener('change',placeLobbyControls);
 placeLobbyControls();
+$('rewardDialog').addEventListener('close',() => setCreditInfo($('walletBalance'),false));
 $('closeRewards').onclick = () => {
  if (!closeShopPreview()) $('rewardDialog').close();
 };
@@ -5076,10 +5189,10 @@ function walletFeedback(counter, amount, origin, startingBalance) {
  if (!reduced) badge.animate([{opacity:1},{opacity:0,transform:'translateY(-7px)'}],{duration:950,fill:'forwards'});
  setTimeout(() => badge.remove(),950);
  if (!origin || reduced) return;
- if (Number.isFinite(startingBalance)) counter.firstChild.textContent = startingBalance + ' Ring Credits';
+ const count = counter.querySelector('.credit-count');
+ if (count && Number.isFinite(startingBalance)) count.textContent = String(startingBalance);
  for (let index = 0; index < 3; index++) {
-  const token = versusElement('span','◇','credit-token credit-flight');
-  token.setAttribute('aria-hidden','true');
+  const token = creditIcon('credit-token credit-flight');
   token.style.left = origin.x + 'px';
   token.style.top = origin.y + 'px';
   document.body.append(token);
@@ -5093,8 +5206,7 @@ function walletFeedback(counter, amount, origin, startingBalance) {
   flight.finished.then(() => token.remove(),() => token.remove());
  }
  setTimeout(() => {
-  if (counter.firstChild?.nodeType === Node.TEXT_NODE &&
-      counter.firstChild.textContent === startingBalance + ' Ring Credits') paintBalance();
+  if (count?.isConnected && count.textContent === String(startingBalance)) paintBalance();
  },670);
 }
 $('closeRewardNotice').onclick = () => {
@@ -5128,13 +5240,13 @@ async function showEventRewards(player,action,payload,achievements) {
  const names = data.filter(entry => entry.key.startsWith('badge:')).map(entry =>
   ACHIEVEMENTS.find(badge => 'badge:'+badge.id === entry.key)?.name).filter(Boolean);
  $('rewardNoticeTitle').textContent = names.length ? 'Achievement Unlocked' : 'Ring Credits Earned';
- const token = versusElement('span','◇','credit-token');
- token.setAttribute('aria-hidden','true');
- $('rewardNoticeBody').replaceChildren(token,versusElement('strong','+'+total+' Ring Credits','credit-balance'),
+ const award = versusElement('strong','+'+total,'credit-award');
+ award.setAttribute('aria-label',total+' Ring Credits earned');
+ $('rewardNoticeBody').replaceChildren(award,creditIcon('credit-token'),
   ...names.map(name => versusElement('p',name)));
  if (!document.querySelector('dialog[open]')) {
   rewardFlight = {total,start};
-  if (Number.isFinite(start)) $('creditBalance').textContent = start + ' Ring Credits';
+  if (Number.isFinite(start)) setCreditBalance($('creditBalance'),start);
   $('rewardNotice').showModal();
  }
 }
