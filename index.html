@@ -1305,11 +1305,146 @@ body[data-phase="draft"] #draftControls progress {display:none}
 }
 #rankings[data-compact="true"] #rankRows .rank-leader > strong:first-child {background:var(--lime);color:#101416}
 #rankings[data-compact="true"] #rankRows .rank-leader .rank-stars {color:var(--lime)}
-#rankings[data-compact="true"] #rankRows .rank-player .profile-portrait {display:none}
 #rankings[data-compact="true"] #rankRows .rank-name {min-width:0;display:flex;align-items:center;gap:3px}
 #rankings[data-compact="true"] #rankRows .rank-profile-link {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:inherit;color:inherit}
 #rankings[data-compact="true"] #rankRows .rank-you {background:none;color:#c2d29b;font-size:.73em;padding:0}
 #rankings[data-compact="true"] #rankRows .rank-power {color:#ccd0c7;font-size:.86em}
+
+/* Give usernames the remaining width and keep score columns stable. */
+#rankings .rank-player .profile-portrait {flex-shrink:0}
+#rankings .rank-name {display:flex;align-items:center;flex:1 1 0;min-width:0;gap:4px}
+#rankings .rank-you {flex:none;white-space:nowrap}
+#rankings .rank-profile-link {
+ display:block;flex:0 1 auto;min-width:0;max-width:100%;padding-inline:0;
+}
+#rankings .rank-username {
+ display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+/* Angular broadcast frames for the draft overlays. */
+#rankings[data-compact="true"],#newCardConfirm {
+ --overlay-type:"Event Display","Lobby Condensed","Arial Narrow",sans-serif;
+ --overlay-metal:linear-gradient(150deg,#eef0ef 0%,#777e80 23%,#abb2b1 53%,#43494b 76%,#e3e6e3 100%);
+ isolation:isolate;border:0;border-radius:0;background:transparent;
+}
+#rankings[data-compact="true"] {--overlay-frame:polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% 100%,0 100%,0 13px)}
+#newCardConfirm {
+ --overlay-frame:polygon(17px 0,calc(100% - 17px) 0,100% 17px,100% calc(100% - 17px),calc(100% - 17px) 100%,17px 100%,0 calc(100% - 17px),0 17px);
+ width:min(490px,calc(100% - 30px));padding:5px;
+}
+#rankings[data-compact="true"]::before,#newCardConfirm::before,
+#rankings[data-compact="true"]::after,#newCardConfirm::after {
+ content:"";position:absolute;inset:0;z-index:-2;clip-path:var(--overlay-frame);
+ background:var(--overlay-metal);pointer-events:none
+}
+#rankings[data-compact="true"]::after,#newCardConfirm::after {
+ inset:2px;z-index:-1;background:linear-gradient(153deg,#222428,#121416 59%,#101213)
+}
+#rankings[data-compact="true"] .dialoghead,#newCardConfirm .dialoghead {
+ background:none;border:0
+}
+#rankings[data-compact="true"] .dialoghead {padding:5px 10px 0 15px}
+#rankings[data-compact="true"] #rankTitle,#newCardTitle {
+ color:#f7f8f6;font:700 clamp(27px,7.6vw,39px)/1 var(--overlay-type);
+ transform:skewX(-11deg);letter-spacing:-.012em;-webkit-text-stroke:.35px currentColor
+}
+#rankings[data-compact="true"] .updates-body {padding:4px 12px 12px;gap:10px}
+#rankings[data-compact="true"] .reward-tabs {margin:0 4px;gap:8px}
+#rankings[data-compact="true"] .reward-tabs button,#newCardConfirm .confirm-actions button {
+ border:1px solid #c8cdcb;border-radius:1px;background:linear-gradient(#26292a,#101213);
+ transform:skewX(-12deg);font:italic 700 18px/1 var(--overlay-type);
+}
+#rankings[data-compact="true"] .reward-tabs button[aria-pressed="true"],#newCardConfirm #stayDraft {
+ background:linear-gradient(#e3ff48,#c7f51a);border-color:#e1ff55;color:#111609;
+}
+#rankings[data-compact="true"] #rankRows {--rank-row:42px;--rank-gap:5px}
+#rankings[data-compact="true"] #rankRows li {
+ --rank-cut:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+ position:relative;isolation:isolate;grid-template-columns:28px minmax(0,1fr) 3.35em 3.85em;
+ padding:3px 6px;border:0;border-radius:0;clip-path:var(--rank-cut);background:#858b86;
+ font:italic 700 clamp(13px,4.3vw,18px)/1 var(--overlay-type);
+}
+#rankings[data-compact="true"] #rankRows li::before {
+ content:"";position:absolute;inset:1px;z-index:-1;clip-path:var(--rank-cut);
+ background:linear-gradient(127deg,#1c2022,#101315);pointer-events:none
+}
+#rankings[data-compact="true"] #rankRows li > strong:first-child {background:var(--lime);color:#101416}
+#rankings[data-compact="true"] #rankRows .rank-player {gap:6px}
+#rankings[data-compact="true"] #rankRows .rank-player .profile-portrait {
+ display:grid;width:26px;border-color:#7b827a;border-radius:3px;
+}
+#rankings .rank-name {flex:1 1 0}
+#rankings .rank-profile-link,
+#rankings[data-compact="true"] #rankRows .rank-profile-link {
+ flex:1 1 0;overflow:visible;text-overflow:clip;
+}
+#rankings .rank-username {padding-inline-end:.24em;box-sizing:border-box}
+#rankings .rank-profile-link:focus-visible {outline-offset:-1px}
+#newCardConfirm .dialoghead {display:block;text-align:center;padding:12px 11px 0}
+#newCardTitle {margin:0;text-transform:uppercase;font-size:clamp(23px,7vw,38px)}
+#newCardConfirm .dialoghead::after {
+ content:"";display:block;width:84%;height:3px;margin:8px auto 0;
+ background:var(--lime);clip-path:polygon(0 60%,58% 0,100% 55%,55% 100%);
+}
+#newCardConfirm .updates-body {padding:9px 15px 15px;gap:12px;text-align:center}
+#newCardConfirm .updates-body p {margin:0;font:italic 700 clamp(15px,4.5vw,21px)/1.2 var(--overlay-type);color:#f0f0ed}
+#newCardConfirm .confirm-actions {gap:9px;padding-inline:4px}
+#newCardConfirm .confirm-actions button {
+ min-height:44px;padding:4px 6px;font-size:clamp(21px,6.5vw,31px);text-transform:uppercase;
+}
+#newCardConfirm .confirm-actions button:focus-visible {outline:2px solid #fff;outline-offset:2px}
+/* Picker and results refinements */
+#picker[open] {grid-template-rows:auto minmax(0,1fr)}
+#picker .dialoghead {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:8px}
+#picker #reroll {width:auto;min-height:44px;padding:5px 8px;white-space:nowrap;font-size:clamp(11px,3.3vw,17px)}
+#rerollCount {display:block;margin-top:3px;font-size:.88em}
+#rerollCount[hidden] {display:none}
+#picker #options .picker-pose {background:var(--picker-art) center 25% / cover no-repeat}
+body[data-phase="draft"] #card .draft-header-art {
+ position:relative;inset:auto;flex:0 0 clamp(34px,14vw,78px);width:auto;min-height:29px;align-self:stretch;z-index:auto;
+ background-size:auto 110%;background-position:left center;
+ -webkit-mask-image:linear-gradient(90deg,#000 56%,transparent);
+ mask-image:linear-gradient(90deg,#000 56%,transparent);
+}
+body[data-phase="draft"] #card .segment-head-copy {flex:1;max-width:none}
+body[data-phase="draft"] #card .segment-head-copy .segment-name::before {
+ content:"/";display:inline-block;margin-right:6px;color:#c7cdc3;
+}
+body[data-phase="draft"] #card .match-booked {
+ flex:none;font:italic 700 clamp(11px,3.15vw,17px)/1 var(--draft-display);
+ text-transform:uppercase;background:#121611;border-radius:3px;padding:4px 5px;transform:skewX(-8deg);
+}
+body[data-phase="result"] {
+ --lobby-display:"Event Display","Lobby Condensed","Arial Narrow",sans-serif;
+}
+body[data-phase="result"] .draft-layout {display:block}
+body[data-phase="result"] #eventHeading:not([hidden]) {gap:3px;margin:4px 0 7px}
+body[data-phase="result"] #eventHeading > div {grid-column:1/-1;justify-self:center}
+body[data-phase="result"] #headline {margin:0;font:italic 700 clamp(37px,10vw,72px)/1 var(--lobby-display)}
+body[data-phase="result"] :is(#stars,#powerScore) {grid-column:1/-1;margin:0}
+body[data-phase="result"] #draftControls {gap:6px;padding:6px 0;min-height:0}
+body[data-phase="result"] #draftControls #status {flex:none;margin:0;line-height:1.3}
+body[data-phase="result"] #draftControls #status:empty {display:none}
+body[data-phase="result"] :is(#advance,#shareResults) {
+ min-height:41px;font:italic 700 clamp(16px,5vw,24px)/1 var(--lobby-display);
+ clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+body[data-phase="result"] #breakdownTitle {
+ margin:8px 0 6px;padding:6px 12px;font:italic 700 clamp(21px,6vw,34px)/1 var(--lobby-display);
+ color:#fff;background:linear-gradient(95deg,#343d29,#171c1c 65%);
+ clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+body[data-phase="result"] #card {gap:5px}
+body[data-phase="result"] #card details,body[data-phase="result"] #card summary {margin:0;padding:0;border:0}
+body[data-phase="result"] #card .segment-head {min-height:36px;padding:3px 7px;border:0;align-items:center}
+body[data-phase="result"] #card .segment-head-copy {min-width:0;flex:1;display:flex;gap:4px 7px;flex-wrap:wrap;align-items:baseline}
+body[data-phase="result"] #card .segment-head-copy .label::before {content:none}
+body[data-phase="result"] #card details .segment-head :is(.label,.segment-name,.score) {
+ margin:0;font:italic 700 clamp(12px,3.8vw,20px)/1.1 var(--lobby-display);text-transform:uppercase
+}
+body[data-phase="result"] #card .segment-head .score {
+ background:var(--lime);color:#111609;padding:4px 8px;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -1464,9 +1599,9 @@ body[data-phase="draft"] #draftControls progress {display:none}
 <dialog id="picker" aria-labelledby="pickTitle" aria-describedby="pickMeta pickStakes">
  <div class="dialoghead">
   <div><h2 id="pickTitle">Draft a wrestler</h2><p id="pickMeta" class="meta"></p><p id="pickStakes" class="rare" hidden></p></div>
+  <button class="secondary" id="reroll" type="button"><span id="rerollLabel">Hold to reroll</span><small id="rerollCount"></small></button>
  </div>
  <div class="options" id="options"></div>
- <div class="picker-footer"><button class="secondary" id="reroll" type="button">Hold to reroll</button></div>
 </dialog>
 <dialog id="achievements" aria-labelledby="achievementTitle">
  <div class="dialoghead">
@@ -1608,8 +1743,8 @@ body[data-phase="draft"] #draftControls progress {display:none}
   <img class="share-poster" id="sharePoster" alt="Event poster with all four segment lineups and scores">
   <div>
    <div class="share-actions">
-    <button class="action" id="nativeShareCard" type="button" hidden>Share</button>
-    <button class="secondary" id="downloadShareCard" type="button" disabled>Save Image</button>
+    <button class="action" id="nativeShareCard" type="button" hidden>Share Image</button>
+    <button class="secondary" id="downloadShareCard" type="button" disabled>Save PNG</button>
     <button class="secondary" id="copyShareSummary" type="button">Copy text</button>
    </div>
    <p class="share-status" id="shareStatus" role="status"></p>
@@ -2694,7 +2829,9 @@ function renderPicker(opening = false) {
  const stakes = stakesLabel(segment);
  $('pickStakes').textContent = stakes;
  $('pickStakes').hidden = !stakes;
- $('reroll').textContent = rerolls ? 'Hold to reroll · ' + rerolls + ' left' : 'No rerolls left';
+ $('rerollLabel').textContent = rerolls ? 'Hold to reroll' : 'No rerolls left';
+ $('rerollCount').textContent = rerolls + ' left';
+ $('rerollCount').hidden = rerolls === 0;
  $('reroll').disabled = rerolls === 0;
  const buttons = document.createDocumentFragment();
 
@@ -2703,11 +2840,16 @@ function renderPicker(opening = false) {
   button.type = 'button';
   button.disabled = booked(wrestler.id);
   button.autofocus = opening && choice === 0 && !button.disabled;
-  button.append(portrait(wrestler), slotCopy(wrestler.name));
+  const variant = choice % MATCH_BACKDROPS.length;
+  const avatar = versusElement('span','','avatar picker-pose');
+  avatar.setAttribute('aria-hidden','true');
+  avatar.style.setProperty('--picker-art','url("' + MATCH_BACKDROPS[variant] + '")');
+  button.append(avatar,slotCopy(wrestler.name));
   button.onclick = event => {
    if (active?.slot !== slot || slot.pick || booked(wrestler.id)) return;
    cancelRerollHold();
    slot.pick = wrestler;
+   slot.pickerPose = variant;
    pickOrder.push(allSlots().indexOf(slot));
    if (segment.number && segment.backdropIndex === undefined) {
     segment.backdropIndex = rand(MATCH_BACKDROPS.length);
@@ -2938,9 +3080,9 @@ function renderSegment(segment, index, result, revealedSlot) {
    const era = ERAS[slot.era];
    const detail = era;
    const prompt = segment.number ? 'Draft' : 'Draft speaker';
-   if (slot.pick && !slot.pick.photo && segment.backdropIndex !== undefined) {
+   if (slot.pick && !slot.pick.photo && (segment.backdropIndex !== undefined || slot.pickerPose !== undefined)) {
     const art = document.createElement('span');
-    const variant = (segment.backdropIndex + i) % MATCH_BACKDROPS.length;
+    const variant = slot.pickerPose ?? (segment.backdropIndex + i) % MATCH_BACKDROPS.length;
     art.className = slot.pick.wideStockPose ? 'stock-pose stock-pose--wide' : 'stock-pose';
     if (slot.pick.lowStockPose) art.classList.add('stock-pose--low');
     const tuning = portraitTuning.get(slot.pick);
@@ -3025,7 +3167,7 @@ function shareSnapshot() {
     score: segment.number ? matchScore(segment) : segment.slots[0].pick.promo,
     groups,
     posterNames: segment.slots.map(({pick, era}) => ({
-     name: pick.name, art: pick.photo || pick.stockArt || (segment.backdropIndex === undefined ? null : MATCH_BACKDROPS[segment.backdropIndex]), era: era === 0 ? '60s–70s' : ERAS[era].slice(2)
+     name: pick.name, era: era === 0 ? '60s–70s' : ERAS[era].slice(2)
     })),
     tag,
     versus: entries.length === 2,
@@ -3053,75 +3195,6 @@ function shareText(snapshot) {
  ].join('\n');
 }
 
-async function createMainEventPoster(snapshot) {
- const main = snapshot.rows.find(row => row.number === 3);
- if (!main?.posterNames?.length) return createShareCanvas(snapshot);
- const canvas = document.createElement('canvas');
- canvas.width = 1080;
- canvas.height = 1350;
- const ctx = canvas.getContext('2d');
- const lime = '#d5ff27';
- const bg = ctx.createRadialGradient(540,140,0,540,140,1000);
- bg.addColorStop(0,'#31383d');
- bg.addColorStop(1,'#090d10');
- ctx.fillStyle = bg;
- ctx.fillRect(0,0,1080,1350);
- ctx.strokeStyle = lime;
- ctx.lineWidth = 4;
- ctx.strokeRect(25,25,1030,1300);
- const font = (size) => 'italic 900 '+size+'px system-ui,sans-serif';
- const label = (value,x,y,size,color='#f6f7f4',max=970) => {
-  ctx.font = font(size);
-  ctx.fillStyle = color;
-  ctx.fillText(value,x,y,max);
- };
- ctx.textAlign = 'center';
- label('RING DRAFT',540,122,64,lime);
- label('EVENT RESULTS',540,197,42);
- label(snapshot.stars.toFixed(2)+' / 5',540,330,114);
- for (let i=0;i<5;i++) {
-  const x = 340+i*100;
-  label('★',x,423,78,'#596165');
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x-40,344,80*Math.max(0,Math.min(1,snapshot.stars-i)),85);
-  ctx.clip();
-  label('★',x,423,78,lime);
-  ctx.restore();
- }
- label('POWER SCORE  '+formatPower(snapshot.power),540,520,45,lime);
- label('MAIN EVENT',540,627,57);
- const images = await Promise.all(main.posterNames.map(entry => new Promise(resolve => {
-  if (!entry.art) return resolve(null);
-  const image = new Image();
-  if (!entry.art.startsWith('data:')) image.crossOrigin = 'anonymous';
-  image.onload = () => resolve(image);
-  image.onerror = () => resolve(null);
-  image.src = entry.art;
- })));
- const two = main.posterNames.length <= 2;
- const tileHeight = two ? 555 : 290;
- for (const [index,entry] of main.posterNames.entries()) {
-  const x = 55+(index%2)*500;
-  const y = 675+Math.floor(index/2)*315;
-  ctx.fillStyle = '#191f24';
-  ctx.fillRect(x,y,470,tileHeight);
-  const image = images[index];
-  if (image) {
-   const height = tileHeight-88;
-   const scale = Math.max(470/image.width,height/image.height);
-   ctx.save();
-   ctx.beginPath();
-   ctx.rect(x,y,470,height);
-   ctx.clip();
-   ctx.drawImage(image,x+(470-image.width*scale)/2,y+(height-image.height*scale)*.25,image.width*scale,image.height*scale);
-   ctx.restore();
-  } else label(entry.name.slice(0,1),x+235,y+tileHeight/2,80,'#7d898a');
-  label(entry.name.toUpperCase(),x+235,y+tileHeight-46,33,'#f6f7f4',440);
-  label(entry.era,x+235,y+tileHeight-15,24,lime,440);
- }
- return canvas;
-}
 function createShareCanvas(snapshot) {
  const canvas = document.createElement('canvas');
  canvas.width = 1080;
@@ -3260,8 +3333,8 @@ function openShareResults() {
 function openCardPoster(snapshot, playerName) {
  openSharePoster(playerName ? playerName + '’s card' : 'Share results', shareText(snapshot),
   'ring-draft-' + snapshot.stars.toFixed(2) + '-stars.png',
-  playerName ? 'Event poster with all four segment lineups and scores' : 'Event rating, Power Score and main event lineup',
-  () => playerName ? createShareCanvas(snapshot) : createMainEventPoster(snapshot));
+  'Event poster with all four segment lineups and scores',
+  () => createShareCanvas(snapshot));
 }
 
 async function openSharePoster(title, text, filename, alt, createCanvas) {
@@ -4493,7 +4566,9 @@ function rankingRow(row, tag) {
  if (row.mine) entry.classList.add('current-rank');
  const player = versusElement('span', '', 'rank-player');
  const name = versusElement('span', '', 'rank-name');
- const profileLink = versusElement('button', row.username, 'rank-profile-link');
+ const profileLink = versusElement('button', '', 'rank-profile-link');
+ profileLink.title = row.username;
+ profileLink.append(versusElement('span',row.username,'rank-username'));
  profileLink.type = 'button';
  profileLink.onclick = () => openPlayerProfile(row.username, profileLink);
  name.append(profileLink);
@@ -4512,6 +4587,23 @@ $('rankStart').onclick = () => {
  if (!versus && phase === 'formats') $('setupAdvance').click();
  else $('headline').focus();
 };
+function fitRankingNames() {
+ const dialog = $('rankings');
+ if (!dialog.open) return;
+ for (const name of dialog.querySelectorAll('.rank-username')) {
+  name.style.fontSize = '';
+  if (!name.clientWidth || name.scrollWidth <= name.clientWidth) continue;
+  const normalSize = parseFloat(getComputedStyle(name).fontSize);
+  for (let size = Math.floor(normalSize); size >= 13; size--) {
+   name.style.fontSize = size + 'px';
+   if (name.scrollWidth <= name.clientWidth) break;
+  }
+ }
+}
+
+const rankingNameObserver = new ResizeObserver(fitRankingNames);
+rankingNameObserver.observe($('rankRows'));
+document.fonts.ready.then(fitRankingNames);
 let rankRequest = 0;
 let rankPeriod = 'season';
 
@@ -4546,6 +4638,7 @@ async function loadRankings(period) {
    $('rankMine').replaceChildren(versusElement('strong','Your Rank'),
     data.mine ? rankingRow(data.mine,'div') : versusElement('p','Score a card to earn a rank.'));
   }
+  fitRankingNames();
   if (!inDraft && seasonal && data.previous.length) {
    $('pastPodium').hidden = false;
    const podium = versusElement('p', data.previous.map(row => '#' + row.rank + ' ' + row.username).join(' · '));
