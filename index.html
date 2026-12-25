@@ -736,7 +736,7 @@ body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px
  .lobby-footer {display:flex; align-items:flex-start; gap:8px; margin-top:8px}
  .lobby-footer #howToPlay {flex:1; min-width:0; margin:0}
  .lobby-footer .page-footer {margin:0}
- #howToPlay summary {min-height:44px; display:list-item; align-content:center; padding-block:5px}
+ #howToPlay > summary {min-height:44px; display:list-item; align-content:center; padding-block:5px}
  #rewardDialog .updates-body {padding:10px}
  #rewardDialog .reward-tabs {margin-bottom:0}
  .banner-page {gap:8px}
@@ -796,10 +796,9 @@ body {padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px
  body[data-phase="formats"] #setupAdvance{font:italic 700 clamp(26px,9vw,56px)/.95 var(--lobby-display);letter-spacing:-.02em;min-height:clamp(56px,17vw,98px);clip-path:polygon(5% 0,98% 0,100% 12%,95% 100%,2% 100%,0 88%);-webkit-text-stroke:.6px currentColor;padding:3px 6px;color:#080909}
  body[data-phase="formats"] .lobby-footer{justify-content:center;gap:0;margin-top:5px}
  body[data-phase="formats"] .lobby-footer #howToPlay{flex:0 1 auto;background:none;border:0}
- body[data-phase="formats"] .lobby-footer:has(#howToPlay[open]){display:block}
- body[data-phase="formats"] :is(#howToPlay summary,#showUpdates){background:none;border:0;color:#d7d4cb;font:italic 700 clamp(13px,3.9vw,21px)/1 var(--lobby-display);text-transform:uppercase;padding:4px 17px;min-height:38px;cursor:pointer}
- body[data-phase="formats"] #howToPlay summary{display:grid;place-items:center;list-style:none}
- body[data-phase="formats"] #howToPlay summary::-webkit-details-marker{display:none}
+ body[data-phase="formats"] :is(#howToPlay > summary,#showUpdates){background:none;border:0;color:#d7d4cb;font:italic 700 clamp(13px,3.9vw,21px)/1 var(--lobby-display);text-transform:uppercase;padding:4px 17px;min-height:38px;cursor:pointer}
+ body[data-phase="formats"] #howToPlay > summary{display:grid;place-items:center;list-style:none}
+ body[data-phase="formats"] #howToPlay > summary::-webkit-details-marker{display:none}
  body[data-phase="formats"] #showUpdates{border-left:1px solid #85867a;border-radius:0}
 }
 @media(max-width:660px) and (max-height:780px){
@@ -1518,7 +1517,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
   padding:0 3px;text-align:center;white-space:nowrap;font-size:clamp(12px,3.55vw,21px);
  }
  body[data-phase="formats"] .lobby-footer:has(#howToPlay:not([open])) {align-items:center}
- body[data-phase="formats"] .lobby-footer :is(#howToPlay summary,#showUpdates) {
+ body[data-phase="formats"] .lobby-footer :is(#howToPlay > summary,#showUpdates) {
   display:grid;min-height:44px;align-content:center;justify-content:center;box-sizing:border-box;
   margin:0;padding-block:0;line-height:1
  }
@@ -1585,6 +1584,31 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
 .debut-reward {height:auto;object-fit:contain}
 .debut-objective {border-left:3px solid #d6ff24;background:#1b2024;padding:8px 10px}
 #debutMessage:empty {display:none}
+
+ 
+.lobby-footer, body[data-phase="formats"] .lobby-footer {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;align-items:start;
+ width:100%;max-width:680px;margin-inline:auto;
+}
+.lobby-footer #howToPlay {grid-column:1 / -1;grid-row:1;margin:0;padding:0;background:none;border:0}
+.lobby-footer #howToPlay > summary {
+ display:grid;place-items:center;width:50%;min-height:44px;box-sizing:border-box;
+ margin:0;padding:4px 8px;line-height:1;list-style:none;text-align:center;
+}
+.lobby-footer #howToPlay > summary::-webkit-details-marker {display:none}
+.lobby-footer .page-footer {grid-column:2;grid-row:1;z-index:1;margin:0;padding:0}
+.lobby-footer #showUpdates {width:100%;min-height:44px;box-sizing:border-box;margin:0}
+.how-to-panel {
+ margin:6px 0 0;padding:14px;border:1px solid #555e69;border-radius:8px;
+ background:#14191f;color:#eef0f3;font-size:.95rem;line-height:1.5;
+}
+.how-to-steps,.how-to-scoring ul {margin:0;padding-inline-start:1.25em}
+.how-to-panel li + li {margin-top:6px}
+.how-to-panel strong,.how-to-steps li::marker {color:var(--lime)}
+.how-to-scoring {margin:12px 0 0;padding:0;border:0;background:none}
+.how-to-scoring > summary {padding:9px 0;cursor:pointer;color:#fff;font-weight:700}
+.how-to-scoring ul {margin-top:5px}
+.how-to-panel .creator-credit {margin:9px 0 0;font-size:.8rem}
 
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
@@ -1665,11 +1689,23 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  <div class="lobby-footer">
  <details id="howToPlay">
   <summary>How to play</summary>
-  <p class="creator-credit">Game created by <strong>Bora Kucur</strong></p>
-  <p>Spin the match types and eras, then open any slot. Pick a wrestler to finish that slot. Hold Reroll to draw eight new names before booking. You have three rerolls for the event.</p>
-  <p>Specialists, qualifying title or contract winners, and historical tag partners can lift a match. Ladder specialists earn +5 in either ladder variant. Eligible winners earn the separate +10 in a Contract Ladder Match. Promo placement and the rare-bonus cap are factored into Power Score. Five stars require each match to score at least 84, a promo of at least 70 before the Main Event, and 360.60 Power.</p>
-  <p>Power Score determines your Event Rating. The Opener counts for 20%, the Co-Main Event 30%, the Main Event 40%, and the promo 10%.</p>
-  <p>New card or refresh starts a fresh run.</p>
+  <div class="how-to-panel">
+   <ol class="how-to-steps">
+    <li><strong>Spin</strong> the match types and reveal the eras.</li>
+    <li><strong>Draft</strong> a wrestler for each slot. Hold <strong>Reroll</strong> before booking for fresh choices, up to three times per event.</li>
+    <li><strong>Score</strong> your card to see your event rating.</li>
+   </ol>
+   <details class="how-to-scoring">
+    <summary>Scoring Details</summary>
+    <ul>
+     <li><strong>Event weights</strong> — Opener 20%, Co-Main Event 30%, Main Event 40%, promo 10%.</li>
+     <li><strong>Match bonuses</strong> — Specialists, qualifying title or contract winners, and historical tag partners can boost your score. Ladder specialists earn +5 in either ladder variant. Eligible contract winners earn a separate +10 in Contract Ladder Matches.</li>
+     <li><strong>Five stars</strong> — Score at least 84 in every match, book a promo worth at least 70 before the Main Event, and reach 360.60 Power. Promo placement and the rare bonus cap affect Power Score.</li>
+    </ul>
+    <p>Starting a new Solo card or refreshing starts a fresh run.</p>
+   </details>
+   <p class="creator-credit">Game created by <strong>Bora Kucur</strong></p>
+  </div>
  </details>
  <footer class="page-footer">
   <button class="secondary" id="showUpdates" type="button">Updates</button>
@@ -1939,7 +1975,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
 <dialog id="rewardDialog" aria-labelledby="rewardTitle">
  <header class="shop-chrome">
   <div class="dialoghead"><button class="secondary" id="closeRewards" type="button">‹ Back</button><h2 id="rewardTitle" tabindex="-1" autofocus>Credits Shop</h2><div class="credit-wallet" id="walletBalanceWallet"><button id="walletBalance" class="credit-balance credit-display" type="button" aria-expanded="false" aria-controls="walletBalanceInfo" hidden></button><div class="credit-info" id="walletBalanceInfo" hidden><strong>Ring Credits</strong>Earn them by completing events and unlocking achievements. Spend them in the Credits Shop.</div></div></div>
-  <div class="reward-tabs" aria-label="Rewards"><button class="secondary" id="shopTab" type="button">Banner Shop</button><button class="secondary" id="lockerTab" type="button">Collection</button></div>
+  <div class="reward-tabs" aria-label="Rewards"><button class="secondary" id="shopTab" type="button">Banner Shop</button><button class="secondary" id="lockerTab" type="button">Poster Shop</button></div>
  </header>
  <div class="updates-body" id="shopScroll">
   <p id="rewardMessage" class="reward-message" role="status"></p>
@@ -5218,22 +5254,8 @@ function paintRewards() {
   if (profile.poster) body.append(rewardButton('Remove poster',() => rewardAction('poster')));
   return;
  }
- const posters = versusElement('div','','reward-grid poster-grid');
- body.append(versusElement('h3','Posters'),posters);
- for (const [key,art] of Object.entries(posterArt)) {
-  const unlocked = wallet.posters.includes(key);
-  const image = versusElement('div','','shop-poster-art');
-  image.append(posterImage(key));
-  if (!unlocked) {
-   const lock = versusElement('span','🔒','shop-lock');
-   lock.setAttribute('aria-hidden','true');
-   image.append(lock);
-  }
-  posters.append(rewardTile(art.name,image,versusElement('small',unlocked ? 'Unlocked' :
-   key === 'brothers' ? 'Locked · Book 2000s Kane and American Badass Undertaker on the same tag team.' : 'Locked · Complete its Debut FaceOff challenge.')));
-
- }
-
+ body.append(versusElement('h3','Posters','shop-section-title'),
+  versusElement('p','No posters for sale yet.','shop-section-note'));
 }
 function openRewards(tab,returnToAccount=false) {
  rewardTab = tab;
