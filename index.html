@@ -1651,7 +1651,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="formats"] #homeSeasonName {color:#fff;font:italic 700 clamp(17px,1.9vw,29px)/1 var(--lobby-display)}
  body[data-phase="formats"] #homeSeason {color:var(--lime);font:italic 700 clamp(14px,1.5vw,22px)/1 var(--lobby-display)}
- body[data-phase="formats"] .topbar .top-actions {display:flex;flex:1;gap:9px;margin:0;order:2;justify-content:flex-end}
+ body[data-phase="formats"] .topbar .top-actions {display:flex;flex:1;gap:9px;margin:0;order:2;justify-content:center}
  body[data-phase="formats"] .topbar :is(#showHelp,.draft-tab) {display:none}
  body[data-phase="formats"] .topbar :is(.top-actions .secondary,#showAccount) {
   min-height:clamp(38px,3.7vw,54px);padding:6px clamp(8px,1.45vw,22px);
@@ -1673,6 +1673,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="formats"] #creditBalance::before {width:.92em;height:.92em}
  body[data-phase="formats"] #openShop {
   border:0;background:none;padding:4px 0;color:var(--lime);white-space:nowrap;
+  display:inline-flex;align-items:center;
   font:italic 700 clamp(17px,1.8vw,27px)/1 var(--lobby-display);
  }
  body[data-phase="formats"] #openShop::after {content:" ›";margin-left:.2em}
@@ -1762,6 +1763,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="formats"] #lobbyChallenge:not([hidden]) {
   display:grid;position:relative;isolation:isolate;
   grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+  aspect-ratio:auto;align-content:stretch;justify-content:stretch;align-self:stretch;
   justify-items:center;align-items:center;
   width:100%;margin:0;padding:2px 2px clamp(12px,1.45vw,22px);gap:clamp(7px,.85vw,12px);
   overflow:hidden;color:#fff;text-align:center;border:0;border-radius:0;
