@@ -1636,7 +1636,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="formats"] .topbar {background:#080909;border-color:#373c40}
  body[data-phase="formats"] .topbar .shell {
   display:flex;align-items:center;justify-content:space-between;
-  width:min(1440px,calc(100% - 48px));min-height:clamp(66px,6.6vw,94px);
+  width:min(1380px,calc(100% - clamp(48px,6vw,112px)));min-height:clamp(66px,6.6vw,94px);
   gap:clamp(9px,1.3vw,20px);
  }
  body[data-phase="formats"] .brand-home {flex:none}
@@ -1678,7 +1678,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="formats"] #openShop::after {content:" ›";margin-left:.2em}
  body[data-phase="formats"] main.page {
-  width:min(1320px,calc(100% - 64px));padding-top:clamp(16px,2.3vw,34px);
+  width:min(1230px,calc(100% - clamp(64px,8vw,132px)));padding-top:clamp(14px,2vw,28px);
  }
  body[data-phase="formats"] main.page:has(#debutSpotlight:not([hidden])) {
   display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
@@ -1762,7 +1762,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="formats"] #debutSpotlight[hidden] {display:none}
  body[data-phase="formats"] #lobbyChallenge:not([hidden]) {
   display:grid;position:relative;isolation:isolate;
-  grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
   aspect-ratio:auto;align-content:stretch;justify-content:stretch;align-self:stretch;
   justify-items:center;align-items:center;
   width:100%;margin:0;padding:2px 2px clamp(12px,1.45vw,22px);gap:clamp(7px,.85vw,12px);
@@ -1773,16 +1773,19 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
   content:"";position:absolute;inset:2px;clip-path:var(--lobby-panel-cut);background:#101214;z-index:-1;
  }
  body[data-phase="formats"] #lobbyChallenge::before {
-  content:"";display:block;grid-area:1/1;align-self:stretch;width:100%;min-height:0;aspect-ratio:auto;
-  background:#0c1719 var(--spotlight-art) center / cover no-repeat;
+  content:"";display:block;grid-area:1/1;width:100%;aspect-ratio:2.38;
+  clip-path:polygon(19px 0,calc(100% - 19px) 0,100% 19px,100% 100%,0 100%,0 19px);
+  background:#0c1719 var(--spotlight-art) var(--spotlight-position,50% 50%) / cover no-repeat;
   border-bottom:1px solid #585e5b;
  }
+ body[data-phase="formats"] #lobbyChallenge[data-faceoff="intro"] {--spotlight-position:58% 50%}
+ body[data-phase="formats"] #lobbyChallenge[data-faceoff="deadman-arrives"] {--spotlight-position:53% 50%}
  body[data-phase="formats"] #lobbyChallenge strong {
   grid-area:2/1;padding:0 10px;max-width:100%;
   font:italic 700 clamp(22px,2.8vw,41px)/1.02 var(--lobby-display);text-transform:uppercase;
  }
  body[data-phase="formats"] #lobbyChallenge span {
-  grid-area:3/1;padding:.32em 1em .38em;color:#0a0c0c;background:var(--lime);
+  grid-area:3/1;align-self:center;padding:.32em 1em .38em;color:#0a0c0c;background:var(--lime);
   clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);
   font:italic 700 clamp(20px,2.4vw,34px)/1 var(--lobby-display);text-transform:uppercase;
  }
@@ -6074,6 +6077,7 @@ function paintDebutSpotlight() {
  const key = debutKeys[debutSlide - 1];
  const slide = $('lobbyChallenge');
  slide.toggleAttribute('data-challenge',Boolean(key));
+ slide.dataset.faceoff = key || 'intro';
  slide.style.setProperty('--spotlight-art','url("'+(key ? debutPreviewArt[key] : debutIntroArt)+'")');
  slide.querySelector('strong').textContent = key ? debutInfo[key].title : 'Debut FaceOff';
  slide.querySelector('span').textContent = key && wallet?.posters.includes(key)
