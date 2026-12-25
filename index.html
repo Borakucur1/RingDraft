@@ -1622,7 +1622,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  /* Desktop lobby */
  body[data-phase="formats"] {
   --lobby-display:"Lobby Condensed","Barlow Condensed","Arial Narrow",sans-serif;
-  --lobby-heading:clamp(33px,4.5vw,66px);
+  --lobby-heading:clamp(31px,4.1vw,60px);
   --lobby-heading-space:calc(var(--lobby-heading) + 14px);
   --lobby-panel-cut:polygon(20px 0,calc(100% - 20px) 0,100% 20px,100% calc(100% - 20px),calc(100% - 20px) 100%,20px 100%,0 calc(100% - 20px),0 20px);
  }
@@ -1678,11 +1678,11 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="formats"] #openShop::after {content:" ›";margin-left:.2em}
  body[data-phase="formats"] main.page {
-  width:min(1230px,calc(100% - clamp(64px,8vw,132px)));padding-top:clamp(14px,2vw,28px);
+  width:min(1120px,calc(100% - clamp(64px,9vw,144px)));padding-top:clamp(14px,2vw,28px);
  }
  body[data-phase="formats"] main.page:has(#debutSpotlight:not([hidden])) {
   display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);
-  gap:clamp(16px,2vw,28px);align-items:stretch;
+  gap:clamp(14px,1.8vw,24px);align-items:stretch;
  }
  body[data-phase="formats"] .draft-layout {display:block;grid-area:1/1;min-width:0}
  body[data-phase="formats"] .draft-main {
@@ -1718,18 +1718,18 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="formats"] #card .lineup-preview {
   display:grid;grid-template-columns:minmax(0,59%) minmax(0,41%);align-items:stretch;gap:0;
-  padding:0;margin:0;min-height:clamp(47px,5vw,69px);border:0;border-bottom:1px solid #484b4b;
+  padding:0;margin:0;min-height:clamp(44px,4.5vw,62px);border:0;border-bottom:1px solid #484b4b;
   border-radius:7px;background:linear-gradient(105deg,#151719,#1a1d1f);overflow:hidden;
  }
  body[data-phase="formats"] #card .card--promo {order:-1}
  body[data-phase="formats"] #card .lineup-preview :is(.preview-label,.preview-format) {
   display:flex;align-items:center;position:relative;margin:0;color:#f1f2ed;white-space:nowrap;
-  font:italic 700 clamp(24px,3.1vw,44px)/1 var(--lobby-display);
+  font:italic 700 clamp(23px,2.8vw,40px)/1 var(--lobby-display);
   padding-left:clamp(12px,2.4vw,34px);
  }
  body[data-phase="formats"] #card .lineup-preview .preview-format {
   padding-left:clamp(13px,2vw,33px);color:#e4e6df;
-  font-size:clamp(17px,1.9vw,28px);text-transform:none;
+  font-size:clamp(16px,1.8vw,26px);text-transform:none;
  }
  body[data-phase="formats"] #card .preview-format::before {
   content:"";position:absolute;left:0;inset-block:0;width:2px;background:var(--lime);transform:skewX(-22deg);
@@ -1745,10 +1745,10 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="formats"] .draft-layout .play-modes [aria-pressed="true"] {background:var(--lime);color:#090a0b}
  body[data-phase="formats"] #setupAdvance {
-  display:block;width:calc(100% - 12px);margin:0 auto;min-height:clamp(50px,6vw,82px);
+  display:block;width:calc(100% - 12px);margin:0 auto;min-height:clamp(48px,5.5vw,72px);
   background:var(--lime);color:#090a0b;border:0;border-radius:0;
   clip-path:polygon(5% 0,98% 0,100% 20%,95% 100%,2% 100%,0 80%);
-  font:italic 700 clamp(29px,4.15vw,59px)/1 var(--lobby-display);
+  font:italic 700 clamp(28px,3.8vw,53px)/1 var(--lobby-display);
  }
  body[data-phase="formats"] #setupAdvance:focus-visible {outline-offset:-8px;outline-color:#121514}
  body[data-phase="formats"] .lobby-footer :is(#howToPlay > summary,#showUpdates) {
@@ -1782,12 +1782,12 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="formats"] #lobbyChallenge[data-faceoff="deadman-arrives"] {--spotlight-position:53% 50%}
  body[data-phase="formats"] #lobbyChallenge strong {
   grid-area:2/1;padding:0 10px;max-width:100%;
-  font:italic 700 clamp(22px,2.8vw,41px)/1.02 var(--lobby-display);text-transform:uppercase;
+  font:italic 700 clamp(22px,2.55vw,37px)/1.02 var(--lobby-display);text-transform:uppercase;
  }
  body[data-phase="formats"] #lobbyChallenge span {
   grid-area:3/1;align-self:center;padding:.32em 1em .38em;color:#0a0c0c;background:var(--lime);
   clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);
-  font:italic 700 clamp(20px,2.4vw,34px)/1 var(--lobby-display);text-transform:uppercase;
+  font:italic 700 clamp(20px,2.2vw,31px)/1 var(--lobby-display);text-transform:uppercase;
  }
  body[data-phase="formats"] #lobbyChallenge:focus-visible {outline-offset:-6px;outline-color:#fff}
  .faceoff-paging {
@@ -1854,12 +1854,12 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
   grid-template-columns:minmax(0,1fr);align-items:stretch;background:var(--lime);
  }
  body[data-phase="eras"] #card .preview-inner {
-  --art-end:25%;
+  --art-end:18%;
   grid-template-columns:minmax(0,1fr);clip-path:var(--era-inner-cut);background:#121415;
  }
  body[data-phase="eras"] #card .preview-art {
   inset:0 auto 0 0;width:var(--art-end);z-index:0;
-  background:#0b0c0e var(--era-art,var(--match-thumbnail)) center / 100% 100% no-repeat;
+  background:#0b0c0e var(--era-art,var(--match-thumbnail)) 45% center / cover no-repeat;
   mask-image:none;
   clip-path:polygon(0 0,100% 0,83% 100%,0 100%);
  }
