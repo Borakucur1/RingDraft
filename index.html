@@ -2213,7 +2213,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="draft"] #draftControls .reroll-summary span {border:0;padding:0}
  #picker #options button .picker-choice-art:not(.avatar--stock,.has-photo),
  body[data-phase="draft"] #card .booked-portrait:not(.avatar--stock,.has-photo) {
-  background:linear-gradient(#10171c08,#10171c25),var(--fallback-pose) center / cover no-repeat;
+  background-image:linear-gradient(#10171c08,#10171c25),var(--fallback-pose);background-position:center;background-size:cover;background-repeat:no-repeat;
   font-size:0;
  }
  #picker #options .picker-choice-art {position:relative}
@@ -2363,7 +2363,7 @@ body[data-phase="result"] #shareResults.angled-frame {background:var(--lime);bor
 #picker #reroll.angled-frame > * {position:relative;z-index:1}
 #picker #options .picker-choice-art:not(.avatar--stock,.has-photo),
 body[data-phase="draft"] #card .booked-portrait:not(.avatar--stock,.has-photo) {
- background:var(--fallback-pose) center / cover no-repeat;font-size:0;
+ background-image:var(--fallback-pose);background-position:center;background-size:cover;background-repeat:no-repeat;font-size:0;
 }
 #picker #options .picker-choice-art > .speaker-badge {
  display:grid;place-items:center;position:absolute;z-index:2;inset:6px 6px auto auto;
@@ -2647,6 +2647,7 @@ body[data-phase="draft"] #card .alternate-match-art[data-match="T"] .draft-match
  }
 }
 
+body[data-phase="draft"] .topbar {--lobby-display:"Lobby Condensed","Barlow Condensed","Arial Narrow",sans-serif}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
