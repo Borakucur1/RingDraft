@@ -1037,8 +1037,7 @@ body[data-phase="formats"] #card .match-mark {display:none}
 body[data-phase="eras"] #card .lineup-preview {display:grid;grid-template-columns:2rem minmax(0,1fr) minmax(0,1fr);align-items:center;gap:7px;background:linear-gradient(110deg,#263132,#111619)}
 body:is([data-phase="eras"],[data-phase="draft"],[data-phase="result"]) #card .card {border:1px solid #5d6664;border-radius:6px;overflow:hidden;background:#101416}
 body:is([data-phase="draft"],[data-phase="result"]) .segment-head {justify-content:flex-start;gap:.5rem;background:linear-gradient(105deg,#232a2d,#101416);min-height:48px}
-.segment-head :is(.score,.match-booked) {margin-left:auto;white-space:nowrap}
-.match-booked {font:italic 700 1rem/1 var(--lobby-display);color:var(--lime);border:1px solid currentColor;padding:4px}
+.segment-head .score {margin-left:auto;white-space:nowrap}
 #card .team-label {grid-column:1/-1;margin:0;font:italic 700 .95rem/1 var(--lobby-display);text-transform:uppercase;color:#e5ebea}
 #card .slots--tag {grid-template-columns:repeat(2,minmax(0,1fr))}
 #card .slots--tag .versus {grid-column:1/-1}
@@ -1253,7 +1252,6 @@ body[data-phase="draft"] #card .draft-header-art {
  mask-image:linear-gradient(90deg,transparent 4%,#000 66%);
 }
 body[data-phase="draft"] #card [data-match="C"] .draft-header-art {background-size:auto 100%}
-body[data-phase="draft"] #card .segment-head:has(.match-booked) .draft-header-art {opacity:.5}
 body[data-phase="draft"] #card .team-label {
  display:flex;align-items:center;justify-content:center;gap:8px;margin:1px 0;
  font:italic 700 14px/1.05 var(--draft-display);
@@ -1409,10 +1407,6 @@ body[data-phase="draft"] #card .draft-header-art {
 body[data-phase="draft"] #card .segment-head-copy {flex:1;max-width:none}
 body[data-phase="draft"] #card .segment-head-copy .segment-name::before {
  content:"/";display:inline-block;margin-right:6px;color:#c7cdc3;
-}
-body[data-phase="draft"] #card .match-booked {
- flex:none;font:italic 700 clamp(11px,3.15vw,17px)/1 var(--draft-display);
- text-transform:uppercase;background:#121611;border-radius:3px;padding:4px 5px;transform:skewX(-8deg);
 }
 body[data-phase="result"] {
  --lobby-display:"Event Display","Lobby Condensed","Arial Narrow",sans-serif;
@@ -1905,7 +1899,6 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="draft"] #card .draft-header-art {
   inset:0 auto 0 0;width:54px;background-position:center;background-size:auto 71%;mask-image:none
  }
- body[data-phase="draft"] #card .match-booked {position:static;margin-left:0;width:max-content;font-size:.8rem;justify-self:start}
  body[data-phase="draft"] #card .slots {padding:8px;align-content:center}
  body[data-phase="draft"] #card .slot {min-height:64px}
  body:is([data-phase="draft"],[data-phase="result"]) #card .slots--four {grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -1974,7 +1967,6 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="draft"] #card .segment-head-copy .segment-name {font-size:clamp(14px,1.4vw,21px);color:#c5c8c5}
  body[data-phase="draft"] #card .segment-head-copy .segment-name::before {content:none}
- body[data-phase="draft"] #card .match-booked {grid-column:2}
  body[data-phase="draft"] #card .slots {padding:8px 12px;gap:7px}
  body[data-phase="draft"] #card .slot:not(.is-booked) {
   min-height:52px;background:#090b0d;border:1.5px dashed var(--lime);border-radius:9px;
@@ -2126,7 +2118,6 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="draft"] #card .booked-portrait img {width:100%;height:100%;object-fit:cover}
  body[data-phase="draft"] #card .slot.is-booked .slot-name {font-size:clamp(.82rem,1.25vw,1.08rem);line-height:1.12}
- body[data-phase="draft"][data-card-booked] #card .match-booked {display:none}
  body[data-phase="draft"] #draftControls #advance:disabled {color:#d4d7d4}
  #picker #options button .picker-choice-art {width:100%;height:clamp(70px,10vw,140px);background-size:cover}
  #picker #options button .picker-choice-art.has-photo img {width:100%;height:100%;object-fit:cover}
@@ -2196,12 +2187,11 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
   background:none;padding:0;color:#f2f4ee;
   font:italic 700 clamp(.96rem,1.55vw,1.42rem)/1.1 var(--draft-display);
  }
- body[data-phase="draft"] #card [data-segment="3"] {min-height:94px}
+ body[data-phase="draft"] #card [data-segment="3"] {min-height:122px}
  body[data-phase="draft"] #card .slot:not(.is-booked) .slot-name {font-size:.88rem}
  body[data-phase="draft"] #card [data-segment="3"] {border-color:var(--lime)}
  body[data-phase="draft"] #card [data-segment="3"] .slot.is-booked {grid-template-columns:clamp(41px,4.3vw,65px) minmax(0,1fr)}
  body[data-phase="draft"] #card [data-segment="3"] .booked-portrait {height:51px}
- body[data-phase="draft"] #card .booked-portrait img {object-position:50% 32%;transform:scale(1.2)}
  body[data-phase="draft"] #card .booked-portrait {overflow:hidden;background-position:50% 32%}
  body[data-phase="draft"] #card .slots--single .slot.is-booked {grid-template-columns:auto auto;justify-content:center;column-gap:10px}
  body[data-phase="draft"] #card .slots--single .booked-portrait {width:59px}
@@ -2218,15 +2208,10 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  #picker #options .picker-choice-art {position:relative}
  body[data-phase="draft"] #card [data-match="T"] .draft-match-mark {background-size:contain}
- body[data-phase="draft"] #card .booked-portrait img {
-  transform:scale(1.75);transform-origin:50% 24%;object-position:center 25%;
- }
  body[data-phase="draft"] #card .slot.is-booked .slot-name {
   display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   font-size:clamp(.72rem,1.08vw,1rem);
  }
- body[data-phase="draft"][data-card-booked] #card [data-segment="3"] {min-height:122px}
- body[data-phase="draft"][data-card-booked] #card [data-segment="3"] .booked-portrait {height:60px}
 
  #rankings[open], body:is([data-phase="draft"],[data-phase="eras"]) #rankings[open], #rankings[data-compact="true"][open] {border:0;border-radius:0}
  #rankings {--desktop-rank-columns:46px minmax(0,1fr) 7.5em 7.5em}
@@ -2293,8 +2278,8 @@ body[data-phase="draft"] #card .card {clip-path:polygon(11px 0,100% 0,100% calc(
 .era-marker.era-shown {width:auto;min-width:35px;padding-inline:3px;color:var(--lime);animation:era-flip 140ms ease-out}
 @keyframes era-flip {from {transform:perspective(200px) rotateX(85deg)} to {transform:perspective(200px) rotateX(0)}}
 @media (prefers-reduced-motion:no-preference) {
- body[data-phase="draft"][data-card-booked] #advance:enabled {animation:score-ready 650ms ease-in-out 2}
- @keyframes score-ready {50% {filter:brightness(1.35);box-shadow:inset 0 0 16px 5px #fff8}}
+ body[data-phase="draft"][data-card-booked] #advance:enabled {animation:score-ready 1.6s ease-in-out infinite}
+ @keyframes score-ready {50% {filter:drop-shadow(0 0 9px #d5ff36)}}
 }
 @media (max-width:900px) {
  .faceoff-guide {padding:5px 10px}
@@ -2321,8 +2306,6 @@ body[data-phase="draft"] #card .card {clip-path:polygon(11px 0,100% 0,100% calc(
  body[data-phase="eras"] .topbar #revealRankings {grid-area:1/3}
  body[data-phase="eras"] .topbar #reset {grid-area:1/4}
  .era-marker.era-shown {font-size:clamp(.68rem,1.1vw,.92rem)}
- body[data-phase="draft"] #card .booked-portrait img {object-position:50% var(--portrait-y,24%);transform-origin:50% var(--portrait-y,24%);transform:scale(1.9)}
- body[data-phase="draft"] #card .booked-portrait.avatar--stock {background-size:auto 175%;background-position:50% var(--portrait-y,22%)}
  body[data-phase="draft"] #card .slot.is-booked .slot-name {text-overflow:clip}
  body[data-phase="draft"] #card .slot.is-booked .slot-name.wrap-name {white-space:normal;overflow-wrap:anywhere;line-height:1.05}
  body[data-phase="draft"] #card .slots--single .slot.is-booked {background:linear-gradient(#12191de8,#12191df2),var(--lobby-arena-art,none) center 48% / cover}
@@ -2426,7 +2409,7 @@ body[data-phase="draft"] #card .slot.is-booked .slot-name {box-sizing:border-box
  body[data-phase="draft"] #card [data-segment="3"] .segment-head-copy .label {font-size:clamp(19px,2.18vw,32px)}
  body[data-phase="draft"] #card [data-segment="3"] .slot:not(.is-booked) .slot-era {font-size:clamp(1.05rem,1.78vw,1.63rem)}
  body[data-phase="draft"] #card [data-segment="3"] .slot.is-booked .slot-name {font-size:clamp(.9rem,1.35vw,1.25rem)}
- body[data-phase="draft"][data-card-booked] #card [data-segment="3"] .booked-portrait {height:clamp(60px,5vw,74px)}
+ body[data-phase="draft"] #card [data-segment="3"] .booked-portrait {height:clamp(60px,5vw,74px)}
 }
 @media (min-width:901px) and (max-height:720px) {
  body[data-phase="formats"] main.page {padding-top:10px;padding-bottom:0}
@@ -2515,9 +2498,48 @@ body[data-phase="eras"] #card.era-main-focus > [data-segment="3"] {filter:none}
  clip-path:var(--frame-poly);background:#1a2427;
 }
 #picker #options .picker-card-face .slot-copy {padding:5px 8px}
-body[data-phase="draft"] #card .slot.is-booked {clip-path:polygon(5px 0,100% 0,100% calc(100% - 5px),calc(100% - 5px) 100%,0 100%,0 5px)}
-#rankings .rank-view-card {--frame-fill:#161a1a;--frame-border:#828b88;background:var(--frame-border);color:#fff;font:italic 800 .8rem var(--lobby-display);padding:5px 9px;border:0}
-#rankings .rank-view-card:is(:where(.can-hover *):hover,:focus-visible) {--frame-border:var(--lime);color:var(--lime)}
+#rankings .rank-view-card {background:#2a3133;color:#fff;font:italic 800 .9rem/1.2 var(--lobby-display,"Event Display","Lobby Condensed","Arial Narrow",sans-serif);padding:6px 11px 6px 9px;border:0;border-radius:4px;text-align:center}
+#rankings .rank-view-card:is(:where(.can-hover *):hover,:focus-visible) {background:var(--lime);color:#111}
+/* Every wrestler picture fills its frame, unscaled, with the head at the top edge. --focus moves one picture. */
+#picker #options button .picker-choice-art.avatar,
+body #card .booked-portrait.avatar.avatar.avatar,
+#bestCard .slot .booked-portrait.avatar.avatar {background-size:cover;background-position:var(--focus,50% 0%);background-repeat:no-repeat}
+#picker #options button .picker-choice-art.avatar img,
+body #card .booked-portrait.avatar.avatar.avatar img,
+#bestCard .slot .booked-portrait.avatar.avatar img {object-fit:cover;object-position:var(--focus,50% 0%);transform:none}
+body[data-phase="result"] #card .booked-portrait:not(.avatar--stock,.has-photo) {background-image:var(--fallback-pose);font-size:0}
+body[data-phase="result"] #card .card {display:block}
+body[data-phase="draft"] #card .slot.is-booked.angled-frame {
+ --frame-cut:8px;--frame-stroke:1.5px;--frame-border:#78827f;--frame-fill:#151d21;
+ border:0;border-radius:0;background:var(--frame-border);clip-path:var(--frame-poly);
+}
+body[data-phase="draft"] #card .slot.is-booked.angled-frame::after {inset:var(--frame-stroke);z-index:-1;background:var(--frame-fill)}
+body[data-phase="draft"] #card .slots--single .slot.is-booked.angled-frame::after {background:linear-gradient(#12191de8,#12191df2),var(--lobby-arena-art,none) center 48% / cover,#12191d}
+body[data-phase="draft"] #card .slot {box-sizing:border-box;height:var(--slot-height,62px);min-height:0}
+body[data-phase="draft"][data-card-booked] #draftControls #advance:enabled {position:relative;isolation:isolate;clip-path:none;background:none;border-color:transparent}
+body[data-phase="draft"][data-card-booked] #draftControls #advance:enabled::before {content:"";position:absolute;inset:-1px;z-index:-1;background:var(--lime);clip-path:var(--draft-angle,none);border-radius:3px}
+body[data-phase="draft"] #card [data-segment="3"] .slots:has(> .versus):not(.slots--tag) .slot.is-booked .slot-copy {display:grid;justify-items:center;text-align:center;gap:4px}
+@media (min-width:901px) {
+ body[data-phase="draft"] #card .slot {--slot-height:57px}
+ body[data-phase="draft"] #card [data-segment="3"] .slot {--slot-height:102px;align-self:center}
+ body[data-phase="draft"] #card [data-segment="3"] .slots--tag .slot {--slot-height:74px;align-self:end}
+ body[data-phase="draft"] #card .slots--single .booked-portrait {width:70px}
+ body[data-phase="draft"] #card [data-segment="3"] .slots:has(> .versus):not(.slots--tag) .slot.is-booked .slot-name {font-size:clamp(1.1rem,1.72vw,1.63rem);max-width:100%;padding-inline:3px}
+}
+@media (min-width:901px) and (max-height:720px) {
+ body[data-phase="draft"] main.page {padding-bottom:0}
+ body[data-phase="draft"] #card {gap:5px}
+ body[data-phase="draft"] #draftControls {margin-top:5px}
+}
+@media (max-width:900px) {
+ body[data-phase="draft"] #card .slot.is-booked {display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:6px;padding:4px 6px}
+ body[data-phase="draft"] #card .slots--single .slot.is-booked.angled-frame::after {background:linear-gradient(90deg,#1017198c,#101719c9 34%,#101719c9 66%,#1017198c),var(--promo-crowd,none) center 56% / cover,#12191d}
+ body[data-phase="draft"] #card .slot.is-booked::before {content:none}
+ body[data-phase="draft"] #card .slot.is-booked .slot-copy {position:static;display:block;text-align:center;padding:0;background:none;transform:none}
+ body[data-phase="draft"] #card .booked-portrait {position:static;width:34px;height:44px;border-radius:3px;font-size:0}
+ body[data-phase="draft"] #card .slots--single .slot.is-booked {grid-template-columns:auto auto;justify-content:center;column-gap:10px}
+ body[data-phase="draft"] #card [data-segment="3"] .slots:has(> .versus):not(.slots--tag) .slot {--slot-height:70px}
+}
 #bestCard {
  width:min(1000px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);
  box-sizing:border-box;padding:15px;background:#869091;--frame-fill:#191c1d;--frame-stroke:2px;color:#fff;
@@ -2560,16 +2582,16 @@ body[data-phase="draft"] #card .slot.is-booked {clip-path:polygon(5px 0,100% 0,1
  body[data-phase="formats"] #lobbyChallenge::before {background-position:center 22%}
  body[data-phase="formats"] #desktopGuide {white-space:nowrap}
  body:is([data-phase="eras"],[data-phase="draft"]) #headline {font-size:clamp(40px,5vw,60px)}
- body[data-phase="draft"][data-card-booked] #card [data-segment="3"][data-match="S"] .slot.is-booked {grid-template-columns:minmax(0,40%) minmax(0,1fr)}
- body[data-phase="draft"][data-card-booked] #card [data-segment="3"][data-match="S"] .booked-portrait {height:100%;min-height:65px;mask-image:linear-gradient(90deg,#000 70%,transparent)}
- body[data-phase="draft"][data-card-booked] #card [data-segment="3"] .slot-name {font-size:clamp(.96rem,1.5vw,1.42rem)}
+ body[data-phase="draft"] #card [data-segment="3"][data-match="S"] .slot.is-booked {grid-template-columns:minmax(0,40%) minmax(0,1fr)}
+ body[data-phase="draft"] #card [data-segment="3"][data-match="S"] .booked-portrait {height:100%;min-height:65px;mask-image:linear-gradient(90deg,#000 70%,transparent)}
+ body[data-phase="draft"] #card [data-segment="3"] .slot.is-booked .slot-name {font-size:clamp(.96rem,1.5vw,1.42rem)}
 }
 @media (max-width:900px) {
  body[data-phase="eras"] #card .era-marker,
  body[data-phase="eras"] #card [data-segment="3"] .era-marker {width:37px;padding-inline:1px}
  body[data-phase="eras"] #card .era-marker.era-shown {font-size:.72rem}
  .best-card-header {flex-wrap:wrap}
- .best-card-row {grid-template-columns:46px 1fr auto;gap:5px}
+ #bestCard .best-card-row {grid-template-columns:64px minmax(0,1fr) auto;gap:6px}
  .best-lineup {grid-column:1/-1;grid-row:2;grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
  .best-match-score {grid-column:3;grid-row:1}
 }
@@ -4398,7 +4420,6 @@ function renderSegment(segment, index, result, revealedSlot) {
  } else {
   heading.append(matchMark(row.dataset.match),text);
  }
- if (!result && segment.slots.every(slot => slot.pick)) heading.append(versusElement('span','✓ Booked','match-booked'));
  if (result) {
   const score = document.createElement('p');
   score.className = 'score';
@@ -4428,7 +4449,7 @@ function renderSegment(segment, index, result, revealedSlot) {
    }
    if (segment.format === 'T' && i % 2 === 0) slots.append(versusElement('p',i === 0 ? 'Team A' : 'Team B','team-label'));
    const button = document.createElement(result ? 'div' : 'button');
-   button.className = slot.pick ? 'slot is-booked' : 'slot';
+   button.className = slot.pick ? phase === 'draft' ? 'slot is-booked angled-frame' : 'slot is-booked' : 'slot';
    const position = seat(segment, i);
    const era = ERAS[slot.era];
    const detail = era;
@@ -4436,8 +4457,6 @@ function renderSegment(segment, index, result, revealedSlot) {
    if ((phase === 'draft' || result) && slot.pick) {
     const lockedPortrait = draftPortrait(slot.pick,slot.silhouette);
     lockedPortrait.classList.add('booked-portrait');
-    const crop = portraitTuning.get(slot.pick)?.y;
-    if (crop) lockedPortrait.style.setProperty('--portrait-y',crop);
     button.append(lockedPortrait);
    } else if (slot.pick?.debut) {
     button.classList.add('debut-slot');
@@ -4857,9 +4876,11 @@ function render(revealedSlot) {
  guide.textContent = {
   formats:'Spin match types, reveal eras, then draft your roster.',
   eras:'Reveal an era for each draft slot.',
-  draft:'Pick any open slot to draft a wrestler from its era.'
+  draft:!fullDraft ? 'Pick any open slot to draft a wrestler from its era.'
+   : !versus?.round ? 'Your card is ready to score.'
+   : versus.locked ? 'Your card is locked.' : 'Your card is ready to lock.'
  }[phase] || '';
- guide.hidden = !guide.textContent || fullDraft;
+ guide.hidden = !guide.textContent;
  $('draftProgress').hidden = !inDraft;
  $('picksLeft').textContent = complete + ' / ' + slots.length + ' booked';
  $('rerollsLeft').textContent = fullDraft && desktopLayout.matches
@@ -4881,7 +4902,7 @@ function render(revealedSlot) {
  } else {
   card.replaceChildren(...segments.map((segment, index) => renderSegment(segment, index, result)));
  }
- if (inDraft && desktopLayout.matches) fitBookedNames();
+ if (inDraft) fitBookedNames();
  updateResultLayout(isSoloResult);
 }
 
@@ -6022,13 +6043,24 @@ function fitBookedNames() {
  for (const name of document.querySelectorAll('#card .slot.is-booked .slot-name')) {
   name.style.fontSize = '';
   name.classList.remove('wrap-name');
+  if (!name.clientWidth) continue;
   const normal = parseFloat(getComputedStyle(name).fontSize);
-  if (!name.clientWidth || name.scrollWidth <= name.clientWidth) continue;
-  for (const scale of [.95,.9,.85,.8]) {
-   name.style.fontSize = normal * scale + 'px';
-   if (name.scrollWidth <= name.clientWidth) break;
+  const wrapScale = !desktopLayout.matches || name.closest('[data-segment="3"] .slots:not(.slots--tag,.slots--four)') ? 1 : .85;
+  if (desktopLayout.matches) {
+   if (name.scrollWidth <= name.clientWidth) continue;
+   for (const scale of [.95,.9,.85,.8]) {
+    name.style.fontSize = normal * scale + 'px';
+    if (name.scrollWidth <= name.clientWidth) break;
+   }
+   if (name.scrollWidth <= name.clientWidth) continue;
+   name.classList.add('wrap-name');
+   name.style.fontSize = normal * wrapScale + 'px';
   }
-  if (name.scrollWidth > name.clientWidth) name.classList.add('wrap-name');
+  const slot = name.closest('.slot');
+  const copy = name.parentElement;
+  for (let scale = wrapScale; scale > .6 && (copy.offsetHeight > slot.clientHeight - 10 || name.scrollWidth > name.clientWidth); scale -= .05) {
+   name.style.fontSize = normal * scale + 'px';
+  }
  }
 }
 window.addEventListener('resize',fitBookedNames);
@@ -6131,7 +6163,7 @@ function rankingRow(row, tag) {
  name.append(profileLink);
  if (row.mine) name.append(versusElement('small', 'You', 'rank-you'));
  player.append(profilePortrait(row.avatar, row.username), name);
- const view = versusElement('button','View card','rank-view-card angled-frame');
+ const view = versusElement('button','View card','rank-view-card');
  view.type = 'button';
  view.hidden = true;
  const showCard = snapshot => {
