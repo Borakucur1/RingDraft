@@ -4666,10 +4666,8 @@ function silhouetteIndex(id,build = 'athletic') {
 }
 const silhouetteFiles = ['arms-spread', 'hands-on-hips', 'pointing', 'ropes', 'wrist-tape', 'over-shoulder', 'kneeling', 'towel'];
 function draftPortrait(wrestler, pose = silhouetteIndex(wrestler.id,wrestler.build)) {
- const source = wrestler.photo || wrestler.stockArt ? wrestler
-  : roster.flat().find(candidate => candidate.id === wrestler.id && (candidate.photo || candidate.stockArt))
-   || wrestler;
- const art = portrait(source);
+ // Exclusive art belongs to one era of a wrestler. Other eras use a silhouette.
+ const art = portrait(wrestler);
  const local = silhouetteFiles[pose - 7];
  art.style.setProperty('--fallback-pose',(local ? 'url("assets/silhouettes/' + local + '.png"),' : '') + 'url("' + SILHOUETTES[pose] + '")');
  return art;
@@ -5414,8 +5412,10 @@ function fullEra(value) {
  return decades[value] || value || '';
 }
 function findWrestler(name,era) {
- const index = ERAS.indexOf(era);
- return roster[index]?.find(wrestler => wrestler.name === name) || roster.flat().find(wrestler => wrestler.name === name);
+ const exact = roster[ERAS.indexOf(era)]?.find(wrestler => wrestler.name === name);
+ if (exact) return exact;
+ const other = roster.flat().find(wrestler => wrestler.name === name);
+ return other && {...other,photo:undefined,stockArt:undefined};
 }
 
 /* One shape for every saved card, whichever version of the game stored it. */
@@ -5446,11 +5446,9 @@ function loadImage(src) {
 }
 async function shareImage({name,era,pose}) {
  const wrestler = findWrestler(name,era) || {id:name,name};
- const source = wrestler.photo || wrestler.stockArt ? wrestler
-  : roster.flat().find(candidate => candidate.id === wrestler.id && (candidate.photo || candidate.stockArt)) || wrestler;
  const index = pose ?? silhouetteIndex(wrestler.id,wrestler.build);
  const local = silhouetteFiles[index - 7];
- for (const src of [source.photo,source.stockArt,local && 'assets/silhouettes/' + local + '.png',SILHOUETTES[index]]) {
+ for (const src of [wrestler.photo,wrestler.stockArt,local && 'assets/silhouettes/' + local + '.png',SILHOUETTES[index]]) {
   const image = src && await loadImage(src);
   if (image) return image;
  }
@@ -7304,8 +7302,7 @@ function openBestCard(rank,snapshot,trigger) {
    const name=typeof entry==='string'?entry:entry.name;
    if(!name)return;
    const era=legacyEra(entry.era);
-   const found=roster.flat().find(wrestler=>wrestler.name===name && ERAS[roster.findIndex(group=>group.includes(wrestler))]===era)
-    || roster.flat().find(wrestler=>wrestler.name===name);
+   const found=findWrestler(name,era);
    const slot=versusElement('div','','slot is-booked angled-frame');
    const art=draftPortrait(found || {id:name,name});
    art.classList.add('booked-portrait');
