@@ -2597,7 +2597,7 @@ body:not([data-phase="eras"]) .reveal-chevron {display:none}
  body:is([data-phase="eras"],[data-phase="draft"]) .topbar #liveSeason small {
   display:block;margin:2px 0 0;padding:0;color:#fff;font:600 .8rem/1.1 system-ui;
  }
- body:is([data-phase="eras"],[data-phase="draft"]) .topbar #revealRankings {grid-area:1/3;width:136px}
+ body:is([data-phase="eras"],[data-phase="draft"]) .topbar #revealRankings {grid-area:1/3;width:auto}
  body:is([data-phase="eras"],[data-phase="draft"]) .topbar #reset {grid-area:1/4}
  body:is([data-phase="eras"],[data-phase="draft"]) .topbar :is(#reset,#revealRankings) {
   --control-shape:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);
@@ -2696,7 +2696,26 @@ body[data-phase="draft"] #card .card[data-segment][data-match] .draft-match-mark
 }
 #bestCardRows .best-card-row[data-match] .best-match-art {background-image:var(--art-square)}
 body[data-phase="eras"] #card .era-marker {display:grid;place-items:center}
-body[data-phase="eras"] #card .era-marker.era-long.era-shown {padding-inline:0;font-size:clamp(.6rem,1.12vw,1rem)}
+/* A hidden copy of the longest era sizes every slot up front, so slots always
+   fit "60s–70s" and never resize when they flip. */
+body[data-phase="eras"] #card .lineup-preview {--era-text:clamp(.82rem,1.32vw,1.2rem);--era-pad:10px}
+body[data-phase="eras"] #card .lineup-preview[data-segment="3"] {--era-text:clamp(.9rem,1.5vw,1.36rem);--era-pad:13px}
+body[data-phase="eras"] #card .lineup-preview .era-marker {
+ align-content:center;row-gap:0;width:max-content;min-width:0;padding:0 var(--era-pad);overflow:hidden;
+}
+body[data-phase="eras"] #card .lineup-preview .era-marker::before {
+ content:"60s–70s";visibility:hidden;height:0;font-size:var(--era-text);
+}
+body[data-phase="eras"] #card .lineup-preview .era-marker.era-shown {font-size:var(--era-text)}
+@media (max-width:900px) {
+ body[data-phase="eras"] #card .lineup-preview {--era-text:.8rem;--era-pad:10px}
+ body[data-phase="eras"] #card .lineup-preview[data-segment="3"] {--era-text:.9rem;--era-pad:12px}
+ body[data-phase="eras"] #card .lineup-preview:is([data-match="F"],[data-match="T"],[data-match="L"]) {--era-text:.68rem;--era-pad:3px}
+ body[data-phase="eras"] #card .lineup-preview[data-segment="3"]:is([data-match="F"],[data-match="T"],[data-match="L"]) {--era-text:.7rem;--era-pad:4px}
+}
+@media (max-width:380px) {
+ body[data-phase="eras"] #card .lineup-preview[data-segment]:is([data-match="F"],[data-match="T"],[data-match="L"]) {--era-text:.62rem;--era-pad:2px}
+}
 /* One header for the reveal, draft, and filled card, so it never shifts. */
 @media (min-width:901px) {
  body:is([data-phase="eras"],[data-phase="draft"]) header.topbar .brand-home {max-width:210px}
@@ -3999,7 +4018,6 @@ function showEraMarker(row,index,era,flash) {
  if (!marker) return;
  marker.textContent = era === 0 ? '60s–70s' : ERAS[era];
  marker.classList.add('era-shown');
- marker.classList.toggle('era-long',era === 0);
  if (flash) marker.classList.add('era-landed');
 }
 function skipEraReveal(reveal) {
@@ -4310,6 +4328,8 @@ function matchMark(format) {
  mark.append(icon);
  return mark;
 }
+/* Load the reveal font early so era slots have their final size from the start. */
+document.fonts.load('700 1em "Event Display"').catch(() => {});
 /* Load the match pictures early so rows never appear without one. */
 const matchArtPreload = ['ring', 'duo', 'tag1', 'tag2', 'four1', 'four2', 'chair', 'chair2', 'ladder', 'cage', 'mic'].flatMap(name => [name,name + '-square'])
  .map(name => Object.assign(new Image(),{src:'assets/match-art/' + name + '.webp'}));
