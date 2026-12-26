@@ -3100,72 +3100,35 @@ const roster = [
 ];
 const $=id=>document.getElementById(id);
 
-const ACHIEVEMENT_SAVE_KEY = 'ring-draft-achievements-v1';
 const ACHIEVEMENTS = [
- {id:'first-bell', name:'First Bell', icon:'◆', detail:'Score your first event.', earns:() => true},
- {id:'showstopper', name:'Showstopper', icon:'✦', detail:'Score at least 4.0 stars on an event.', earns:({result}) => result.stars >= 4},
- {id:'time-capsule', name:'Time Capsule', icon:'◷', detail:'Book all six eras on one scored event.', earns:({eras}) => eras.size === ERAS.length},
- {id:'veteran', name:'Veteran', icon:'✪', detail:'Score 25 events.', earns:({events}) => events >= 25},
- {id:'perfection', name:'Perfection', icon:'★', detail:'Score a five-star event.', earns:({result}) => result.stars === 5},
- {id:'panic-button', name:'Panic Button', icon:'✦', detail:'Use all three rerolls before finishing the Opener and score 4.0+ stars.',
-  earns:({result}) => finalRerollBeforeOpener && result.stars >= 4},
- {id:'buzzer-beater', name:'Buzzer Beater', icon:'◷', detail:'Use your third reroll on the Main Event and score 4.5+ stars.',
-  earns:({result}) => finalRerollMatch === 3 && result.stars >= 4.5},
- {id:'show-stealer', name:'The Show Stealer', icon:'✦', detail:'Have the Opener outscore both other matches.',
-  earns:({result:{matches:[first, second, third]}}) => first > second && first > third},
- {id:'slow-burn', name:'Slow Burn', icon:'↟', detail:'Have each match outscore the match before it.',
-  earns:({result:{matches:[first, second, third]}}) => first < second && second < third},
+ {id:'first-bell', name:'First Bell', icon:'◆', detail:'Score your first event.'},
+ {id:'showstopper', name:'Showstopper', icon:'✦', detail:'Score at least 4.0 stars on an event.'},
+ {id:'time-capsule', name:'Time Capsule', icon:'◷', detail:'Book all six eras on one scored event.'},
+ {id:'veteran', name:'Veteran', icon:'✪', detail:'Score 25 events.'},
+ {id:'perfection', name:'Perfection', icon:'★', detail:'Score a five-star event.'},
+ {id:'panic-button', name:'Panic Button', icon:'✦', detail:'Use all three rerolls before finishing the Opener and score 4.0+ stars. New unlocks are paused.'},
+ {id:'buzzer-beater', name:'Buzzer Beater', icon:'◷', detail:'Use your third reroll on the Main Event and score 4.5+ stars. New unlocks are paused.'},
+ {id:'show-stealer', name:'The Show Stealer', icon:'✦', detail:'Have the Opener outscore both other matches.'},
+ {id:'slow-burn', name:'Slow Burn', icon:'↟', detail:'Have each match outscore the match before it.'},
  {id:'golden-mic', name:'Golden Mic', icon:'✪', detail:'Score 90+ on the promo in five consecutive scored events.',
-  progress:() => achievementProgress.promoStreak + ' / 5 in a row',
-  earns:({promoStreak}) => promoStreak >= 5},
- {id:'hall-of-famer', name:'Hall of Famer', icon:'★', detail:'Score 100 events.',
-  earns:({events}) => events >= 100},
- {id:'pipebomb', name:'Pipebomb', icon:'◆', detail:'Book 2010s CM Punk in the promo slot.',
-  earns:({result}) => {
-   const [speaker] = segments[result.promoIndex].slots;
-   return speaker.era === 4 && speaker.pick.id === 'cm-punk';
-  }},
- {id:'hardy-reunion', name:'Hardy Boyz Reunion', icon:'↟', detail:'Book Matt and Jeff Hardy on the same tag team.',
-  earns:() => hasTagPair('matt-hardy','jeff-hardy')},
- {id:'mizdow', name:'…Mizdow?', icon:'◇', detail:'Book The Miz and Damien Sandow on the same 2010s tag team.',
-  earns:() => hasTagPair('the-miz','damien-sandow',4)},
- {id:'maven-reacts', name:'Maven Reacts', icon:'▶', detail:'Book 2000s Maven against American Badass Undertaker in singles.',
-  earns:() => hasSinglesPair('maven','american-badass-undertaker',3)},
- {id:'austin-316', name:'Austin 3:16', icon:'◆', detail:'Book 1990s Steve Austin vs. 1990s Jake Roberts in singles.',
-  earns:() => hasSinglesPair('steve-austin','jake-roberts',2)},
- {id:'streak-is-over', name:'And the Streak... Is Over', icon:'◆', detail:'Book 2010s Brock Lesnar vs. 2010s Undertaker in singles.',
-  earns:() => hasSinglesPair('brock-lesnar','the-undertaker',4)},
- {id:'cant-see-me', name:'You cant see me', icon:'◆', detail:'Book John Cena vs. Randy Orton in singles with both from the 2000s or both from the 2010s.',
-  earns:() => hasSinglesPair('john-cena','randy-orton',3) || hasSinglesPair('john-cena','randy-orton',4)},
- {id:'sorry-i-love-you', name:'I’m Sorry, I Love You', icon:'◆', detail:'Book 2000s Shawn Michaels vs. 2000s Ric Flair in singles.',
-  earns:() => hasSinglesPair('shawn-michaels','ric-flair',3)},
- {id:'mega-powers-explode', name:'The Mega Powers Explode', icon:'◆', detail:'Book 1980s Hulk Hogan vs. 1980s Randy Savage in singles.',
-  earns:() => hasSinglesPair('hulk-hogan','randy-savage',1)},
- {id:'irresistible-force', name:'Irresistible Force, Immovable Object', icon:'◆', detail:'Book 1980s Hulk Hogan vs. 1980s André the Giant in singles.',
-  earns:() => hasSinglesPair('hulk-hogan','andre-the-giant',1)},
- {id:'brothers-of-destruction', name:'Brothers of Destruction', icon:'◆', detail:'Book 2000s American Badass Undertaker and 2000s Kane on the same tag team.',
-  earns:() => hasTagPair('american-badass-undertaker','kane',3)},
- {id:'y2j', name:'Y2J', icon:'◆', detail:'Book 2000s Chris Jericho vs. 2000s The Rock in singles.',
-  earns:() => hasSinglesPair('chris-jericho','the-rock',3)}
+  progress:() => achievementProgress.promoStreak + ' / 5 in a row'},
+ {id:'hall-of-famer', name:'Hall of Famer', icon:'★', detail:'Score 100 events.'},
+ {id:'pipebomb', name:'Pipebomb', icon:'◆', detail:'Book 2010s CM Punk in the promo slot.'},
+ {id:'hardy-reunion', name:'Hardy Boyz Reunion', icon:'↟', detail:'Book Matt and Jeff Hardy on the same tag team.'},
+ {id:'mizdow', name:'…Mizdow?', icon:'◇', detail:'Book The Miz and Damien Sandow on the same 2010s tag team.'},
+ {id:'maven-reacts', name:'Maven Reacts', icon:'▶', detail:'Book 2000s Maven against American Badass Undertaker in singles.'},
+ {id:'austin-316', name:'Austin 3:16', icon:'◆', detail:'Book 1990s Steve Austin vs. 1990s Jake Roberts in singles.'},
+ {id:'streak-is-over', name:'And the Streak... Is Over', icon:'◆', detail:'Book 2010s Brock Lesnar vs. 2010s Undertaker in singles.'},
+ {id:'cant-see-me', name:'You cant see me', icon:'◆', detail:'Book John Cena vs. Randy Orton in singles with both from the 2000s or both from the 2010s.'},
+ {id:'sorry-i-love-you', name:'I’m Sorry, I Love You', icon:'◆', detail:'Book 2000s Shawn Michaels vs. 2000s Ric Flair in singles.'},
+ {id:'mega-powers-explode', name:'The Mega Powers Explode', icon:'◆', detail:'Book 1980s Hulk Hogan vs. 1980s Randy Savage in singles.'},
+ {id:'irresistible-force', name:'Irresistible Force, Immovable Object', icon:'◆', detail:'Book 1980s Hulk Hogan vs. 1980s André the Giant in singles.'},
+ {id:'brothers-of-destruction', name:'Brothers of Destruction', icon:'◆', detail:'Book 2000s American Badass Undertaker and 2000s Kane on the same tag team.'},
+ {id:'y2j', name:'Y2J', icon:'◆', detail:'Book 2000s Chris Jericho vs. 2000s The Rock in singles.'}
 ];
 let accountUser;
 let achievementProgress = achievementState();
 let eventUnlocks = [];
-
-function matchesPair(slots, first, second, era) {
- if (slots.length !== 2 || (era !== undefined && slots.some(slot => slot.era !== era))) return false;
- const ids = slots.map(slot => slot.pick?.id);
- return ids.includes(first) && ids.includes(second);
-}
-
-function hasSinglesPair(first, second, era) {
- return segments.some(segment => segment.format === 'S' && matchesPair(segment.slots,first,second,era));
-}
-
-function hasTagPair(first, second, era) {
- return segments.some(segment => segment.format === 'T' &&
-  [segment.slots.slice(0,2),segment.slots.slice(2,4)].some(team => matchesPair(team,first,second,era)));
-}
 
 function achievementState(save = {}) {
  const unlocked = Array.isArray(save.unlocked) ? save.unlocked : [];
@@ -3174,65 +3137,6 @@ function achievementState(save = {}) {
   promoStreak:Number.isInteger(save.promoStreak) ? Math.max(0, Math.min(5, save.promoStreak)) : 0,
   unlocked:new Set(ACHIEVEMENTS.filter(badge => unlocked.includes(badge.id)).map(badge => badge.id))
  };
-}
-
-function readAchievementStorage(key, fallback) {
- try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
- catch { return fallback; }
-}
-
-const achievementOutboxes = new Map();
-let achievementWork = Promise.resolve();
-
-function achievementOutbox(player) {
- if (!achievementOutboxes.has(player)) {
-  const saved = readAchievementStorage(ACHIEVEMENT_SAVE_KEY + ':pending:' + player, []);
-  achievementOutboxes.set(player, Array.isArray(saved) ? saved : []);
- }
- return achievementOutboxes.get(player);
-}
-
-function saveAchievementOutbox(player, pending) {
- try { localStorage.setItem(ACHIEVEMENT_SAVE_KEY + ':pending:' + player, JSON.stringify(pending)); }
- catch {}
-}
-
-function syncAchievements() {
- const player = accountUser;
- const operation = achievementWork.then(async () => {
-  if (!player || player !== accountUser) return;
-  const client = await getClient();
-  const pending = achievementOutbox(player);
-  while (pending.length && player === accountUser) {
-   const {data,error} = await client.rpc('ring_draft_achievement_event', pending[0]);
-   if (error) throw error;
-   pending.shift();
-   saveAchievementOutbox(player, pending);
-   if (player === accountUser) achievementProgress = achievementState(data.progress);
-  }
- });
- achievementWork = operation.catch(() => {});
- return operation;
-}
-
-function recordAchievements() {
- if (!accountUser || !soloSeed) return;
- const result = scoredEvent;
- const context = {result, eras:new Set(allSlots().map(slot => slot.era))};
- const badge_ids = ACHIEVEMENTS.filter(badge =>
-  !['veteran','hall-of-famer','golden-mic'].includes(badge.id) && badge.earns(context)).map(badge => badge.id);
- const player = accountUser;
- const seed = soloSeed;
- const pending = achievementOutbox(player);
- pending.push({event_seed:seed, strong_promo:result.mic >= 90, badge_ids});
- saveAchievementOutbox(player, pending);
- const before = new Set(achievementProgress.unlocked);
- return syncAchievements().then(() => {
-  if (accountUser !== player || soloSeed !== seed || phase !== 'result') return;
-  eventUnlocks = ACHIEVEMENTS.filter(badge => !before.has(badge.id) && achievementProgress.unlocked.has(badge.id));
-  render();
-  return eventUnlocks;
- }).catch(() => []);
 }
 
 function renderAchievements() {
@@ -3293,7 +3197,6 @@ let segments, phase, active, rerolls, holdTimer;
 let scoredEvent = null;
 let scoringCard = null;
 let revealingRound = null;
-let finalRerollMatch, finalRerollBeforeOpener;
 
 function cancelRerollHold() {
  clearTimeout(holdTimer);
@@ -3317,8 +3220,6 @@ function resetDraftState(random = Math.random) {
  segments=[1,2,3].map(number=>({number}));
  segments.splice(weightedChoice([[0,20],[1,35],[2,35],[3,10]]),0,{number:0});
  rerolls=REROLL_LIMIT;
- finalRerollMatch = null;
- finalRerollBeforeOpener = false;
  phase='formats'; active=null;
 }
 function reset(random = Math.random) {
@@ -3480,10 +3381,6 @@ function startRerollHold() {
   cancelRerollHold();
   if (active !== current || current.slot.pick || !rerolls) return;
   rerolls--;
-  if (!rerolls) {
-   finalRerollMatch = current.segment.number;
-   finalRerollBeforeOpener = segments.find(segment => segment.number === 1).slots.some(slot => !slot.pick);
-  }
   if (versus?.round || soloSeed) {
    current.slot.roll = (current.slot.roll ?? 0) + 1;
    if (versus?.round) saveVersus('save');
@@ -4109,7 +4006,6 @@ $('showAchievements').onclick = () => requireAccount(async () => {
  $('achievementProgress').value = 0;
  if (!panel.open) panel.showModal();
  try {
-  await syncAchievements();
   const profile = await accountRpc('get');
   if (player !== accountUser || !panel.open || !loading.isConnected) return;
   achievementProgress = achievementState(profile.achievements);
@@ -5014,23 +4910,6 @@ async function loadAccount(user, message = '') {
  if (!inviteCode) prepareSolo();
  accountScreen = 'account';
  achievementProgress = achievementState(profile.achievements);
- const legacyKey = ACHIEVEMENT_SAVE_KEY + ':' + accountUser;
- const legacy = achievementState(readAchievementStorage(legacyKey,
-  readAchievementStorage(ACHIEVEMENT_SAVE_KEY, {})));
- if (legacy.events > achievementProgress.events ||
-     [...legacy.unlocked].some(badge => !achievementProgress.unlocked.has(badge))) {
-  try {
-   const updated = await accountRpc('achievements', {
-    events:legacy.events,
-    promoStreak:legacy.events > achievementProgress.events ? legacy.promoStreak : achievementProgress.promoStreak,
-    unlocked:[...legacy.unlocked]
-   });
-   achievementProgress = achievementState(updated.achievements);
-   localStorage.removeItem(legacyKey);
-   localStorage.removeItem(ACHIEVEMENT_SAVE_KEY);
-  } catch {}
- }
- syncAchievements().catch(() => {});
  $('showAccount').textContent = 'Account';
  $('reset').hidden = Boolean(versus) || phase === 'formats';
  $('accountDialog').close();
@@ -6410,8 +6289,9 @@ async function finishScoredCard() {
     : 'Challenge incomplete · Score at least 4 stars to earn the poster.';
    refreshWallet().then(paintDebutSpotlight).catch(() => {});
   } else {
-   const achievements = recordAchievements();
-   showEventRewards(player,action,payload,achievements).catch(() => {});
+   if (response.progress) achievementProgress = achievementState(response.progress);
+   eventUnlocks = ACHIEVEMENTS.filter(badge => response.newBadges?.includes(badge.id));
+   showEventRewards(player,action,payload,eventUnlocks).catch(() => {});
   }
   render();
   $('advance').focus({preventScroll:true});
