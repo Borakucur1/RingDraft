@@ -3076,9 +3076,9 @@ body[data-phase="result"] #creditBalance {--frame-cut:0px;--frame-border:var(--l
 :is(#playerProfileDialog,#rewardDialog,#accountDialog):not(#_) .dialoghead {position:static;display:flex;align-items:center;justify-content:flex-start;gap:12px;flex:none;min-height:62px;box-sizing:border-box;padding:8px 14px 8px 22px;background:none;border:0;border-bottom:1px solid #3b4544}
 :is(#playerProfileDialog,#rewardDialog,#accountDialog):not(#_) .dialoghead h2 {flex:none;margin:0;padding:0;font:italic 700 34px/1 var(--menu-type);text-align:left;text-transform:uppercase;text-shadow:none;transform:none;color:#fff}
 :is(#playerProfileDialog,#rewardDialog,#accountDialog):not(#_) .dialoghead h2::after {content:none}
-:is(#profileBack,#closeRewards,#closeAccount):not(#_) {order:-1;display:flex;align-items:center;min-height:40px;padding:0 6px 0 0;border:0;border-radius:0;background:none;box-shadow:none;clip-path:none;color:#cfd6d3;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
-:is(#profileBack,#closeRewards,#closeAccount):not(#_):is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
-#accountDialog:not([data-screen="portraits"],[data-screen="rename"]):not(#_) #closeAccount {display:none}
+:is(#profileBack,#closeRewards,#closeAccount):not(#_):not(#_) {order:-1;display:flex;align-items:center;min-height:40px;padding:0 6px 0 0;border:0;border-radius:0;background:none;box-shadow:none;clip-path:none;color:#cfd6d3;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
+:is(#profileBack,#closeRewards,#closeAccount):not(#_):not(#_):is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
+#accountDialog:not([data-screen="portraits"],[data-screen="rename"]):not(#_) #closeAccount:not(#_) {display:none}
 :is(#accountDialog[data-screen="account"],#playerProfileDialog):not(#_) .updates-body {display:block;min-height:0;padding:18px 22px 16px;overflow-y:auto;background:none}
 #accountMessage:empty {display:none}
 .pro-top {position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 18px;border:1px solid #3b4544;background-color:#151b1d}
@@ -3155,6 +3155,107 @@ button.pro-portrait:is(:where(.can-hover *):hover,:focus-visible) span:last-chil
 #accountDialog[data-screen="rename"]:not(#_) small {color:#cbd2cf;font:500 13px/1.4 system-ui,sans-serif}
 #accountDialog[data-screen="rename"]:not(#_) .action {min-height:48px;border:0;border-radius:0;font:italic 700 21px/1 var(--menu-type);text-transform:uppercase}
 #accountDialog[data-screen="rename"]:not(#_) .action:disabled {background:#2a3231;color:#9aa5a1}
+}
+/* Desktop only. Credits Shop and Debut FaceOff. */
+@media (min-width:901px) {
+#rewardDialog[data-destination="shop"]:not(#_) {width:min(1060px,calc(100% - 48px));background:#0d1112}
+#rewardDialog[data-destination="shop"]:not(#_) .shop-chrome {flex:none;padding:0;border:0;background:none}
+#rewardDialog[data-destination="shop"]:not(#_):not(:has(#purchaseConfirm:not([hidden]))) #closeRewards:not(#_) {display:none}
+#rewardDialog:not(#_) .credit-wallet {margin-left:auto}
+#rewardDialog:not(#_) .credit-wallet + .menu-x {margin-left:0}
+:is(#walletBalance,#debutBalance):not(#_):not([hidden]) {display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border:1px solid #56615e;border-radius:0;background:none;color:#fff;font:italic 700 22px/1 var(--menu-type)}
+#rewardDialog[data-destination="shop"]:not(#_) .reward-tabs:not([hidden]) {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;padding:14px 22px 0}
+#rewardDialog[data-destination="shop"]:not(#_) .reward-tabs button {min-height:42px;margin:0;border:1px solid #56615e;border-radius:0;background:none;box-shadow:none;clip-path:none;transform:none;color:#fff;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
+#rewardDialog[data-destination="shop"]:not(#_) .reward-tabs button[aria-pressed="true"] {background:var(--lime);border-color:var(--lime);color:#111}
+#rewardDialog[data-destination="shop"]:not(#_) .reward-tabs button[aria-pressed="false"]:is(:where(.can-hover *):hover,:focus-visible) {border-color:var(--lime)}
+#rewardDialog[data-destination="shop"]:not(#_) #shopScroll {display:block;flex:1 1 auto;min-height:0;padding:14px 22px 22px;overflow-y:auto;background:none}
+#rewardDialog:not(#_) #rewardMessage:not(:empty) {margin:0 0 12px;padding:10px 14px;border-left:3px solid var(--lime);background:#1b2310;color:#fff;font:600 14px/1.4 system-ui,sans-serif}
+#rewardDialog[data-destination="shop"]:not(#_) #rewardContent:not([hidden]) {display:block}
+.shop-grid {display:grid;gap:12px}
+.shop-grid.is-posters {grid-template-columns:repeat(4,minmax(0,1fr))}
+.shop-grid.is-banners {grid-template-columns:repeat(3,minmax(0,1fr))}
+.shop-item {display:flex;flex-direction:column;border:1px solid #3b4544;background:#151b1d}
+.shop-item.is-on {border-color:var(--lime)}
+.shop-art {position:relative;display:block;width:100%;padding:0;overflow:hidden;border:0;border-radius:0;background-color:#080b0c}
+.is-posters .shop-art {aspect-ratio:2/3}
+.is-banners .shop-art {height:210px}
+.shop-art img {display:block;width:100%;height:100%;object-fit:cover;transition:scale 180ms ease}
+.shop-art:is(:where(.can-hover *):hover,:focus-visible) img {scale:1.04}
+.shop-art:focus-visible {outline:2px solid var(--lime);outline-offset:-2px}
+.shop-name {margin:0;padding:12px 12px 2px;color:#fff;font:italic 700 22px/1 var(--menu-type);text-align:center}
+.shop-buy {display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;margin:9px;padding:0 10px;border:2px solid var(--lime);border-radius:0;background:var(--lime);color:#111;font:italic 700 20px/1 var(--menu-type)}
+.shop-buy .credit-price {display:flex;align-items:center;gap:7px}
+.shop-buy:enabled:is(:where(.can-hover *):hover,:focus-visible) {background:#e9ff8a}
+.shop-buy.is-short {border-color:#4a5553;background:#20282a;color:#d5dcd9}
+.shop-buy.is-short:enabled:is(:where(.can-hover *):hover,:focus-visible) {background:#2b3537}
+.shop-buy.is-owned {background:none;color:#fff}
+.shop-buy.is-owned:enabled:is(:where(.can-hover *):hover,:focus-visible) {background:#273321}
+.shop-buy:disabled {border-color:#4a5553;background:none;color:var(--lime);opacity:1}
+#rewardDialog[data-destination="shop"]:not(#_) #purchaseConfirm:not([hidden]) {width:100%;max-width:none;margin:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;grid-template-rows:auto auto auto 1fr;gap:10px 30px;padding:4px 0 0;border:0;background:none;text-align:left}
+#rewardDialog[data-destination="shop"]:not(#_) #purchasePreview {grid-row:1/5;display:grid;place-items:center;min-height:300px;margin:0;padding:12px;border:1px solid #3b4544;background:#080b0c}
+#rewardDialog[data-destination="shop"]:not(#_) #purchasePreview img {display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 250px);object-fit:contain}
+#rewardDialog[data-destination="shop"]:not(#_) #purchasePreview .pro-top {width:100%;box-sizing:border-box}
+#rewardDialog[data-destination="shop"]:not(#_) #purchaseTitle {margin:18px 0 0;padding:0;border:0;background:none;color:#fff;font:italic 700 32px/1 var(--menu-type);text-align:left;text-transform:uppercase;outline:none}
+#rewardDialog[data-destination="shop"]:not(#_) :is(#purchaseDescription,#purchaseBalance) {display:flex;align-items:center;gap:7px;margin:0;color:#dfe5e2;font:600 17px/1.3 system-ui,sans-serif;text-align:left;text-transform:none}
+#rewardDialog[data-destination="shop"]:not(#_) #purchaseConfirm .credit-price {display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:700}
+#rewardDialog[data-destination="shop"]:not(#_) #purchaseConfirm .reward-actions {display:grid;grid-template-columns:1fr;align-content:start;gap:9px;margin:12px 0 0}
+#rewardDialog[data-destination="shop"]:not(#_) .reward-actions button {width:100%;min-height:50px;border:2px solid var(--lime);border-radius:0;clip-path:none;font:italic 700 21px/1 var(--menu-type);text-transform:uppercase}
+#rewardDialog[data-destination="shop"]:not(#_) #purchaseContinue {order:-1;background:var(--lime);color:#111}
+#rewardDialog[data-destination="shop"]:not(#_) #purchaseContinue:disabled {border-color:#4a5553;background:#20282a;color:#aab4b1}
+#rewardDialog[data-destination="shop"]:not(#_) #purchaseCancel {border-color:#56615e;background:none;color:#fff}
+
+#debutDialog:not(#_)[open] {display:flex;flex-direction:column;width:min(1060px,calc(100% - 48px));max-height:calc(100dvh - 40px);margin:auto;overflow:hidden;padding:0;background:#0d1112}
+#debutDialog:not(#_) .debut-header {position:static;display:flex;align-items:center;gap:12px;flex:none;min-height:62px;box-sizing:border-box;margin:0;padding:8px 14px 8px 22px;border:0;border-bottom:1px solid #3b4544;background:none}
+#debutDialog:not(#_) #debutTitle {margin:0;padding:0;color:#fff;font:italic 700 34px/1 var(--menu-type);text-transform:uppercase}
+#debutDialog:not(#_) #debutBack {display:flex;align-items:center;min-height:40px;padding:0 6px 0 0;border:0;border-radius:0;background:none;color:#cfd6d3;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
+#debutDialog:not(#_) #debutBack:is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
+#debutDialog[data-view="list"]:not(#_) #debutBack,#debutDialog:not(#_) #debutAction {display:none}
+#debutDialog:not(#_) #debutBalance {margin-left:auto}
+#debutDialog:not(#_) #debutBalance + .menu-x,#debutDialog:not(#_) .menu-x {margin-left:0}
+#debutDialog:not(#_) #debutBalance[hidden] ~ .menu-x {margin-left:auto}
+#debutDialog:not(#_) .debut-body {flex:1 1 auto;min-height:0;margin:0;padding:16px 22px 22px;overflow-y:auto}
+#debutDialog:not(#_) #debutMessage:empty {display:none}
+#debutDialog:not(#_) #debutMessage {margin:0 0 12px;color:#fff;font:600 14px/1.4 system-ui,sans-serif}
+#debutDialog:not(#_) #debutContent {display:block}
+.faceoff-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.faceoff-tile {display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid #3b4544;border-radius:0;background:#151b1d;color:#fff;text-align:left}
+.faceoff-tile:is(:where(.can-hover *):hover,:focus-visible) {border-color:var(--lime)}
+.faceoff-tile img {display:block;width:100%;height:118px;object-fit:cover;object-position:50% 25%}
+.faceoff-copy {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;width:100%;box-sizing:border-box;padding:10px 12px 11px}
+.faceoff-copy strong {grid-column:1/-1;font:italic 700 21px/1.05 var(--menu-type);text-transform:uppercase}
+.faceoff-copy small {color:#b9c2bf;font:500 12.5px/1.25 system-ui,sans-serif}
+.faceoff-status {display:flex;align-items:center;gap:6px;color:var(--lime);font:italic 700 17px/1 var(--menu-type);white-space:nowrap}
+.faceoff-status.is-short {color:#c3cbc8}
+.faceoff-tile.is-done img {filter:brightness(.45)}
+.faceoff-detail {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr);gap:20px}
+.faceoff-detail > div {display:flex;flex-direction:column;gap:12px;min-width:0}
+.faceoff-detail img {display:block;width:100%;border:1px solid #3b4544}
+.faceoff-art {height:clamp(170px,31vh,240px);object-fit:cover;object-position:50% 22%}
+.faceoff-poster {height:clamp(230px,43vh,340px);object-fit:contain;background:#080b0c}
+.faceoff-detail h3 {margin:2px 0 -4px;color:#fff;font:italic 700 23px/1 var(--menu-type);text-transform:uppercase}
+.faceoff-detail p {margin:0;color:#dbe1de;font:500 15px/1.5 system-ui,sans-serif}
+.faceoff-goal {margin-top:auto;padding:12px 16px;border-left:3px solid var(--lime);background:#1b2310}
+.faceoff-goal span {display:block;margin-bottom:5px;color:var(--lime);font:italic 700 16px/1 var(--menu-type);text-transform:uppercase}
+.faceoff-goal strong {color:#fff;font:italic 700 26px/1.05 var(--menu-type)}
+#debutDialog .pro-button {display:flex;align-items:center;justify-content:center;gap:9px}
+#debutDialog .pro-button:disabled {border-color:#4a5553;background:#20282a;color:#c3cbc8}
+
+#askDialog {width:min(430px,calc(100% - 48px));box-sizing:border-box;padding:24px;border:1px solid #66726f;border-top:3px solid var(--lime);border-radius:0;background:#0d1112;color:#fff;text-align:center}
+#newCardConfirm:not(#_)[open] {width:min(430px,calc(100% - 48px));box-sizing:border-box;margin:auto;padding:24px;border:1px solid #66726f;border-top:3px solid var(--lime);border-radius:0;clip-path:none;background:#0d1112;--menu-type:"Event Display","Lobby Condensed",sans-serif}
+#newCardConfirm:not(#_)::before,#newCardConfirm:not(#_)::after,#newCardConfirm:not(#_) .dialoghead::after {content:none}
+#newCardConfirm:not(#_) .dialoghead {position:static;display:block;padding:0;border:0;background:none;text-align:center}
+#newCardConfirm:not(#_) #newCardTitle {margin:0;color:#fff;font:italic 700 30px/1.05 var(--menu-type);text-transform:uppercase;transform:none}
+#newCardConfirm:not(#_) .updates-body {display:block;padding:0}
+#newCardConfirm:not(#_) .updates-body p {margin:12px 0 20px;color:#dbe1de;font:500 16px/1.45 system-ui,sans-serif;text-align:center}
+#newCardConfirm:not(#_) .confirm-actions {display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#newCardConfirm:not(#_) .confirm-actions button {min-height:48px;margin:0;border:2px solid var(--lime);border-radius:0;clip-path:none;transform:none;background:none;color:#fff;font:italic 700 21px/1 var(--menu-type);text-transform:uppercase}
+#newCardConfirm:not(#_) .confirm-actions #stayDraft {background:var(--lime);color:#111}
+#newCardConfirm:not(#_) .confirm-actions #leaveDraft:is(:where(.can-hover *):hover,:focus-visible) {background:#273321}
+#rewardNotice:not(#_) {--coin-cut:none}
+#rewardNotice:not(#_) #closeRewardNotice {clip-path:none;background:var(--lime)}
+#askDialog h2 {margin:0;font:italic 700 30px/1.05 "Event Display","Lobby Condensed",sans-serif;text-transform:uppercase}
+#askDialog p {margin:12px 0 20px;color:#dbe1de;font:500 16px/1.45 system-ui,sans-serif}
+#askDialog div {display:grid;grid-template-columns:1fr 1fr;gap:9px;--menu-type:"Event Display","Lobby Condensed",sans-serif}
 }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
@@ -3352,6 +3453,7 @@ button.pro-portrait:is(:where(.can-hover *):hover,:focus-visible) span:last-chil
   <button class="secondary" type="button" id="debutBack">‹ Back</button>
   <span id="debutBalance"></span>
   <button class="action" type="button" id="debutAction" hidden></button>
+  <button class="menu-x" id="debutX" type="button" aria-label="Close">×</button>
  </header>
  <div class="debut-body">
   <h2 id="debutTitle">Debut FaceOff</h2>
@@ -6798,7 +6900,7 @@ $('closeAccount').onclick = () => {
  if (['portraits','rename'].includes(accountScreen)) showAccount('account');
  else $('accountDialog').close();
 };
-for (const id of ['accountX','profileX','rewardX']) $(id).onclick = closeMenus;
+for (const id of ['accountX','profileX','rewardX','debutX']) $(id).onclick = closeMenus;
 $('closeRankings').onclick = () => $('rankings').close();
 /* Desktop profile screens ----------------------------------------------- */
 function closeMenus() { document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close('x')); }
@@ -7562,6 +7664,161 @@ async function rewardAction(action,item=null) {
   $('rewardContent').inert = false;
  }
 }
+/* Desktop shop and challenges ------------------------------------------- */
+function askFirst(title,text,yes) {
+ return new Promise(resolve => {
+  const dialog = document.createElement('dialog');
+  dialog.id = 'askDialog';
+  dialog.setAttribute('aria-labelledby','askTitle');
+  const heading = versusElement('h2',title);
+  heading.id = 'askTitle';
+  const buttons = versusElement('div','');
+  buttons.append(proButton('Cancel',() => dialog.close()),proButton(yes,() => dialog.close('yes'),true));
+  dialog.append(heading,versusElement('p',text),buttons);
+  dialog.addEventListener('close',() => {
+   dialog.remove();
+   resolve(dialog.returnValue === 'yes');
+  },{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+ });
+}
+function shopButton(key,label,price,kind) {
+ const owned = wallet.owned.includes(key);
+ const equipped = wallet.profile[kind] === key;
+ const short = price - wallet.balance;
+ const button = versusElement('button',equipped ? 'On your profile' : owned ? 'Equip' : short > 0 ? 'Need ' + short + ' more' : '','shop-buy');
+ button.type = 'button';
+ button.disabled = equipped;
+ if (owned) {
+  button.classList.add('is-owned');
+  button.setAttribute('aria-label',(equipped ? 'On your profile: ' : 'Equip ') + label);
+  button.onclick = event => { if (event.detail < 2) rewardAction(kind,key); };
+  return button;
+ }
+ button.onclick = event => { if (event.detail < 2) previewItem(key,label,price); };
+ if (short > 0) {
+  button.classList.add('is-short');
+  button.prepend(creditPrice(price),' · ');
+ } else button.append(creditPrice(price));
+ button.setAttribute('aria-label',label + ', ' + price + ' Ring Credits' + (short > 0 ? '. Need ' + short + ' more' : ''));
+ return button;
+}
+function previewItem(key,label,price) {
+ confirmUnlock(key,label,price);
+ const owned = wallet.owned.includes(key);
+ $('purchaseTitle').textContent = label;
+ $('purchaseDescription').replaceChildren(shopPosterArt[key] ? 'Poster · ' : 'Profile banner · ',creditPrice(price));
+ if (!shopPosterArt[key]) $('purchasePreview').replaceChildren(profileTop({...account,rewards:{...wallet.profile,banner:key}},{own:true}));
+ $('purchaseContinue').textContent = owned ? 'Equip' : 'Unlock for ' + price;
+ $('purchaseContinue').disabled = !owned && wallet.balance < price;
+ $('purchaseCancel').textContent = 'Back to the Shop';
+}
+function paintShop(body,kind) {
+ const banners = kind === 'banner';
+ const grid = versusElement('div','','shop-grid ' + (banners ? 'is-banners' : 'is-posters'));
+ const items = banners ? Object.entries(bannerNames).map(([key,label]) => [key,label,{spotlights:30,championship:60,cage:90}[key]])
+  : Object.entries(shopPosterArt).filter(([key]) => Number.isInteger(wallet.poster_shop?.[key])).map(([key,{name}]) => [key,name,wallet.poster_shop[key]]);
+ if (!items.length) return body.append(versusElement('p','No posters for sale yet.','menu-status'));
+ for (const [key,label,price] of items) {
+  const item = versusElement('article','',wallet.profile[kind] === key ? 'shop-item is-on' : 'shop-item');
+  const art = versusElement('button','',banners ? 'shop-art ' + bannerClass(key) : 'shop-art');
+  art.type = 'button';
+  art.setAttribute('aria-label','Preview ' + label);
+  art.onclick = event => { if (event.detail < 2) previewItem(key,label,price); };
+  if (!banners) art.append(posterImage(key));
+  item.append(art);
+  if (banners) item.append(versusElement('h3',label,'shop-name'));
+  item.append(shopButton(key,label,price,kind));
+  grid.append(item);
+ }
+ body.append(grid);
+}
+
+function debutDone(key) { return debutState(key).completed || Boolean(wallet?.posters?.includes(key)); }
+function debutShort() {
+ const balance = debutProgress?.balance ?? wallet?.balance;
+ return account && Number.isFinite(balance) ? Math.max(0,DEBUT_PRICE - balance) : 0;
+}
+function debutLabel(key) {
+ const state = debutState(key);
+ const status = versusElement('span','','faceoff-status');
+ if (debutDone(key)) status.textContent = '✓ Completed';
+ else if (!state.unlocked) {
+  const short = debutShort();
+  if (short) { status.classList.add('is-short'); status.textContent = 'Need ' + short + ' more'; }
+  else status.append(creditPrice(DEBUT_PRICE));
+ } else status.textContent = state.seed ? 'Resume' : state.left ? state.left + ' left today' : 'Back tomorrow';
+ return status;
+}
+function paintDebutDesktop(key) {
+ const content = $('debutContent');
+ debutDialog.dataset.view = key ? 'detail' : 'list';
+ $('debutBack').after($('debutTitle'));
+ $('debutTitle').textContent = key ? debutInfo[key].title : 'Debut FaceOff';
+ if (!key) {
+  const order = id => debutDone(id) ? 3 : debutState(id).seed ? 0 : debutState(id).unlocked ? 1 : 2;
+  const grid = versusElement('div','','faceoff-grid');
+  for (const id of [...debutKeys].sort((a,b) => order(a) - order(b))) {
+   const tile = versusElement('button','',debutDone(id) ? 'faceoff-tile is-done' : 'faceoff-tile');
+   tile.type = 'button';
+   tile.onclick = () => showDebutView(id);
+   const copy = versusElement('span','','faceoff-copy');
+   copy.append(versusElement('strong',debutInfo[id].title),versusElement('small',debutInfo[id].match),debutLabel(id));
+   tile.append(debutPreviewImage(id),copy);
+   grid.append(tile);
+  }
+  content.replaceChildren(grid);
+  return;
+ }
+ const info = debutInfo[key];
+ const state = debutState(key);
+ const done = debutDone(key);
+ const page = versusElement('div','','faceoff-detail');
+ const left = versusElement('div','');
+ const right = versusElement('div','');
+ const hero = debutPreviewImage(key);
+ hero.className = 'faceoff-art';
+ const goal = versusElement('div','','faceoff-goal');
+ goal.append(versusElement('span','Goal'),versusElement('strong','Score a 4-star event or higher'));
+ left.append(hero,versusElement('h3',info.match),versusElement('p',info.story),goal);
+ const poster = posterImage(key);
+ poster.className = 'faceoff-poster';
+ right.append(versusElement('h3',done ? 'Poster earned' : 'Win this poster'),poster);
+ if (done) {
+  const shown = wallet?.profile?.poster === key;
+  const show = proButton(shown ? 'On your profile' : 'Show it on your profile',async () => {
+   show.disabled = true;
+   try { await refreshWallet('poster',key); }
+   catch (error) { $('debutMessage').textContent = error.message; }
+   if (debutDialog.open && debutView === key) paintDebut();
+  },!shown);
+  show.disabled = shown || !wallet?.profile;
+  right.append(show);
+ } else {
+  const short = !state.unlocked ? debutShort() : 0;
+  const start = proButton('',() => $('debutAction').onclick(),true);
+  if (short) start.textContent = 'Need ' + short + ' more credits';
+  else if (!state.unlocked) start.append('Unlock · ',creditPrice(DEBUT_PRICE));
+  else start.textContent = state.seed ? 'Resume challenge' : state.left ? 'Start challenge' : 'Back tomorrow';
+  start.disabled = $('debutAction').disabled || short > 0;
+  right.append(start);
+  if (state.unlocked) {
+   right.append(versusElement('p',state.left + (state.left === 1 ? ' attempt' : ' attempts') + ' left today · Resets at midnight ET'));
+   if (state.seed && state.left) {
+    const fresh = proButton('Start over',async () => {
+     if (await askFirst('Start over?','This replaces your current draft and uses one of today’s attempts.','Start over') &&
+       debutDialog.open && debutView === key) runDebutAction(true);
+    });
+    fresh.disabled = debutBusy;
+    right.append(fresh);
+   }
+  }
+ }
+ page.append(left,right);
+ content.replaceChildren(page);
+}
+
 function rewardTile(label,art,button) {
  const tile = versusElement('article','','reward-tile');
  if (art) tile.append(art);
@@ -7569,6 +7826,7 @@ function rewardTile(label,art,button) {
  return tile;
 }
 function confirmUnlock(key,label,price) {
+ $('purchaseContinue').disabled = false;
  const isPoster = Boolean(shopPosterArt[key]);
  const visual = $('purchasePreview');
  visual.replaceChildren();
@@ -7695,6 +7953,8 @@ function paintRewards() {
  const pageOffset = oldPage?.scrollLeft || 0;
  body.replaceChildren();
  if (!wallet) return;
+ if (!customize && desktopLayout.matches && account) return paintShop(body,shop ? 'banner' : 'poster');
+ if ($('purchaseCancel').textContent !== 'Cancel') $('purchaseCancel').textContent = 'Cancel';
  if (shop) {
   body.append(versusElement('h3','Profile Banners','shop-section-title'),
    versusElement('p','Tap a banner to preview it on your profile.','shop-section-note'));
@@ -8673,6 +8933,8 @@ function paintDebut() {
   Boolean(state?.unlocked && !state.seed && !state.left);
  action.textContent = !key ? '' : !state.unlocked ? 'Unlock · 60' :
   state.seed ? 'Resume challenge' : 'Start challenge';
+ if (desktopLayout.matches) return paintDebutDesktop(key);
+ if ($('debutTitle').parentElement !== $('debutMessage').parentElement) $('debutMessage').before($('debutTitle'));
  content.replaceChildren();
  if (!key) {
   content.append(versusElement('p','Season 1 · Complete challenges to earn posters.'));
@@ -8711,6 +8973,7 @@ function showDebutView(key) {
  $('debutMessage').textContent = '';
  paintDebut();
  debutDialog.scrollTop = 0;
+ debutDialog.querySelector('.debut-body').scrollTop = 0;
 }
 async function openDebut(key) {
  if (!debutAvailable()) return;
@@ -8802,7 +9065,10 @@ async function runDebutAction(fresh) {
  if (debutBusy || !key || !player || !debutProgress || versus) return;
  const state = debutState(key);
  const buying = !state.unlocked;
- if (buying && !confirm('Unlock this challenge for ' + DEBUT_PRICE + ' Ring Credits?')) return;
+ if (buying && desktopLayout.matches) {
+  if (!await askFirst('Unlock this challenge?','This costs ' + DEBUT_PRICE + ' Ring Credits. You have ' + (debutProgress.balance ?? wallet?.balance) + '.','Unlock')) return;
+  if (debutBusy || player !== accountUser || !debutDialog.open || debutView !== key || debutState(key).unlocked) return;
+ } else if (buying && !confirm('Unlock this challenge for ' + DEBUT_PRICE + ' Ring Credits?')) return;
  debutBusy = true;
  paintDebut();
  try {
