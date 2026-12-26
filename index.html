@@ -4115,7 +4115,7 @@ async function spinSoloCard() {
   const preparation = prepareSolo();
   const seed = preparation.seed ?? await preparation.request;
   if (player !== accountUser || versus || phase !== startingPhase || segments !== card) return;
-  if (!seed) throw new Error('Could not start a ranked card. Try spinning again.');
+  if (!seed) throw preparation.error || new Error('Could not start a ranked card. Try spinning again.');
   preparedSolo = null;
   resetDraftState(seededRandom(seed + ':layout'));
   soloSeed = seed;
@@ -4654,7 +4654,8 @@ function prepareSolo() {
  preparation.request = scoreRequest('start').then(({seed}) => {
   preparation.seed = seed;
   return seed;
- }, () => {
+ }, error => {
+  preparation.error = error;
   if (preparedSolo === preparation) preparedSolo = null;
   return null;
  });
