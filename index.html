@@ -3064,6 +3064,98 @@ body[data-phase="result"] #creditBalance {--frame-cut:0px;--frame-border:var(--l
 }
 @media (max-width:900px) {.best-card-actions {display:contents} #bestCardShare {display:none}}
 .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Desktop only. Player profile, customize, portraits, and username. */
+.menu-x,.menu-back {display:none}
+@media (min-width:901px) {
+.menu-x:not(#_):not(#_) {display:grid;place-items:center;order:9;flex:none;width:44px;height:44px;min-height:0;margin:0 0 0 auto;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:#fff;font:400 34px/1 system-ui,sans-serif}
+.menu-x:not(#_):not(#_):is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
+:is(#accountDialog[data-screen="account"],#accountDialog[data-screen="portraits"],#accountDialog[data-screen="rename"],#playerProfileDialog,#rewardDialog):not(#_)[open] {display:flex;flex-direction:column;max-height:calc(100dvh - 40px);margin:auto;overflow:hidden;padding:0}
+:is(#accountDialog[data-screen="account"],#playerProfileDialog,#rewardDialog[data-destination="customize"]):not(#_) {width:min(980px,calc(100% - 48px));background:#0d1112}
+#accountDialog[data-screen="portraits"]:not(#_) {width:min(900px,calc(100% - 48px))}
+#accountDialog[data-screen="rename"]:not(#_) {width:min(480px,calc(100% - 48px))}
+:is(#playerProfileDialog,#rewardDialog,#accountDialog):not(#_) .dialoghead {position:static;display:flex;align-items:center;justify-content:flex-start;gap:12px;flex:none;min-height:62px;box-sizing:border-box;padding:8px 14px 8px 22px;background:none;border:0;border-bottom:1px solid #3b4544}
+:is(#playerProfileDialog,#rewardDialog,#accountDialog):not(#_) .dialoghead h2 {flex:none;margin:0;padding:0;font:italic 700 34px/1 var(--menu-type);text-align:left;text-transform:uppercase;text-shadow:none;transform:none;color:#fff}
+:is(#playerProfileDialog,#rewardDialog,#accountDialog):not(#_) .dialoghead h2::after {content:none}
+:is(#profileBack,#closeRewards,#closeAccount):not(#_) {order:-1;display:flex;align-items:center;min-height:40px;padding:0 6px 0 0;border:0;border-radius:0;background:none;box-shadow:none;clip-path:none;color:#cfd6d3;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
+:is(#profileBack,#closeRewards,#closeAccount):not(#_):is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
+#accountDialog:not([data-screen="portraits"],[data-screen="rename"]):not(#_) #closeAccount {display:none}
+:is(#accountDialog[data-screen="account"],#playerProfileDialog):not(#_) .updates-body {display:block;min-height:0;padding:18px 22px 16px;overflow-y:auto;background:none}
+#accountMessage:empty {display:none}
+.pro-top {position:relative;isolation:isolate;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;padding:16px 18px;border:1px solid #3b4544;background-color:#151b1d}
+.pro-top[class*="banner-"] {box-shadow:inset 0 0 0 100vmax #05070899}
+.pro-portrait {display:grid;position:relative;padding:0;border:0;background:none}
+.pro-portrait .profile-portrait {width:112px;height:112px;border:2px solid var(--lime);border-radius:0;font-size:32px}
+.pro-portrait span:last-child:not(.profile-portrait) {position:absolute;inset:auto 0 0;padding:6px 0;background:#0a0d0ee0;color:#fff;font:italic 700 16px/1 var(--menu-type);text-align:center}
+button.pro-portrait:is(:where(.can-hover *):hover,:focus-visible) span:last-child {background:var(--lime);color:#111}
+.pro-name {margin:0;color:#fff;font:italic 700 clamp(32px,3.4vw,44px)/1 var(--menu-type);overflow-wrap:anywhere}
+.pro-title {margin:7px 0 0;color:var(--lime);font:italic 700 22px/1 var(--menu-type);text-transform:uppercase}
+.pro-title.gold {color:#f7cb78} .pro-title.silver {color:#d7e5ed} .pro-title.bronze {color:#f0ac80}
+.pro-seen {margin:9px 0 0;color:#c3cbc8;font:500 13px/1 system-ui,sans-serif}
+.pro-stats {display:flex;margin:0}
+.pro-stats div {min-width:94px;padding:2px 16px;border-left:1px solid #56615e;text-align:center}
+.pro-stats dt {color:#cbd2cf;font:500 12.5px/1.2 system-ui,sans-serif;white-space:nowrap}
+.pro-stats dd {margin:7px 0 0;color:#fff;font:italic 700 34px/1 var(--menu-type);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pro-stats dd b {color:var(--lime);font:400 24px/1 system-ui}
+.pro-stats dd.is-word {font-size:22px;line-height:34px}
+.pro-stats small {display:block;margin-top:5px;color:#cbd2cf;font:500 12.5px/1 system-ui,sans-serif}
+.pro-main {display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.pro-showcase {display:grid;place-items:center;min-height:250px;border:1px solid #3b4544;background:#080b0c}
+.pro-showcase img {display:block;width:100%;height:clamp(230px,40vh,330px);object-fit:contain}
+.pro-empty {display:grid;gap:12px;justify-items:center;padding:24px;color:#cbd2cf;font:500 15px/1.4 system-ui,sans-serif;text-align:center}
+.pro-side {display:flex;flex-direction:column;gap:10px}
+.pro-button {min-height:48px;padding:0 16px;border:2px solid var(--lime);border-radius:0;background:none;color:#fff;font:italic 700 21px/1 var(--menu-type);text-transform:uppercase}
+.pro-button:is(:where(.can-hover *):hover,:focus-visible) {background:#273321}
+.pro-button.is-main {background:var(--lime);color:#111}
+.pro-button.is-main:is(:where(.can-hover *):hover,:focus-visible) {background:#e9ff8a}
+.pro-goal {display:grid;grid-template-columns:46px minmax(0,1fr);gap:13px;align-items:center;margin-top:auto;padding:13px;border:1px solid #3b4544;background:#151b1d;color:#fff;text-align:left}
+.pro-goal:is(:where(.can-hover *):hover,:focus-visible) {border-color:var(--lime)}
+.pro-goal .badge-tile-icon {color:var(--lime);border-color:var(--lime)}
+.pro-goal small {display:block;color:#b9c2bf;font:500 12.5px/1.2 system-ui,sans-serif}
+.pro-goal strong {display:block;margin:3px 0;font:italic 700 20px/1.05 var(--menu-type)}
+.pro-records {margin:0;padding:12px 14px;border:1px solid #3b4544;background:#151b1d;color:#e2e7e4;font:500 14px/1.5 system-ui,sans-serif;list-style:none}
+.pro-records strong {color:var(--lime)}
+#accountDialog[data-screen="account"]:not(#_) #accountLinks {display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:4px 18px;margin-top:12px}
+#accountDialog[data-screen="account"]:not(#_) #accountLinks button {min-height:34px;padding:0 4px;border:0;background:none;color:#c3cbc8;font:600 14px/1 system-ui,sans-serif;font-style:normal;text-transform:none}
+#accountDialog[data-screen="account"]:not(#_) #accountLinks button:enabled:is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
+#accountDialog[data-screen="account"]:not(#_) #accountLinks button:disabled {opacity:.6}
+
+/* Customize */
+#rewardDialog[data-destination="customize"]:not(#_) #shopScroll {display:block;min-height:0;padding:18px 22px 22px;overflow-y:auto;background:none}
+#rewardDialog[data-destination="customize"]:not(#_) #rewardContent {display:block}
+#rewardDialog:not(#_) #rewardMessage:empty {display:none}
+#rewardContent .pro-section:not(#_):not(#_) {margin:18px 0 9px;padding:0;border:0;background:none;color:#fff;font:italic 700 24px/1 var(--menu-type);text-transform:uppercase}
+.pro-chips {display:flex;flex-wrap:wrap;gap:7px}
+.pro-chips button {min-height:36px;padding:0 13px;border:1px solid #56615e;border-radius:0;background:#151b1d;color:#fff;font:italic 700 17px/1 var(--menu-type)}
+.pro-chips button:is(:where(.can-hover *):hover,:focus-visible) {border-color:var(--lime)}
+.pro-chips button[aria-pressed="true"] {border-color:var(--lime);background:var(--lime);color:#111}
+.pro-tiles {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pro-tile {position:relative;display:block;height:122px;padding:0;overflow:hidden;border:2px solid #3b4544;border-radius:0;background-color:#080b0c;color:#cbd2cf;font:italic 700 19px/1 var(--menu-type)}
+.pro-tile.is-poster {height:190px}
+.pro-tile img {display:block;width:100%;height:100%;object-fit:contain}
+.pro-tile:is(:where(.can-hover *):hover,:focus-visible) {border-color:#aab4b1}
+.pro-tile[aria-pressed="true"] {border-color:var(--lime);color:#fff}
+.pro-tile[aria-pressed="true"]::after {content:"✓ On";position:absolute;top:0;right:0;padding:5px 9px;background:var(--lime);color:#111;font:700 12px/1 system-ui,sans-serif}
+.pro-tile > .pro-tile-label {position:absolute;inset:auto 0 0;padding:8px 6px;background:#0a0d0ed9;color:#fff;font:italic 700 17px/1 var(--menu-type);text-align:center}
+
+/* Portraits and username */
+#accountDialog[data-screen="portraits"]:not(#_) .updates-body {display:block;min-height:0;padding:0 22px 22px;overflow-y:auto}
+#accountDialog[data-screen="portraits"]:not(#_) #accountFields > label {position:sticky;top:0;z-index:2;display:block;margin:0 -2px;padding:14px 2px 12px;background:#0d1112;color:#cbd2cf;font:500 13px/1.6 system-ui,sans-serif}
+:is(#accountDialog[data-screen="portraits"],#accountDialog[data-screen="rename"]):not(#_) #accountFields input {width:100%;height:46px;box-sizing:border-box;padding:0 13px;border:1px solid #56615e;border-radius:0;background:#151b1d;color:#fff;font:600 17px/1 system-ui,sans-serif}
+:is(#accountDialog[data-screen="portraits"],#accountDialog[data-screen="rename"]):not(#_) #accountFields input:focus {outline:none;border-color:var(--lime)}
+#accountDialog[data-screen="portraits"]:not(#_) .profile-picker {grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+#accountDialog[data-screen="portraits"]:not(#_) .profile-picker button:not([hidden]) {display:grid;align-content:start;gap:4px;padding:0 0 9px;border:2px solid #3b4544;border-radius:0;background:#151b1d;color:#fff;font:italic 700 16px/1.1 var(--menu-type)}
+#accountDialog[data-screen="portraits"]:not(#_) .profile-picker .profile-portrait {width:100%;margin-bottom:4px;border:0;border-radius:0}
+#accountDialog[data-screen="portraits"]:not(#_) .profile-picker small {color:#b9c2bf;font:500 12px/1 system-ui,sans-serif;text-transform:none}
+#accountDialog[data-screen="portraits"]:not(#_) .profile-picker button:is(:where(.can-hover *):hover,:focus-visible) {border-color:#aab4b1}
+#accountDialog[data-screen="portraits"]:not(#_) .profile-picker button[aria-pressed="true"] {border-color:var(--lime)}
+#accountDialog[data-screen="rename"]:not(#_) .updates-body {display:block;padding:18px 22px 22px}
+#accountDialog[data-screen="rename"]:not(#_) #accountFields {display:grid;gap:11px}
+#accountDialog[data-screen="rename"]:not(#_) #accountFields label {display:grid;gap:7px;color:#cbd2cf;font:500 14px/1 system-ui,sans-serif}
+#accountDialog[data-screen="rename"]:not(#_) .name-count {justify-self:end;color:#b9c2bf;font:500 13px/1 system-ui,sans-serif}
+#accountDialog[data-screen="rename"]:not(#_) small {color:#cbd2cf;font:500 13px/1.4 system-ui,sans-serif}
+#accountDialog[data-screen="rename"]:not(#_) .action {min-height:48px;border:0;border-radius:0;font:italic 700 21px/1 var(--menu-type);text-transform:uppercase}
+#accountDialog[data-screen="rename"]:not(#_) .action:disabled {background:#2a3231;color:#9aa5a1}
+}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -3445,11 +3537,11 @@ body[data-phase="result"] #creditBalance {--frame-cut:0px;--frame-border:var(--l
  </div>
 </dialog>
 <dialog id="accountDialog" aria-labelledby="accountTitle">
- <div class="dialoghead"><h2 id="accountTitle" tabindex="-1">Sign in</h2><button class="secondary" id="closeAccount" type="button">Close</button></div>
+ <div class="dialoghead"><h2 id="accountTitle" tabindex="-1">Sign in</h2><button class="secondary" id="closeAccount" type="button">Close</button><button class="menu-x" id="accountX" type="button" aria-label="Close">×</button></div>
  <div class="updates-body"><p id="accountMessage" role="status"></p><form id="accountForm"><div id="accountFields"></div></form><div id="accountLinks"></div></div>
 </dialog>
 <dialog id="playerProfileDialog" aria-labelledby="playerProfileTitle">
- <div class="dialoghead"><h2 id="playerProfileTitle" tabindex="-1" autofocus>Player Profile</h2><button class="secondary" id="profileBack" type="button" aria-label="Back to Leaderboard">‹ Back</button></div>
+ <div class="dialoghead"><h2 id="playerProfileTitle" tabindex="-1" autofocus>Player Profile</h2><button class="secondary" id="profileBack" type="button" aria-label="Back to Leaderboard">‹ Back</button><button class="menu-x" id="profileX" type="button" aria-label="Close">×</button></div>
  <div class="updates-body" id="playerProfileBody" aria-live="polite"></div>
 </dialog>
 <dialog id="rankings" aria-labelledby="rankTitle">
@@ -3461,7 +3553,7 @@ body[data-phase="result"] #creditBalance {--frame-cut:0px;--frame-border:var(--l
 </dialog>
 <dialog id="rewardDialog" aria-labelledby="rewardTitle">
  <header class="shop-chrome">
-  <div class="dialoghead"><button class="secondary" id="closeRewards" type="button">‹ Back</button><h2 id="rewardTitle" tabindex="-1" autofocus>Credits Shop</h2><div class="credit-wallet" id="walletBalanceWallet"><button id="walletBalance" class="credit-balance credit-display" type="button" aria-expanded="false" aria-controls="walletBalanceInfo" hidden></button><div class="credit-info" id="walletBalanceInfo" hidden><strong>Ring Credits</strong>Earn them by completing events and unlocking achievements. Spend them in the Credits Shop.</div></div></div>
+  <div class="dialoghead"><button class="secondary" id="closeRewards" type="button">‹ Back</button><h2 id="rewardTitle" tabindex="-1" autofocus>Credits Shop</h2><div class="credit-wallet" id="walletBalanceWallet"><button id="walletBalance" class="credit-balance credit-display" type="button" aria-expanded="false" aria-controls="walletBalanceInfo" hidden></button><div class="credit-info" id="walletBalanceInfo" hidden><strong>Ring Credits</strong>Earn them by completing events and unlocking achievements. Spend them in the Credits Shop.</div></div><button class="menu-x" id="rewardX" type="button" aria-label="Close">×</button></div>
   <div class="reward-tabs" aria-label="Rewards"><button class="secondary" id="shopTab" type="button">Banner Shop</button><button class="secondary" id="lockerTab" type="button">Poster Shop</button></div>
  </header>
  <div class="updates-body" id="shopScroll">
@@ -5070,8 +5162,7 @@ function openCardViewer(snapshot,player,trigger) {
   if (trigger?.isConnected) trigger.focus({preventScroll:true});
  };
  const closeAll = () => {
-  dialog.close();
-  document.querySelectorAll('dialog[open]').forEach(open => open.close());
+  closeMenus();
  };
  $('bestCardBack').hidden = !document.querySelector('dialog[open]');
  $('bestCardBack').onclick = back;
@@ -6396,6 +6487,15 @@ function requireAccount(callback) {
  showAccount(recovery ? 'new-password' : accountScreen);
 }
 
+async function signOut() {
+ if (versus) await roomAction('leave');
+ const client = await getClient();
+ const {error} = await client.auth.signOut({scope:'local'});
+ if (error) throw error;
+ clearAccount();
+ showAccount('signin');
+}
+
 function showAccount(screen, message = '') {
  accountScreen = screen;
  const dialog = $('accountDialog');
@@ -6506,6 +6606,14 @@ function showAccount(screen, message = '') {
    try { sessionStorage.removeItem('ring-draft-recovery'); } catch {}
    await loadAccount(data.user, screen === 'new-password' ? 'Password updated.' : '');
   });
+ } else if (screen === 'account' && desktopLayout.matches) {
+  paintDesktopAccount(fields);
+  const change = link('Change username', () => showAccount('rename'));
+  if (account.renameAfter && Date.parse(account.renameAfter) > Date.now()) {
+   change.disabled = true;
+   change.textContent = 'Change username (available ' + new Date(account.renameAfter).toLocaleDateString() + ')';
+  }
+  link('Sign out', signOut);
  } else if (screen === 'account') {
   const stats = versusElement('div', 'Loading profile…');
   const header = profileHeader(account);
@@ -6530,14 +6638,7 @@ function showAccount(screen, message = '') {
    openRewards('customize', true);
   });
   customize.classList.add('customize-link');
-  link('Sign out', async () => {
-   if (versus) await roomAction('leave');
-   const client = await getClient();
-   const {error} = await client.auth.signOut({scope:'local'});
-   if (error) throw error;
-   clearAccount();
-   showAccount('signin');
-  }).classList.add('account-signout');
+  link('Sign out', signOut).classList.add('account-signout');
   const settings = versusElement('details','','profile-account-settings');
   settings.append(versusElement('summary','Account Settings'));
   for (const control of Array.from(links.children)) {
@@ -6560,7 +6661,8 @@ function showAccount(screen, message = '') {
    options.push({choice, label:(wrestler.name + ' ' + era).toLowerCase()});
    choice.onclick = () => runAccountAction(async () => {
     account = await accountRpc('avatar', {avatar:id});
-    showAccount('account');
+    if (desktopLayout.matches) backToCustomize();
+    else showAccount('account');
    });
    grid.append(choice);
   }
@@ -6571,14 +6673,15 @@ function showAccount(screen, message = '') {
   };
   form.onsubmit = event => event.preventDefault();
   fields.append(grid,empty);
-  link('Back to account', () => showAccount('account'));
+  if (!desktopLayout.matches) link('Back to account', () => showAccount('account'));
  } else if (screen === 'rename') {
   username();
   submit('Save username', async values => {
    account = await accountRpc('rename', {username:values.username});
    showAccount('account');
   });
-  link('Back to account', () => showAccount('account'));
+  if (desktopLayout.matches) setupRename(fields);
+  else link('Back to account', () => showAccount('account'));
  }
  if (!dialog.open) dialog.showModal();
  if (screen === 'account') $('accountTitle').focus({preventScroll:true});
@@ -6691,10 +6794,197 @@ async function initializeAccount() {
 
 $('showAccount').onclick = () => showAccount(account ? 'account' : accountScreen);
 $('closeAccount').onclick = () => {
+ if (accountScreen === 'portraits' && desktopLayout.matches) return backToCustomize();
  if (['portraits','rename'].includes(accountScreen)) showAccount('account');
  else $('accountDialog').close();
 };
+for (const id of ['accountX','profileX','rewardX']) $(id).onclick = closeMenus;
 $('closeRankings').onclick = () => $('rankings').close();
+/* Desktop profile screens ----------------------------------------------- */
+function closeMenus() { document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close('x')); }
+function proButton(label,callback,main) {
+ const button = versusElement('button',label,main ? 'pro-button is-main' : 'pro-button');
+ button.type = 'button';
+ button.onclick = callback;
+ return button;
+}
+function titleLabel(label) { return label === 'You cant see me' ? 'You Can’t See Me' : label; }
+function profileTop(player,{own = false,stats = false,onPortrait} = {}) {
+ const {banner,title} = player.rewards || {};
+ const top = versusElement('section','',banner ? 'pro-top ' + bannerClass(banner) : 'pro-top');
+ const portraitBox = versusElement(onPortrait ? 'button' : 'div','','pro-portrait');
+ portraitBox.append(profilePortrait(player.avatar,player.username));
+ if (onPortrait) {
+  portraitBox.type = 'button';
+  portraitBox.setAttribute('aria-label','Change portrait');
+  portraitBox.append(versusElement('span','Change'));
+  portraitBox.onclick = onPortrait;
+ }
+ const identity = versusElement('div','');
+ identity.append(versusElement('p',player.username,'pro-name'));
+ if (title) identity.append(versusElement('p',titleLabel(title.label),'pro-title ' + (title.tone || '')));
+ if (!own && Object.hasOwn(player,'lastCard')) identity.append(versusElement('p','Last online: ' + lastOnlineLabel(player.lastCard).toLowerCase(),'pro-seen'));
+ top.append(portraitBox,identity);
+ if (stats) {
+  const list = versusElement('dl','','pro-stats');
+  const add = (label,value,note,star) => {
+   const box = versusElement('div','');
+   const number = versusElement('dd',value,/^[#\d.,—…]+$/.test(value) ? '' : 'is-word');
+   if (star) number.append(versusElement('b',' ★'));
+   if (note) number.append(versusElement('small',note));
+   box.append(versusElement('dt',label),number);
+   list.append(box);
+  };
+  const loaded = player.cardsCreated != null;
+  const power = player.power == null ? null : Number(player.power);
+  add('Personal best',!loaded ? '…' : power === null ? 'None yet' : player.stars == null ? plainScore(power) : Number(player.stars).toFixed(2),
+   power === null ? '' : plainScore(power) + ' Power',power !== null && player.stars != null);
+  add('Cards created',loaded ? verifiedCardCount(player) : '…');
+  add('Season ' + (player.seasonNumber || seasonInfo?.number || 1) + ' rank',!loaded ? '…' : player.seasonRank === undefined ? '—' : player.seasonRank === null ? 'Unranked' : '#' + player.seasonRank);
+  top.append(list);
+ }
+ return top;
+}
+function nextGoal() {
+ const locked = ACHIEVEMENTS.filter(badge => !achievementProgress.unlocked.has(badge.id) && !PAUSED_NOTE.test(badge.detail));
+ const ratio = badge => { const goal = badgeGoal(badge.id); return goal ? goal[0] / goal[1] : 0; };
+ return locked.sort((a,b) => ratio(b) - ratio(a))[0];
+}
+function goalCard() {
+ const badge = nextGoal();
+ if (!badge) return null;
+ const card = versusElement('button','','pro-goal');
+ card.type = 'button';
+ const icon = versusElement('span','','badge-tile-icon');
+ icon.append(badgeIcon(badge));
+ const copy = versusElement('span','');
+ copy.append(versusElement('small','Next achievement'),versusElement('strong',badgeName(badge)),versusElement('small',badge.detail));
+ const goal = badgeGoal(badge.id);
+ if (goal) {
+  const bar = versusElement('span','','badge-bar');
+  const track = versusElement('i','');
+  track.style.setProperty('--done',Math.min(100,goal[0] / goal[1] * 100) + '%');
+  bar.append(track,versusElement('span',Math.min(goal[0],goal[1]) + ' / ' + goal[1]));
+  copy.append(bar);
+ }
+ card.append(icon,copy);
+ card.onclick = () => { closeMenus(); $('showAchievements').click(); };
+ return card;
+}
+function desktopProfile(player,own,dialog) {
+ const main = versusElement('div','','pro-main');
+ const showcase = versusElement('section','','pro-showcase');
+ const {poster,record} = player.rewards || {};
+ if (poster && posterArt[poster]) showcase.append(posterImage(poster));
+ else {
+  const empty = versusElement('div','','pro-empty');
+  empty.append(versusElement('span',own ? 'No poster on display yet. Win one in Debut FaceOff or pick one up in the Shop.' : 'No poster on display.'));
+  if (own) empty.append(proButton('Open the Shop',() => { closeMenus(); openRewards('locker'); }));
+  showcase.append(empty);
+ }
+ const side = versusElement('div','','pro-side');
+ if (player.lineup) {
+  const view = proButton('View best card',() => viewCard({stars:Number(player.stars),power:Number(player.power),...player.lineup},
+   {username:player.username,avatar:player.avatar,mine:own || player.username === account?.username,heading:player.username + '’s Best Card'},view),true);
+  side.append(view);
+ }
+ if (own) side.append(proButton('Customize profile',() => runAccountAction(() => {
+  dialog.close();
+  openRewards('customize',true);
+ })));
+ if (record?.length) {
+  const list = versusElement('ul','','pro-records');
+  for (const {season,place} of record) {
+   const line = versusElement('li','Season ' + season + ' ');
+   line.append(versusElement('strong',['Champion','Runner-Up','Third Place'][place - 1] || ''));
+   list.append(line);
+  }
+  side.append(list);
+ }
+ const goal = own && goalCard();
+ if (goal) side.append(goal);
+ if (side.childNodes.length) main.append(showcase,side);
+ else { main.append(showcase); main.style.gridTemplateColumns = '1fr'; }
+ return [profileTop(player,{own,stats:true}),main];
+}
+function paintDesktopAccount(fields) {
+ const dialog = $('accountDialog');
+ const page = versusElement('div','');
+ page.append(profileTop({...account,rewards:wallet?.profile},{own:true,stats:true}));
+ fields.append(page);
+ loadPlayerProfile(null).then(player => {
+  if (page.isConnected) page.replaceChildren(...desktopProfile(player,true,dialog));
+ }).catch(() => {
+  if (page.isConnected) page.append(versusElement('p','Your stats didn’t load. Close this and open it again.','menu-status'));
+ });
+}
+function setupRename(fields) {
+ const input = fields.querySelector('input[name="username"]');
+ const save = fields.querySelector('.action');
+ const count = versusElement('span','','name-count');
+ input.value = account.username;
+ input.closest('label').after(count);
+ const update = () => {
+  count.textContent = input.value.length + ' / 24';
+  save.disabled = input.value === account.username || !input.checkValidity();
+ };
+ input.oninput = update;
+ update();
+ requestAnimationFrame(() => { input.focus(); input.select(); });
+}
+function backToCustomize() {
+ $('accountDialog').close();
+ openRewards('customize',true);
+}
+function paintCustomize(body) {
+ const profile = wallet.profile;
+ body.append(profileTop({...account,rewards:profile},{own:true,onPortrait:() => $('rewardDialog').close('portraits')}));
+ const section = (label,node) => body.append(versusElement('h3',label,'pro-section'),node);
+ const choice = (className,label,action,item,current) => {
+  const button = versusElement('button',label,className);
+  button.type = 'button';
+  button.setAttribute('aria-pressed',String(current));
+  button.dataset.choice = action + ':' + (item || '');
+  button.onclick = () => {
+   if (current) return;
+   const focus = button.dataset.choice;
+   rewardAction(action,item || null).then(() => [...document.querySelectorAll('#rewardContent [data-choice]')].find(node => node.dataset.choice === focus)?.focus({preventScroll:true}));
+  };
+  return button;
+ };
+ const titles = versusElement('div','','pro-chips');
+ titles.append(choice('','None','title','',!profile.title),
+  ...wallet.titles.map(item => choice('',titleLabel(item.label),'title',item.id,profile.title?.id === item.id)));
+ section('Title',titles);
+ const banners = versusElement('div','','pro-tiles');
+ const owned = [...Object.entries(bannerNames).filter(([key]) => wallet.owned.includes(key)),
+  ...(profile.record || []).map(({season}) => ['podium:' + season,'Season ' + season + ' Podium'])];
+ banners.append(choice('pro-tile','None','banner','',!profile.banner),...owned.map(([key,label]) => {
+  const tile = choice('pro-tile ' + bannerClass(key),'','banner',key,profile.banner === key);
+  tile.append(versusElement('span',label,'pro-tile-label'));
+  return tile;
+ }));
+ const toShop = tab => { $('rewardDialog').close('x'); openRewards(tab); };
+ if (!owned.length) {
+  const shop = versusElement('button','Get banners in the Shop ›','pro-tile');
+  shop.type = 'button';
+  shop.onclick = () => toShop('shop');
+  banners.append(shop);
+ }
+ section('Banner',banners);
+ const posters = versusElement('div','','pro-tiles');
+ posters.append(choice('pro-tile is-poster','None','poster','',!profile.poster),...wallet.posters.filter(key => posterArt[key]).map(key => {
+  const tile = choice('pro-tile is-poster','','poster',key,profile.poster === key);
+  tile.append(posterImage(key));
+  return tile;
+ }));
+ const more = versusElement('button','Get more posters ›','pro-tile is-poster');
+ more.type = 'button';
+ more.onclick = () => toShop('locker');
+ posters.append(more);
+ section('Poster',posters);
+}
+
 const profilePortraits = new Map(roster.flatMap((group,era) => group
  .filter(wrestler => wrestler.stockArt || wrestler.photo)
  .map(wrestler => [era + ':' + wrestler.id, wrestler]))
@@ -6795,7 +7085,9 @@ async function openPlayerProfile(username, trigger) {
  const request = versusElement('p','Loading profile…');
  body.replaceChildren(request);
  rankings.close();
+ dialog.returnValue = '';
  dialog.addEventListener('close', () => {
+  if (dialog.returnValue === 'x') return;
   rankings.showModal();
   trigger.focus({preventScroll:true});
   rankings.scrollTop = scroll;
@@ -6804,7 +7096,7 @@ async function openPlayerProfile(username, trigger) {
  try {
   const player = await loadPlayerProfile(username);
   if (request.isConnected) {
-   body.replaceChildren(profileHeader(player),profileOverview(player));
+   body.replaceChildren(...(desktopLayout.matches ? desktopProfile(player,false,dialog) : [profileHeader(player),profileOverview(player)]));
    dialog.scrollTop = 0;
   }
  } catch (error) {
@@ -7411,6 +7703,7 @@ function paintRewards() {
   return;
  }
  const profile = wallet.profile;
+ if (customize && desktopLayout.matches && account) return paintCustomize(body);
  if (customize) {
   if (account) body.append(profileHeader({...account,rewards:profile}));
   body.append(rewardButton('Change portrait',() => $('rewardDialog').close('portraits')));
@@ -7473,7 +7766,7 @@ function openRewards(tab,returnToAccount=false) {
  dialog.showModal();
  $('shopScroll').scrollTop = 0;
  if (returnToAccount) dialog.addEventListener('close',() => {
-  if (account) showAccount(dialog.returnValue === 'portraits' ? 'portraits' : 'account');
+  if (account && dialog.returnValue !== 'x') showAccount(dialog.returnValue === 'portraits' ? 'portraits' : 'account');
  },{once:true});
  paintRewards();
  const request = wallet ? '' : 'Loading rewards…';
