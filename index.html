@@ -2142,19 +2142,22 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
 }
 
 
-#rerollHint, #pickRequired {display:none}
+#rerollHint {display:none}
 @media (min-width:901px) {
- body[data-phase="formats"] #desktopGuide {margin:0 8px 10px;padding-top:2px}
+ body[data-phase="formats"] #desktopGuide {
+  display:grid;place-items:center;min-height:var(--home-guide-space);margin:0;padding:0 12px 5px;
+  box-sizing:border-box;
+ }
  body[data-phase="formats"] .draft-main {--home-guide-space:35px}
  body[data-phase="formats"] .draft-main::before {inset-block-start:calc(var(--lobby-heading-space) + var(--home-guide-space))}
- body[data-phase="formats"] .draft-main::after {inset-block-start:calc(var(--lobby-heading-space) + var(--home-guide-space) + 2px)}
+ body[data-phase="formats"] .draft-main:is(.draft-main,#debutSpotlight)::after {inset-block-start:calc(var(--lobby-heading-space) + var(--home-guide-space) + 2px);inset-inline:2px;inset-block-end:2px}
  body[data-phase="formats"] #card .lineup-preview {min-height:clamp(40px,4vw,56px)}
  body[data-phase="formats"] .lobby-footer {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  body[data-phase="formats"] .lobby-footer #howToPlay > summary {width:50%;justify-items:center}
  body[data-phase="formats"] .lobby-footer .page-footer {width:100%}
  body[data-phase="formats"] .topbar #showAccount {border-color:#c5d08c}
  body[data-phase="formats"] #lobbyChallenge:not([hidden]) {grid-template-rows:auto auto auto auto minmax(0,1fr)}
- body[data-phase="formats"] #faceoffGoal {grid-area:3/1;padding-inline:8px}
+ body[data-phase="formats"] #faceoffGoal {grid-area:3/1;padding-inline:8px;color:#f5f6ef;font-size:1.02rem;font-weight:700}
  body[data-phase="formats"] #lobbyChallenge #faceoffStatus {grid-area:4/1}
  body[data-phase="formats"] #lobbyChallenge span {
   grid-area:5/1;color:var(--lime);background:none;border:1px solid currentColor;
@@ -2162,7 +2165,18 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  body[data-phase="formats"] #lobbyChallenge:is(:hover,:focus-visible) span {background:#252d15}
  .era-preview {border-left:0;padding-left:0}
- .era-marker {width:29px;height:30px;font-size:1rem}
+ .era-marker {width:clamp(28px,2.5vw,35px);height:35px;font-size:1.05rem}
+ body[data-phase="eras"] #card .preview-inner {
+  --art-end:clamp(110px,11vw,154px);
+  grid-template-columns:var(--art-end) minmax(0,1fr) auto;column-gap:clamp(10px,1vw,16px);
+ }
+ body[data-phase="eras"] #card .preview-copy {grid-column:2;padding:7px 0;min-width:0}
+ body[data-phase="eras"] #card :is(.preview-label,.preview-format) {
+  text-align:left;justify-self:start;transform-origin:left center;
+ }
+ body[data-phase="eras"] #card .preview-label {font-size:clamp(19px,2.7vw,38px)}
+ body[data-phase="eras"] #card .era-preview {grid-column:3}
+ body[data-phase="eras"] #setupAdvance::after {border-width:5px}
  body:is([data-phase="eras"],[data-phase="draft"]) #card [data-match="T"] :is(.preview-art,.draft-match-mark) {
   background-image:var(--era-art);background-position:center;background-size:cover;
  }
@@ -2178,8 +2192,12 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="draft"] #card .slot:not(.is-booked) {border-color:#89938e}
  body[data-phase="draft"] #card .slot:not(.is-booked):is(:hover,:focus-visible) {border-color:var(--lime)}
  body[data-phase="draft"] #card .slot:not(.is-booked) .slot-copy {display:flex;flex-direction:column-reverse;align-items:center;gap:3px}
- body[data-phase="draft"] #card .slot:not(.is-booked) .slot-era {font-size:1rem}
- body[data-phase="draft"] #card .slot:not(.is-booked) .slot-name {font-size:.77rem}
+ body[data-phase="draft"] #card .slot:not(.is-booked) .slot-era {
+  background:none;padding:0;color:#f2f4ee;
+  font:italic 700 clamp(.96rem,1.55vw,1.42rem)/1.1 var(--draft-display);
+ }
+ body[data-phase="draft"] #card [data-segment="3"] {min-height:94px}
+ body[data-phase="draft"] #card .slot:not(.is-booked) .slot-name {font-size:.88rem}
  body[data-phase="draft"] #card [data-segment="3"] {border-color:var(--lime)}
  body[data-phase="draft"] #card [data-segment="3"] .slot.is-booked {grid-template-columns:clamp(41px,4.3vw,65px) minmax(0,1fr)}
  body[data-phase="draft"] #card [data-segment="3"] .booked-portrait {height:51px}
@@ -2189,14 +2207,36 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  body[data-phase="draft"] #card .slots--single .booked-portrait {width:59px}
  body[data-phase="draft"] #draftControls #advance:disabled {background:#272d2f;color:#dedfdb;opacity:1}
  #rerollHint:not([hidden]) {display:block;color:#c7cecb;font:500 .68rem/1.2 system-ui,sans-serif}
- #rerollsLeft:has(+ #rerollHint:not([hidden])) {grid-area:1/2;align-self:start}
- #rerollHint:not([hidden]) {grid-area:1/2;align-self:end;pointer-events:none}
- #picker #pickRequired {display:block;margin:3px 0 0;color:#cbd0cd;font:500 .82rem/1.3 system-ui,sans-serif}
+ body[data-phase="draft"] #draftControls .reroll-summary {
+  display:grid;align-content:center;gap:4px;border-right:1px solid var(--lime);padding:5px 4px;
+ }
+ body[data-phase="draft"] #draftControls .reroll-summary span {border:0;padding:0}
  #picker #options button .picker-choice-art:not(.avatar--stock,.has-photo),
  body[data-phase="draft"] #card .booked-portrait:not(.avatar--stock,.has-photo) {
-  background:linear-gradient(#10171c99,#10171cbf),var(--fallback-pose) center / cover no-repeat;
-  color:#e1e8e8;font:italic 700 1.2rem/1 "Event Display","Barlow Condensed",sans-serif;
+  background:linear-gradient(#10171c08,#10171c25),var(--fallback-pose) center / cover no-repeat;
+  font-size:0;
  }
+ #picker #options .picker-choice-art {position:relative}
+ #picker #options .picker-choice-art > .match-mark {display:none}
+ #picker #options .picker-choice-art:not(.avatar--stock,.has-photo):has(> .match-mark) {
+  background-position:50% 30%;
+ }
+ #picker #options .picker-choice-art:not(.avatar--stock,.has-photo) > .match-mark {
+  display:grid;place-items:center;position:absolute;left:53%;top:38%;width:24px;height:29px;
+  color:#f0f4ee;transform:rotate(27deg);filter:drop-shadow(0 1px 3px #080c0d);
+ }
+ #picker #options .picker-choice-art > .match-mark svg {width:100%;fill:#172126;stroke:currentColor;stroke-width:2}
+ body[data-phase="draft"] #card [data-match="T"] .draft-match-mark {background-size:contain}
+ body[data-phase="draft"] #card .booked-portrait img {
+  transform:scale(1.75);transform-origin:50% 24%;object-position:center 25%;
+ }
+ body[data-phase="draft"] #card .slot.is-booked .slot-name {
+  display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:clamp(.72rem,1.08vw,1rem);
+ }
+ body[data-phase="draft"][data-card-booked] #card [data-segment="3"] {min-height:122px}
+ body[data-phase="draft"][data-card-booked] #card [data-segment="3"] .booked-portrait {height:60px}
+
  #rankings[open], body:is([data-phase="draft"],[data-phase="eras"]) #rankings[open], #rankings[data-compact="true"][open] {border:0;border-radius:0}
  #rankings {--desktop-rank-columns:46px minmax(0,1fr) 7.5em 7.5em}
  #rankings #rankBoard .rank-labels,
@@ -2214,6 +2254,19 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
  }
  #rankings #rankMine::before {content:"";position:absolute;inset:1px;z-index:-1;background:#1c2419;clip-path:var(--mine-frame)}
  #rankings #rankMine > :is(strong,p) {margin:0;padding:0}
+ #rankings[data-compact="true"] {
+  --overlay-frame:polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px),0 13px);
+ }
+ #rankings #rankRows {max-height:min(46dvh,420px);overflow-y:auto;scroll-snap-type:none}
+ #rankings #rankRows .rank-name {justify-content:flex-start}
+ #rankings[data-compact="true"] #rankRows .rank-profile-link, #rankings #rankRows .rank-profile-link {width:auto;flex:0 1 auto;overflow:hidden}
+ #rankings #rankRows .rank-you {background:var(--lime);color:#17200b;padding:2px 5px;border-radius:2px;font-weight:800}
+ #rankings #rankRows li.current-rank, #rankings[data-compact="true"] #rankRows li.current-rank {background:#a1b94b}
+ #rankings[data-compact="true"] #rankRows li.current-rank::before {background:#222c1b}
+ #rankings[data-compact="true"] #rankRows .rank-entry .rank-stars, #rankings #rankRows .rank-entry .rank-stars {color:#c9ceca}
+ #rankings #rankRows .rank-entry .rank-stars b {color:inherit}
+ #rankings #rankRows .rank-entry .rank-power {color:#fff;font-weight:800}
+ #rankings[data-compact="true"] #rankRows .rank-leader > strong:first-child {background:#f5cb66;color:#13140d}
 }
 
 </style>
@@ -2284,7 +2337,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
   <p id="stars" class="stars" aria-hidden="true" hidden></p>
   <p id="powerScore" class="power-score" hidden>Power Score <strong id="powerValue"></strong></p>
   <div id="draftProgress" class="progress" hidden>
-   <div class="progress-line"><span id="picksLeft"></span><span id="rerollsLeft"></span><small id="rerollHint" hidden>Reroll for new choices in the same slot.</small></div>
+   <div class="progress-line"><span id="picksLeft"></span><div class="reroll-summary"><span id="rerollsLeft"></span><small id="rerollHint" hidden>Reroll for new choices in the same slot.</small></div></div>
    <progress id="progress" aria-label="Wrestlers booked"></progress>
   </div>
  </div>
@@ -2412,7 +2465,7 @@ body[data-phase="eras"] .topbar #reset {grid-area:1/3}
 
 <dialog id="picker" aria-labelledby="pickTitle" aria-describedby="pickMeta pickStakes pickTip">
  <div class="dialoghead">
-  <div><h2 id="pickTitle">Draft a wrestler</h2><p id="pickMeta" class="meta"></p><p id="pickStakes" class="rare" hidden></p><p id="pickTip" class="desktop-guide"></p><p class="desktop-guide" id="pickRequired"></p></div>
+  <div><h2 id="pickTitle">Draft a wrestler</h2><p id="pickMeta" class="meta"></p><p id="pickStakes" class="rare" hidden></p><p id="pickTip" class="desktop-guide"></p></div>
   <button class="secondary" aria-describedby="rerollHint" id="reroll" type="button"><span id="rerollLabel">Hold to reroll</span><small id="rerollCount"></small></button>
  </div>
  <div class="options" id="options"></div>
@@ -3492,11 +3545,10 @@ function renderPicker(opening = false) {
  $('pickTitle').textContent = segment.number ? 'Draft a wrestler' : 'Draft your speaker';
  const partner = segment.format === 'T' ? segment.slots[index ^ 1]?.pick : null;
  const opponent = segment.slots.length === 2 ? segment.slots[1 - index]?.pick : null;
- const matchup = partner ? 'Teaming with ' + partner.name : opponent ? 'vs. ' + opponent.name : seat(segment,index);
+ const matchup = partner ? 'Teaming with ' + partner.name : opponent ? 'Facing ' + opponent.name : seat(segment,index);
  $('pickTip').textContent = segment.format === 'T'
   ? 'Match fit matters. Compatible tag partners can earn a chemistry bonus.'
-  : segment.number ? 'Wrestlers who suit the match type can earn a bonus.' : '';
- $('pickRequired').textContent = 'Choose one to continue.';
+  : segment.number ? 'Wrestlers who suit the match type can earn a bonus.' : 'Mic skills matter most for promos.';
  $('pickMeta').replaceChildren(
   versusElement('span',segment.number ? MATCH_NAMES[segment.number]+' / '+title(segment).replace(/ match$/i,'') : 'Promo'),
   versusElement('strong',ERAS[slot.era],'picker-era'),
@@ -3515,13 +3567,14 @@ function renderPicker(opening = false) {
   button.type = 'button';
   button.disabled = booked(wrestler.id);
   button.autofocus = opening && choice === 0 && !button.disabled;
-  const variant = choice % MATCH_BACKDROPS.length;
+  const variant = !segment.number && desktopLayout.matches ? 1 : choice % MATCH_BACKDROPS.length;
   const avatar = versusElement('span','','avatar picker-pose');
   avatar.setAttribute('aria-hidden','true');
   avatar.style.setProperty('--picker-art','url("' + MATCH_BACKDROPS[variant] + '")');
   const art = desktopLayout.matches ? portrait(wrestler) : avatar;
   art.style.setProperty('--fallback-pose', avatar.style.getPropertyValue('--picker-art'));
   art.classList.add('picker-choice-art');
+  if (!segment.number && desktopLayout.matches) art.append(matchMark('promo'));
   button.append(art,slotCopy(wrestler.name));
   button.onclick = event => {
    if (active?.slot !== slot || slot.pick || booked(wrestler.id)) return;
@@ -3611,7 +3664,7 @@ function portrait(wrestler, showArt = true) {
   const image = document.createElement('img');
   image.src = wrestler.photo;
   image.alt = '';
-  image.addEventListener('error', () => { avatar.classList.remove('has-photo'); avatar.textContent = initials; });
+  image.addEventListener('error', () => { avatar.classList.remove('has-photo'); image.remove(); avatar.prepend(document.createTextNode(initials)); });
   avatar.replaceChildren(image);
  }
  return avatar;
@@ -3665,7 +3718,7 @@ function renderSegment(segment, index, result, revealedSlot) {
   row.className += ' lineup-preview';
   const label = document.createElement('h2');
   label.className = 'segment-name preview-label';
-  label.textContent = segment.number ? MATCH_NAMES[segment.number] : phase === 'eras' ? 'On the Mic' : 'Promo';
+  label.textContent = segment.number ? MATCH_NAMES[segment.number] : phase === 'eras' || desktopLayout.matches ? 'On the Mic' : 'Promo';
   const info = document.createElement('p');
   info.className = 'segment-name preview-format' + (segment.format ? '' : ' is-hidden');
   info.textContent = segment.number
@@ -3780,6 +3833,7 @@ function renderSegment(segment, index, result, revealedSlot) {
     button.append(portrait(slot.pick));
    }
    const copy = slotCopy(slot.pick?.name || prompt, detail);
+   if (slot.pick && phase === 'draft') copy.querySelector('.slot-name').title = slot.pick.name;
    if (!slot.pick && phase === 'draft') {
     const plus = versusElement('span','+','draft-inline-plus');
     plus.setAttribute('aria-hidden','true');
@@ -5344,6 +5398,19 @@ let rankRequest = 0;
 let rankPeriod = 'season';
 let draftRankPeriod;
 
+function rankSummary(mine, rows) {
+ if (!mine) return 'Score an eligible card to earn a rank.';
+ const rank = Number(mine.rank);
+ const leading = rank === 1;
+ const neighbor = rows.find(row => Number(row.rank) === (leading ? 2 : rank - 1));
+ if (!neighbor) return leading ? 'You’re in first place.' : 'Next score unavailable.';
+ const gap = leading ? Number(mine.power) - Number(neighbor.power)
+  : Number(neighbor.power) - Number(mine.power);
+ if (gap === 0) return 'Tied on Power Score with ' + neighbor.username + '.';
+ if (!Number.isFinite(gap) || gap < 0) return 'Comparison score unavailable.';
+ return gap.toFixed(2) + ' points ' + (leading ? 'ahead of ' : 'behind ') + neighbor.username + '.';
+}
+
 async function loadRankings(period) {
  const request = ++rankRequest;
  rankPeriod = period;
@@ -5361,7 +5428,8 @@ async function loadRankings(period) {
   const data = await scoreRequest('leaderboard',{period});
   if (request !== rankRequest) return;
   if (seasonal) updateSeason(data);
-  const rows = data.top.filter(row => Number(row.rank) <= 10).slice(0,10);
+  const rowLimit = desktopLayout.matches ? 50 : 10;
+  const rows = data.top.filter(row => Number(row.rank) <= rowLimit).slice(0,rowLimit);
   const inDraft = phase === 'draft' || phase === 'eras';
   $('rankRows').scrollTop = 0;
   $('rankStatus').textContent = rows.length ? '' : 'No ranked cards yet.';
@@ -5371,13 +5439,7 @@ async function loadRankings(period) {
   const mine = data.mine || rows.find(row => row.mine);
   if (desktopLayout.matches || (!inDraft && rows.length && !rows.some(row => row.mine))) {
    $('rankMine').hidden = false;
-   const ahead = mine && data.top.find(row => Number(row.rank) === Number(mine.rank) - 1);
-   const gap = ahead && (Number(ahead.power) - Number(mine.power));
-   const summary = !mine ? 'Score an eligible card to earn a rank.'
-    : Number(mine.rank) === 1 ? 'You’re in first place.'
-    : Number.isFinite(gap) && gap > 0 ? gap.toFixed(2) + ' Power Score points behind #' + ahead.rank
-    : Number.isFinite(gap) && gap === 0 ? 'Tied on Power Score with #' + ahead.rank
-    : '';
+   const summary = rankSummary(mine, data.top);
    $('rankMine').replaceChildren(versusElement('strong','Your Rank'));
    if (mine && !rows.some(row => row.mine)) $('rankMine').append(rankingRow(mine,'div'));
    if (summary) $('rankMine').append(versusElement('p', mine ? '#' + mine.rank + ' · ' + summary : summary));
