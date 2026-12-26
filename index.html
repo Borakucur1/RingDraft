@@ -484,6 +484,7 @@ dialog::backdrop { background: #06090be6; }
 #versusJoinForm .versus-name-field { width:min(100%,340px); }
 #versusMatchup { overflow-wrap:anywhere; }
 .versus-verdict { padding:12px 4px; background:none; border:0; justify-content:center; text-align:center; }
+#versusWinner:focus { outline:none; }
 #versusWinner { font:800 clamp(1.25rem,4vw,1.85rem)/1.15 Inter,system-ui,sans-serif; color:#f2f3ee; overflow-wrap:anywhere; }
 #versusRound { text-align:center; color:#d4ff34; overflow-wrap:anywhere; }
 .versus-score > span { font:800 clamp(1rem,4vw,2rem)/1.1 "Barlow Condensed",system-ui,sans-serif; overflow-wrap:anywhere; }
@@ -3300,6 +3301,9 @@ function cancelRerollHold() {
  delete $('reroll').dataset.holding;
 }
 function resetDraftState(random = Math.random) {
+ $('retryRanking').hidden = true;
+ $('retryRanking').onclick = null;
+ $('scoreSync').textContent = '';
  scoredEvent = scoringCard = revealingRound = null;
  if (debutRun) clearDebutResume(debutRun.player);
  debutRun = null;
@@ -3748,10 +3752,20 @@ function formatPower(score) {
  return Number(score.toFixed(2)) + ' / 400';
 }
 
+function shareRating(rating) {
+ if (rating?.score == null) return '';
+ const bonuses = [rating.specialty, rating.winner].filter(value => value > 0);
+ return shareScore(rating.score) + (bonuses.length ? ' (' + bonuses.map(value => '+' + value).join(' ') + ')' : '');
+}
+
 function shareText(snapshot) {
  return ['Ring Draft · ' + snapshot.stars.toFixed(2) + '/5 stars', 'Power Score · ' + formatPower(snapshot.power), '',
   ...snapshot.rows.map(row => {
-   const lineup = row.groups.map(group => group.join(' & '))
+   let index = 0;
+   const lineup = row.groups.map(group => group.map(name => {
+    const rating = shareRating(row.ratings?.[index++]);
+    return rating ? name + ' · ' + rating : name;
+   }).join(' & '))
     .join(row.tag || row.versus ? ' vs. ' : ' · ');
    return row.title + (row.rare ? ' · ' + row.rare : '') + ' · ' + shareScore(row.score) + '\n' + lineup;
   })
@@ -3820,9 +3834,21 @@ async function createShareCanvas(snapshot) {
    const line = row.tag ? index % 2 : Math.floor(index / 2);
    const x = column ? 568 : 72;
    const baseline = y + (row.posterNames.length > 2 ? 116 : 112) + line * 61;
+   const columnWidth = row.posterNames.length === 1 ? 925 : 422;
+   const rating = shareRating(row.ratings?.[index]);
+   let nameWidth = columnWidth;
+   if (rating) {
+    ctx.font = '750 24px system-ui, sans-serif';
+    const ratingWidth = ctx.measureText(rating).width;
+    nameWidth -= ratingWidth + 14;
+    ctx.fillStyle = row.title === 'Promo' ? '#efc784' : '#d4ff34';
+    ctx.textAlign = 'right';
+    ctx.fillText(rating, x + columnWidth, baseline);
+    ctx.textAlign = 'left';
+   }
    ctx.fillStyle = '#f2f3ee';
    ctx.font = '750 33px system-ui, sans-serif';
-   ctx.fillText(entry.name, x, baseline, row.posterNames.length === 1 ? 925 : 433);
+   ctx.fillText(entry.name, x, baseline, nameWidth);
    ctx.fillStyle = '#bbc8ca';
    ctx.font = '650 23px system-ui, sans-serif';
    ctx.fillText(entry.era, x, baseline + 24);
@@ -4374,10 +4400,17 @@ function saveVersus(action) {
 
 function showRoom(room) {
  const newRound = room.round && (versus?.round !== room.round || versus?.code !== room.code);
- const newlyRevealed = room.otherDraft && !versus?.otherDraft;
+ const readyToScore = Boolean(room.locked && room.otherLocked && room.otherDraft);
+ const newlyRevealed = readyToScore && !versus?.otherDraft;
+ if (!readyToScore) {
+  $('retryRanking').hidden = true;
+  $('retryRanking').onclick = null;
+ }
  const newlyLocked = room.locked && !versus?.locked;
  versus = room;
  if (newRound) {
+  $('scoreSync').textContent = '';
+  $('retryRanking').hidden = true;
   $('versusResults').hidden = true;
   $('versusDialog').close();
   restoreCard(room.seed, room.draft);
@@ -4402,7 +4435,7 @@ function showRoom(room) {
   : room.ready ? (room.host ? 'Both players joined' : 'Waiting for host to start') : 'Waiting for your opponent';
  updateRematch(room);
  updateVersusProgress();
- if (room.otherDraft && (newlyRevealed || newRound)) revealVersus();
+ if (readyToScore && (newlyRevealed || newRound)) revealVersus();
  else if (newRound || newlyLocked) render();
  if (!versusPoll) versusPoll = setInterval(() => {
   if (versus && !versusPolling) {
@@ -4458,18 +4491,20 @@ function scorePanel(label, card, won) {
 }
 
 async function revealVersus() {
+ if (phase !== 'draft' || !versus?.locked || !versus.otherLocked || !versus.otherDraft) return;
  const {code, round} = versus;
  const card = segments;
  if (revealingRound === card) return;
  revealingRound = card;
- $('status').textContent = 'Scoring the round…';
+ $('scoreSync').textContent = 'Scoring the round…';
+ $('retryRanking').hidden = true;
  let ownResult, opponent;
  try {
-  ({result:ownResult, opponent} = await scoreRequest('versus', {room:code,round}));
+  ({result:ownResult, opponent} = await scoreRequest('versus', {room:code,round,version:VERSUS_RELEASE}));
   if (segments !== card || versus?.code !== code || versus.round !== round) return;
  } catch (error) {
   if (segments !== card || versus?.code !== code || versus.round !== round) return;
-  $('status').textContent = error.message;
+  $('scoreSync').textContent = error.message || 'Could not score this round.';
   const retry = $('retryRanking');
   retry.hidden = false;
   retry.onclick = revealVersus;
@@ -4478,6 +4513,7 @@ async function revealVersus() {
   if (revealingRound === card) revealingRound = null;
  }
  $('retryRanking').hidden = true;
+ $('scoreSync').textContent = '';
  scoredEvent = ownResult;
  phase = 'result';
  showEventRewards(accountUser,'versus',{room:code,round}).catch(() => {});
@@ -5070,8 +5106,8 @@ function profilePortrait(key, username) {
 
 async function loadPlayerProfile(username) {
  const client = await getClient();
- const {data,error} = await client.rpc('ring_draft_player_profile',{player_name:username});
- if (error || !data) throw new Error('Player profile unavailable.');
+ const data = await scoreRequest('profile',{username});
+ if (!data) throw new Error('Player profile unavailable.');
  const [cosmetics, season] = await Promise.all([
   client.rpc('ring_draft_profile_rewards',{player_name:data.username}),
   client.rpc('ring_draft_player_season_rank',{player_name:data.username})
@@ -5118,7 +5154,7 @@ function playerStats(player) {
  const power = player.power == null ? null : Number(player.power);
  const seasonRank = player.seasonRank === undefined ? '—' : player.seasonRank === null ? 'Unranked' : '#'+player.seasonRank;
  for (const [label,value,note] of [
-  ['Personal Best',power === null ? 'None yet' : starsForPower(power).toFixed(2)+' ★',
+  ['Personal Best',power === null ? 'None yet' : player.stars == null ? power.toFixed(2)+' Power' : Number(player.stars).toFixed(2)+' ★',
    power === null ? '' : power.toFixed(2)+' / 400 Power'],
   ['Cards Created',verifiedCardCount(player)],
   ['Season '+(player.seasonNumber || seasonInfo?.number || 1)+' Rank',seasonRank]
@@ -5183,8 +5219,8 @@ function rankingRow(row, tag) {
  name.append(profileLink);
  if (row.mine) name.append(versusElement('small', 'You', 'rank-you'));
  player.append(profilePortrait(row.avatar, row.username), name);
- const stars = versusElement('span', starsForPower(Number(row.power)).toFixed(2), 'rank-stars');
- stars.append(versusElement('b', ' ★'));
+ const stars = versusElement('span', row.stars == null ? '—' : Number(row.stars).toFixed(2), 'rank-stars');
+ if (row.stars != null) stars.append(versusElement('b', ' ★'));
  entry.append(versusElement('strong', '#' + row.rank), player, stars,
   Object.assign(versusElement('strong', Number(row.power).toFixed(2), 'rank-power'),
    {title:'Power Score out of 400'}));
@@ -5230,9 +5266,7 @@ async function loadRankings(period) {
  $('rankMine').hidden = true;
  $('rankStart').hidden = true;
  try {
-  const client = await getClient();
-  const {data, error} = await client.rpc(seasonal ? 'ring_draft_season_board' : 'ring_draft_rankings');
-  if (error) throw error;
+  const data = await scoreRequest('leaderboard',{period});
   if (request !== rankRequest) return;
   if (seasonal) updateSeason(data);
   const rows = data.top.filter(row => Number(row.rank) <= 10).slice(0,10);
