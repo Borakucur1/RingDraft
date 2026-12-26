@@ -2893,6 +2893,7 @@ body[data-phase="result"]:has(#scoreScreen) main.page {width:min(1240px,calc(100
 
 /* Major reward popup */
 .reward-art {display:grid;place-items:center;width:min(230px,58vw);max-height:44dvh;object-fit:contain}
+span.reward-art .badge-svg {width:72px;height:72px}
 span.reward-art {width:120px;height:120px;font-size:74px;line-height:1;color:var(--lime);background:#1b2310;border:2px solid var(--lime)}
 #rewardNoticeBody .reward-name {font:italic 700 clamp(25px,6vw,34px)/1.05 var(--credit-type);text-transform:uppercase;margin-top:6px}
 #rewardNoticeBody .reward-credits {display:flex;align-items:center;justify-content:center;gap:6px;color:var(--lime);font-weight:700}
@@ -2925,6 +2926,144 @@ span.reward-art {width:120px;height:120px;font-size:74px;line-height:1;color:var
 
 body[data-phase="result"] #creditBalance {--frame-cut:0px;--frame-border:var(--lime);--frame-fill:#0b0d0e;border:0;background:var(--frame-border);padding:6px 12px;font-weight:800}
 }
+/* Desktop only. One shared look for every menu popup: square, near-black, lime accents. */
+@media (min-width:901px) {
+:is(#achievements,#eventHistory,#updates,#desktopHelp,#rankings,#bestCard,#accountDialog,#playerProfileDialog,#rewardDialog,#debutDialog,#versusDialog):not(#_) {
+ --menu-type:"Event Display","Lobby Condensed","Arial Narrow",sans-serif;--menu-line:#3b4544;--menu-panel:#151b1d;
+ box-sizing:border-box;border:1px solid #66726f;border-top:3px solid var(--lime);border-radius:0;background:#0d1112;color:#fff;clip-path:none;scrollbar-color:#59645f transparent;scrollbar-width:thin;
+}
+:is(#achievements,#eventHistory,#rankings,#bestCard):not(#_)[open] {display:flex;flex-direction:column;max-height:calc(100dvh - 40px);margin:auto;overflow:hidden;padding:0}
+:is(#achievements,#eventHistory,#updates,#desktopHelp,#rankings,#versusDialog,#accountDialog):not(#_) .dialoghead {
+ position:static;display:flex;align-items:center;justify-content:space-between;gap:14px;flex:none;min-height:62px;box-sizing:border-box;padding:8px 14px 8px 22px;background:none;border:0;border-bottom:1px solid var(--menu-line);
+}
+:is(#achievements,#eventHistory,#updates,#desktopHelp,#rankings,#versusDialog,#accountDialog):not(#_) .dialoghead h2 {margin:0;padding:0;font:italic 700 34px/1 var(--menu-type);letter-spacing:0;text-transform:uppercase;transform:none;-webkit-text-stroke:0;color:#fff}
+:is(#achievements,#eventHistory):not(#_) .creator-credit {display:none}
+:is(#closeAchievements,#closeHistory,#closeUpdates,#closeDesktopHelp,#closeRankings,#closeVersus,#bestCardClose):not(#_) {
+ display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:0;min-width:0;padding:0;border:0;border-radius:0;background:none;clip-path:none;color:#fff;font-size:0;transform:none;
+}
+:is(#closeAchievements,#closeHistory,#closeUpdates,#closeDesktopHelp,#closeRankings,#closeVersus,#bestCardClose):not(#_)::before {content:"×";position:static;font:400 34px/1 system-ui,sans-serif;background:none}
+:is(#closeAchievements,#closeHistory,#closeUpdates,#closeDesktopHelp,#closeRankings,#closeVersus,#bestCardClose):not(#_)::after {content:none}
+#closeRankings:not(#_) > span {display:none}
+:is(#closeAchievements,#closeHistory,#closeUpdates,#closeDesktopHelp,#closeRankings,#closeVersus,#bestCardClose):not(#_):is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
+.plain-button {padding:8px 15px;border:0;border-radius:3px;background:#2a3133;color:#fff;font:italic 700 17px/1.1 "Event Display","Lobby Condensed","Arial Narrow",sans-serif;white-space:nowrap}
+.plain-button:is(:where(.can-hover *):hover,:focus-visible) {background:var(--lime);color:#111}
+.menu-tabs {display:flex;gap:8px}
+.menu-tabs button {min-height:38px;padding:0 16px;border:1px solid #56615e;border-radius:0;background:none;color:#fff;font:italic 700 18px/1 "Event Display","Lobby Condensed","Arial Narrow",sans-serif;text-transform:uppercase}
+.menu-tabs button:is(:where(.can-hover *):hover,:focus-visible) {border-color:var(--lime)}
+.menu-tabs button[aria-pressed="true"] {background:var(--lime);border-color:var(--lime);color:#111}
+.menu-status {padding:26px 0;color:#c4ccc9;font:500 15px/1.4 system-ui,sans-serif;text-align:center;list-style:none}
+
+/* Leaderboard */
+#rankings:not(#_)[open] {width:min(900px,calc(100% - 48px))}
+#rankings:not(#_)::before,#rankings:not(#_)::after {content:none}
+#rankings:not(#_) .dialoghead small {display:block;margin-top:4px;color:#b8c1be;font:500 13px/1.2 system-ui,sans-serif}
+#rankings:not(#_) .updates-body {display:flex;flex-direction:column;gap:12px;min-height:0;padding:14px 22px 20px;overflow-y:auto}
+#rankings:not(#_) .reward-tabs {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;flex:none}
+#rankings:not(#_) .reward-tabs button {min-height:42px;margin:0;border:1px solid #56615e;border-radius:0;background:none;clip-path:none;transform:none;color:#fff;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
+#rankings:not(#_) .reward-tabs button[aria-pressed="true"] {background:var(--lime);border-color:var(--lime);color:#111}
+#rankings:not(#_) .reward-tabs button[aria-pressed="false"]:is(:where(.can-hover *):hover,:focus-visible) {border-color:var(--lime)}
+#rankings:not(#_) :is(#boardSeason,#rankStatus:empty) {display:none}
+#rankings:not(#_) #rankBoard:not([hidden]) {display:block}
+#rankings:not(#_) #rankRows {display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:max(180px,calc(100dvh - 344px));overflow-y:auto;scrollbar-color:#59645f transparent;scrollbar-width:thin}
+#rankings:not(#_) :is(.rank-labels,#rankRows li,#rankMine .rank-entry) {display:grid;grid-template-columns:58px minmax(0,1fr) 104px 112px;gap:12px;align-items:center;height:auto;padding:0 16px;clip-path:none;border-radius:0;transform:none}
+#rankings:not(#_) .rank-labels {min-height:30px;background:none;color:#aab4b1;font:600 12.5px/1 system-ui,sans-serif}
+#rankings:not(#_) #rankRows li {min-height:60px;box-sizing:border-box;border:1px solid var(--menu-line);background:var(--menu-panel);color:#fff;font:700 17px/1.1 system-ui,sans-serif}
+#rankings:not(#_) #rankRows li::before {content:none}
+#rankings:not(#_) #rankRows li.current-rank {border:2px solid var(--lime);background:#1b2411}
+#rankings:not(#_) :is(#rankRows,#rankMine) .rank-entry > strong:first-child {justify-self:start;min-width:0;width:auto;padding:0;background:none;clip-path:none;transform:none;color:#fff;font:italic 700 28px/1 var(--menu-type);text-align:left}
+#rankings:not(#_) #rankRows li:nth-child(1) > strong:first-child {color:#f3c65b}
+#rankings:not(#_) #rankRows li:nth-child(2) > strong:first-child {color:#d3dadd}
+#rankings:not(#_) #rankRows li:nth-child(3) > strong:first-child {color:#dc9a62}
+#rankings:not(#_) .rank-player {gap:13px}
+#rankings:not(#_) .rank-player .profile-portrait {width:42px;height:42px;border-radius:0;border:1px solid #56615e}
+#rankings:not(#_) .rank-name {gap:9px}
+#rankings:not(#_) .rank-profile-link {color:#fff;font:italic 700 23px/1.1 var(--menu-type)}
+#rankings:not(#_) .rank-profile-link:is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime);text-decoration:none}
+#rankings:not(#_) .rank-you {font:700 11px/1 system-ui,sans-serif;padding:4px 6px;border-radius:0}
+#rankings:not(#_) .rank-view-card {font-size:16px;padding:8px 13px 8px 11px}
+#rankings:not(#_) .rank-entry :is(.rank-stars,.rank-power) {color:#fff;font:italic 700 21px/1 var(--menu-type);font-variant-numeric:tabular-nums;text-align:right}
+#rankings:not(#_) .rank-entry .rank-stars b {color:var(--lime)}
+#rankings:not(#_) #rankMine:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;padding:12px 16px;background:#1b2310;border:0;border-left:3px solid var(--lime);clip-path:none;flex:none}
+#rankings:not(#_) #rankMine::before {content:none}
+#rankings:not(#_) #rankMine > strong {font:italic 700 20px/1 var(--menu-type);text-transform:uppercase;color:var(--lime)}
+#rankings:not(#_) #rankMine > p {margin:0;font:600 15px/1.3 system-ui,sans-serif;color:#fff}
+#rankings:not(#_) #rankMine > .rank-entry {flex:1 0 100%;padding:0;border:0;background:none}
+
+/* Achievements */
+#achievements:not(#_) {width:min(1000px,calc(100% - 48px))}
+#achievements:not(#_) .achievement-body {display:flex;flex-direction:column;min-height:0;padding:14px 0 0}
+#achievements:not(#_) .achievement-meter {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;margin:0;padding:0 22px 14px;flex:none}
+#achievements:not(#_) #achievementCount {color:#fff;font:italic 700 24px/1 var(--menu-type)}
+#achievements:not(#_) #achievementProgress {width:100%;height:8px;appearance:none;border:0;border-radius:0;background:#2a3231}
+#achievementProgress::-webkit-progress-bar {background:#2a3231;border-radius:0}
+#achievementProgress::-webkit-progress-value {background:var(--lime);border-radius:0}
+#achievementProgress::-moz-progress-bar {background:var(--lime)}
+#achievements:not(#_) .achievement-grid {grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(106px,auto);gap:9px;padding:0 22px 22px;overflow-y:auto;min-height:0;scrollbar-color:#59645f transparent;scrollbar-width:thin}
+.badge-tile {position:relative;display:grid;grid-template-columns:46px minmax(0,1fr);gap:13px;align-items:center;min-height:86px;box-sizing:border-box;padding:12px 32px 12px 13px;background:#151b1d;border:1px solid #3b4544}
+.badge-tile.is-unlocked {background:#1a2212;border-color:#6f8635}
+.badge-tile-icon {display:grid;place-items:center;width:46px;height:46px;border:1px solid #56615e;color:#8d9895;background:#0d1112}
+.badge-tile.is-unlocked .badge-tile-icon {border-color:var(--lime);color:var(--lime)}
+.badge-svg {width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.badge-svg text {fill:currentColor;stroke:none;font:italic 700 12px "Event Display","Lobby Condensed",sans-serif;text-anchor:middle}
+.badge-tile strong {display:block;font:italic 700 20px/1.05 "Event Display","Lobby Condensed","Arial Narrow",sans-serif;color:#fff}
+.badge-tile p {margin:4px 0 0;color:#b9c2bf;font:500 13px/1.32 system-ui,sans-serif}
+.badge-tile-mark {position:absolute;top:9px;right:9px;width:17px;height:17px;fill:none;stroke:#7d8885;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.is-unlocked .badge-tile-mark {stroke:var(--lime);stroke-width:3}
+.badge-paused {display:inline-block;margin-left:7px;padding:2px 5px;background:#3a4240;color:#dfe5e2;font:700 10.5px/1.1 system-ui,sans-serif;vertical-align:2px}
+.badge-bar {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;margin-top:7px;font:700 12px/1 system-ui,sans-serif;color:#fff}
+.badge-bar i {height:6px;background:linear-gradient(var(--lime),var(--lime)) 0/var(--done,0%) 100% no-repeat #2f3836}
+
+/* History */
+#eventHistory:not(#_) {width:min(980px,calc(100% - 48px))}
+#eventHistory:not(#_) .updates-body {display:block;min-height:0;padding:14px 22px 22px;overflow-y:auto}
+#eventHistory:not(#_) #recentTitle {display:none}
+#eventHistory:not(#_) .history-entries {display:grid;gap:7px;margin:0}
+.history-summary {display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:28px;align-items:end;margin-bottom:7px;padding:13px 18px;background:#151b1d;border:1px solid #3b4544;list-style:none}
+.history-summary div > span {display:block;margin-bottom:6px;color:#b9c2bf;font:500 13px/1 system-ui,sans-serif}
+.history-summary strong {font:italic 700 34px/1 "Event Display","Lobby Condensed",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.history-summary strong b {color:var(--lime);font:400 24px/1 system-ui}
+.history-form {display:flex;align-items:flex-end;justify-content:flex-end;gap:7px;height:58px}
+.history-form button {position:relative;flex:0 1 38px;height:100%;padding:0;border:0;background:none}
+.history-form button::before {content:"";position:absolute;inset:auto 0 0;height:var(--tall);background:#5d6966}
+.history-form button.is-best::before,.history-form button:is(:where(.can-hover *):hover,:focus-visible)::before {background:var(--lime)}
+.history-row {display:grid;grid-template-columns:112px minmax(0,1fr) auto auto;gap:18px;align-items:center;min-height:68px;box-sizing:border-box;padding:7px 14px 7px 18px;background:#151b1d;border:1px solid #3b4544}
+.history-row.is-best {border-color:var(--lime)}
+.history-stars {font:italic 700 32px/1 "Event Display","Lobby Condensed",sans-serif;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.history-stars b {color:var(--lime);font:400 23px/1 system-ui}
+.history-main {display:flex;align-items:center;gap:12px;min-width:0}
+.history-faces {display:flex;flex:none;gap:3px}
+.history-faces .avatar {position:static;width:34px;height:46px;border-radius:0;font-size:0;filter:none;transform:none;background-color:#303b3b;background-image:var(--avatar-art,var(--fallback-pose));background-position:50% 0%;background-size:cover;background-repeat:no-repeat}
+.history-copy {min-width:0}
+.history-copy strong {display:block;color:#fff;font:italic 700 19px/1.1 "Event Display","Lobby Condensed",sans-serif;overflow-wrap:anywhere}
+.history-copy span {display:block;margin-top:4px;color:#b9c2bf;font:500 13px/1.2 system-ui,sans-serif}
+.history-copy em {margin-right:7px;padding:2px 6px;background:var(--lime);color:#111;font:700 11px/1.1 system-ui,sans-serif}
+.history-power {text-align:right;font:italic 700 21px/1 "Event Display","Lobby Condensed",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.history-power small {display:block;margin-top:4px;color:#b9c2bf;font:500 12px/1 system-ui,sans-serif}
+
+/* Card viewer: the same rows as the score screen */
+#bestCard:not(#_) {--score-type:var(--menu-type);--row:100px;--main-row:clamp(112px,19vh,136px);width:min(1080px,calc(100% - 40px));font:500 15px system-ui,sans-serif}
+#bestCard:not(#_)::after {content:none}
+#bestCard:not(#_) .best-card-header {display:flex;flex-wrap:nowrap;align-items:center;gap:13px;flex:none;min-height:66px;margin:0;padding:8px 14px;border-bottom:1px solid var(--menu-line)}
+#bestCard:not(#_) #bestCardBack:not([hidden]) {order:-1;display:flex;align-items:center;gap:7px;min-height:40px;padding:0 14px 0 6px;border:0;background:none;clip-path:none;color:#fff;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
+#bestCard:not(#_) #bestCardBack::before {content:"‹";position:static;background:none;margin-top:-4px;font:400 30px/1 system-ui}
+#bestCard:not(#_) #bestCardBack::after {content:none}
+#bestCard:not(#_) #bestCardBack:is(:where(.can-hover *):hover,:focus-visible) {color:var(--lime)}
+#bestCard:not(#_) #bestCardPlayer {gap:9px}
+#bestCard:not(#_) #bestCardPlayer .profile-portrait {width:42px;height:42px;border-radius:0}
+#bestCard:not(#_) .best-rank {padding:0;background:none;color:var(--lime);font:italic 700 28px/1 var(--menu-type)}
+#bestCard:not(#_) #bestCardHeading {font:italic 700 clamp(22px,2.3vw,30px)/1.05 var(--menu-type)}
+#bestCard:not(#_) #bestCardTotals {display:flex;align-items:baseline;gap:16px;font:italic 700 20px/1 var(--menu-type)}
+#bestCard:not(#_) #bestCardTotals strong {font-size:28px;color:var(--lime);font-weight:700}
+#bestCard:not(#_) #bestCardTotals span {color:#cfd6d3}
+#bestCard:not(#_) #bestCardRows {display:grid;gap:7px;min-height:0;padding:12px 18px;overflow-y:auto}
+#bestCard:not(#_) .best-card-actions {display:flex;justify-content:flex-end;gap:9px;flex:none;padding:0 18px 16px}
+#bestCard:not(#_) .best-card-actions button {min-height:44px;margin:0;padding:0 22px;border:2px solid var(--lime);border-radius:0;clip-path:none;font:italic 700 20px/1 var(--menu-type);text-transform:uppercase}
+#bestCard:not(#_) #bestCardShare {background:none;color:#fff}
+#bestCard:not(#_) #bestCardShare:is(:where(.can-hover *):hover,:focus-visible) {background:#273321}
+#bestCard:not(#_) #bestCardBeat {background:var(--lime);color:#111}
+}
+@media (max-width:900px) {.best-card-actions {display:contents} #bestCardShare {display:none}}
+.sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;600;700;800&display=swap">
 </head>
@@ -3285,7 +3424,7 @@ body[data-phase="result"] #creditBalance {--frame-cut:0px;--frame-border:var(--l
   <button type="button" id="bestCardClose" class="secondary" aria-label="Close card and leaderboard">×</button>
  </header>
  <section id="bestCardRows" aria-label="Best event lineup"></section>
- <button type="button" id="bestCardBeat" class="action">Beat this card</button>
+ <div class="best-card-actions"><button type="button" id="bestCardShare" class="secondary">Share</button><button type="button" id="bestCardBeat" class="action">Beat this card</button></div>
 </dialog>
 <dialog id="shareResultsDialog" aria-labelledby="shareTitle">
  <div class="dialoghead">
@@ -4030,6 +4169,8 @@ function achievementState(save = {}) {
 }
 
 function renderAchievements() {
+ if (desktopLayout.matches) return renderAchievementTiles();
+ $('badgeTabs')?.remove();
  $('achievementList').replaceChildren();
  const count = achievementProgress.unlocked.size;
  const total = ACHIEVEMENTS.length;
@@ -4709,6 +4850,246 @@ function renderSegment(segment, index, result, revealedSlot) {
  return row;
 }
 
+/* Desktop menu screens -------------------------------------------------- */
+const BADGE_ART = {
+ 'first-bell':'M6 16V10a6 6 0 0 1 12 0v6l2 2H4zM10 21h4M12 4V2',
+ showstopper:'M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z',
+ 'time-capsule':'M6 3h12M6 21h12M7 3v3c0 3 5 4 5 6s-5 3-5 6v3M17 3v3c0 3-5 4-5 6s5 3 5 6v3',
+ veteran:'M8 3l2 6M16 3l-2 6M12 21a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 12v3l2 1',
+ perfection:'M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.7L12 17.5l-5.9 3.3 1.3-6.7L2.5 9.5l6.6-.8z',
+ 'panic-button':'M4 20h16M6 20v-4h12v4M8 16a4 4 0 0 1 8 0M12 3v4M5 6l2 3M19 6l-2 3',
+ 'buzzer-beater':'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l3 2M10 2h4',
+ 'show-stealer':'M3 18h18M4 15L3 7l5 4 4-7 4 7 5-4-1 8z',
+ 'slow-burn':'M12 22c4 0 7-3 7-7 0-5-5-7-5-13-4 3-4 6-4 8-1-1-2-2-2-4-2 2-3 5-3 9 0 4 3 7 7 7z',
+ 'golden-mic':'M9 10V6a3 3 0 0 1 6 0v4a3 3 0 0 1-6 0zM6 10a6 6 0 0 0 12 0M12 16v5M8 21h8',
+ 'hall-of-famer':'M7 3h10v6a5 5 0 0 1-10 0zM7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 14v4M8 21h8M10 18h4',
+ pipebomb:'M10 21a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM14 8l3-3M17 5c1-2 3-2 4-1M20 8v1M22 2v1',
+ 'hardy-reunion':'M8 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-5 3-7 6-7s4 2 4 2 1-2 4-2 6 2 6 7',
+ mizdow:'M12 3v18M9 7a3 3 0 1 0-5 2M15 7a3 3 0 1 1 5 2M9 13c-4 0-6 2-6 6h6M15 13c4 0 6 2 6 6h-6',
+ 'maven-reacts':'M3 5h18v14H3zM10 9l5 3-5 3z',
+ 'cant-see-me':'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 20L20 4',
+ 'sorry-i-love-you':'M12 21S3 15 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 15 12 21 12 21zM12 7l-2 4 4 2-2 4',
+ 'mega-powers-explode':'M13 2L5 14h6l-1 8 9-13h-6z',
+ 'irresistible-force':'M2 12h7M6 8l4 4-4 4M22 12h-7M18 8l-4 4 4 4M12 3v18',
+ 'brothers-of-destruction':'M6 21V10a6 6 0 0 1 12 0v11M3 21h18M12 9v7M9.500 11.500h5'
+};
+const BADGE_WORDS = {'austin-316':'3:16','streak-is-over':'21-1',y2j:'Y2J'};
+const PAUSED_NOTE = / New unlocks are paused\.$/;
+function svgIcon(path,className) {
+ const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 24 24');
+ svg.setAttribute('class',className);
+ svg.setAttribute('aria-hidden','true');
+ const shape = document.createElementNS(svg.namespaceURI,'path');
+ shape.setAttribute('d',path);
+ svg.append(shape);
+ return svg;
+}
+function badgeIcon(badge) {
+ const svg = svgIcon(BADGE_ART[badge.id] || '','badge-svg');
+ const word = BADGE_WORDS[badge.id];
+ if (word) {
+  const text = document.createElementNS(svg.namespaceURI,'text');
+  text.setAttribute('x','12');
+  text.setAttribute('y','16');
+  text.textContent = word;
+  svg.replaceChildren(text);
+ }
+ return svg;
+}
+function badgeName(badge) { return badge.id === 'cant-see-me' ? 'You Can’t See Me' : badge.name; }
+function badgeGoal(id) {
+ return {veteran:[achievementProgress.events,25],'hall-of-famer':[achievementProgress.events,100],
+  'golden-mic':[achievementProgress.promoStreak,5]}[id];
+}
+let badgeFilter = 'all';
+function badgeTile(badge) {
+ const unlocked = achievementProgress.unlocked.has(badge.id);
+ const paused = !unlocked && PAUSED_NOTE.test(badge.detail);
+ const item = versusElement('li','',unlocked ? 'badge-tile is-unlocked' : 'badge-tile');
+ const icon = versusElement('span','','badge-tile-icon');
+ icon.append(badgeIcon(badge));
+ const copy = versusElement('div','');
+ const name = versusElement('strong',badgeName(badge));
+ if (paused) name.append(versusElement('span','Paused','badge-paused'));
+ copy.append(name,versusElement('p',badge.detail.replace(PAUSED_NOTE,'')));
+ const goal = !unlocked && badgeGoal(badge.id);
+ if (goal) {
+  const bar = versusElement('div','','badge-bar');
+  const track = versusElement('i','');
+  track.style.setProperty('--done',Math.min(100,goal[0] / goal[1] * 100) + '%');
+  bar.append(track,versusElement('span',Math.min(goal[0],goal[1]) + ' / ' + goal[1]));
+  copy.append(bar);
+ }
+ const mark = svgIcon(unlocked ? 'M4 12l6 6L20 6' : 'M6 11h12v10H6zM8.500 11V7a3.500 3.500 0 0 1 7 0v4','badge-tile-mark');
+ item.append(icon,copy,mark,versusElement('span',unlocked ? 'Unlocked' : 'Locked','sr-only'));
+ return item;
+}
+function renderAchievementTiles() {
+ const count = achievementProgress.unlocked.size;
+ const total = ACHIEVEMENTS.length;
+ $('achievementCount').textContent = count + ' / ' + total + ' unlocked';
+ $('achievementProgress').max = total;
+ $('achievementProgress').value = count;
+ let tabs = $('badgeTabs');
+ if (!tabs) {
+  tabs = versusElement('div','','menu-tabs');
+  tabs.id = 'badgeTabs';
+  $('achievementProgress').after(tabs);
+ }
+ tabs.replaceChildren(...[['all','All'],['locked','To earn'],['unlocked','Unlocked']].map(([key,label]) => {
+  const tab = versusElement('button',label);
+  tab.type = 'button';
+  tab.setAttribute('aria-pressed',String(badgeFilter === key));
+  tab.onclick = () => {
+   badgeFilter = key;
+   renderAchievementTiles();
+   $('badgeTabs').children[['all','locked','unlocked'].indexOf(key)].focus();
+  };
+  return tab;
+ }));
+ const locked = badge => !achievementProgress.unlocked.has(badge.id);
+ const paused = badge => PAUSED_NOTE.test(badge.detail);
+ const list = [...ACHIEVEMENTS.filter(badge => locked(badge) && !paused(badge)),...ACHIEVEMENTS.filter(badge => locked(badge) && paused(badge)),
+  ...ACHIEVEMENTS.filter(badge => !locked(badge))].filter(badge => badgeFilter === 'all' || locked(badge) === (badgeFilter === 'locked'));
+ $('achievementList').replaceChildren(...(list.length ? list.map(badgeTile)
+  : [versusElement('li',badgeFilter === 'locked' ? 'You’ve unlocked every achievement.' : 'Score an event to unlock your first achievement.','menu-status')]));
+ $('achievementList').scrollTop = 0;
+}
+
+function friendlyDate(value) {
+ const date = new Date(value);
+ const day = moment => new Date(moment.getFullYear(),moment.getMonth(),moment.getDate()).getTime();
+ const days = Math.round((day(new Date()) - day(date)) / 86400000);
+ return days === 0 ? 'Today' : days === 1 ? 'Yesterday'
+  : date.toLocaleDateString('en-US',{month:'short',day:'numeric',...(date.getFullYear() !== new Date().getFullYear() && {year:'numeric'})});
+}
+function matchup(row) {
+ const names = row.entries.map(entry => entry.name);
+ const half = names.length / 2;
+ return row.tag && names.length === 4 ? names.slice(0,half).join(' & ') + ' vs ' + names.slice(half).join(' & ')
+  : names.length === 2 ? names.join(' vs ') : names.join(', ');
+}
+function paintHistory(entries) {
+ const best = entries.reduce((top,entry) => !top || entry.snapshot.power > top.snapshot.power ? entry : top,null);
+ const view = (entry,trigger) => viewCard(entry.snapshot,{username:account?.username,avatar:account?.avatar,mine:true,
+  heading:friendlyDate(entry.date) + '’s Card',board:$('eventHistory')},trigger);
+ const summary = versusElement('li','','history-summary');
+ const fact = (label,stars) => {
+  const box = versusElement('div','');
+  const value = versusElement('strong',stars.toFixed(2));
+  value.append(versusElement('b',' ★'));
+  box.append(versusElement('span',label),value);
+  return box;
+ };
+ const form = versusElement('div','','history-form');
+ const oldest = [...entries].reverse();
+ const low = Math.max(0,Math.min(...oldest.map(entry => entry.snapshot.stars)) - .6);
+ for (const entry of oldest) {
+  const bar = versusElement('button','');
+  bar.type = 'button';
+  bar.title = entry.snapshot.stars.toFixed(2) + ' stars · ' + friendlyDate(entry.date);
+  bar.setAttribute('aria-label','View card: ' + bar.title);
+  bar.style.setProperty('--tall',Math.max(12,(entry.snapshot.stars - low) / (5 - low) * 100) + '%');
+  if (entry === best) bar.classList.add('is-best');
+  bar.onclick = () => view(entry,bar);
+  form.append(bar);
+ }
+ const stars = entries.map(entry => entry.snapshot.stars);
+ summary.append(fact('Best of the last ' + entries.length,Math.max(...stars)),fact('Average',stars.reduce((sum,value) => sum + value,0) / stars.length),form);
+ $('recentEvents').replaceChildren(summary,...entries.map(entry => {
+  const {snapshot} = entry;
+  const rows = shareRows(snapshot);
+  const main = rows.find(row => row.main);
+  const item = versusElement('li','',entry === best ? 'history-row is-best' : 'history-row');
+  const score = versusElement('strong',snapshot.stars.toFixed(2),'history-stars');
+  score.append(versusElement('b',' ★'));
+  const center = versusElement('div','','history-main');
+  const copy = versusElement('div','','history-copy');
+  if (main) {
+   const faces = versusElement('span','','history-faces');
+   faces.setAttribute('aria-hidden','true');
+   faces.append(...main.entries.map(pick => draftPortrait(findWrestler(pick.name,pick.era) || {id:pick.name,name:pick.name})));
+   center.append(faces);
+   copy.append(versusElement('strong',matchup(main)));
+  }
+  const detail = versusElement('span','');
+  if (entry === best) detail.append(versusElement('em','Best'));
+  detail.append([showVerdict(snapshot.stars),friendlyDate(entry.date),entry.mode].filter(Boolean).join(' · '));
+  copy.append(detail);
+  center.append(copy);
+  const power = versusElement('div',plainScore(snapshot.power),'history-power');
+  power.append(versusElement('small','Power'));
+  const open = versusElement('button','View card','plain-button');
+  open.type = 'button';
+  open.onclick = () => view(entry,open);
+  item.append(score,center,power,open);
+  return item;
+ }));
+}
+
+/* Opens any saved card. Phones keep the poster view. */
+function viewCard(snapshot,player,trigger) {
+ if (!desktopLayout.matches) return openCardPoster(snapshot,player.poster);
+ openCardViewer(snapshot,player,trigger);
+}
+function cardSegments(snapshot) {
+ const codes = {singles:'S',tag:'T','four-way':'F',ladder:'L',cage:'C','enclosed-cell':'C','no-holds':'N'};
+ return shareRows(snapshot).map((row,index) => {
+  const type = (snapshot.rows[index].title || '').toLowerCase();
+  const format = ['tag','four-way','ladder','cage','enclosed-cell','no-holds','singles'].find(key => type.includes(key));
+  return {number:row.promo ? 0 : row.main ? 3 : /co-main/i.test(row.title) ? 2 : 1,format:codes[format] || (row.entries.length === 4 ? 'F' : 'S'),
+   rare:snapshot.rows[index].rare,slots:row.entries.map(entry => ({era:entry.era,pick:findWrestler(entry.name,entry.era) || {id:entry.name,name:entry.name}}))};
+ });
+}
+function openCardViewer(snapshot,player,trigger) {
+ const dialog = $('bestCard');
+ const list = cardSegments(snapshot);
+ const rows = snapshot.rows;
+ const scored = rows.every(row => row.score != null && Number.isFinite(Number(row.score)));
+ const labels = scored ? scoreLabels(rows,list) : {};
+ const seen = new Set();
+ $('bestCardHeading').textContent = player.heading || player.username + '’s ' + (player.rank ? 'Best Card' : 'Card');
+ $('bestCardPlayer').replaceChildren(...(player.rank ? [versusElement('strong','#' + player.rank,'best-rank')] : []),
+  ...(player.username ? [profilePortrait(player.avatar,player.username)] : []));
+ const stars = Number(snapshot.stars ?? player.stars);
+ const power = Number(snapshot.power ?? player.power);
+ $('bestCardTotals').replaceChildren(...(Number.isFinite(stars) ? [versusElement('strong',stars.toFixed(2) + ' ★')] : []),
+  ...(Number.isFinite(power) ? [versusElement('span','Power ' + formatPower(power))] : []));
+ $('bestCardRows').replaceChildren(...list.map((segment,index) => scoreRow(segment,rows[index],index,labels,seen)));
+ const board = player.board;
+ const scroll = board?.scrollTop;
+ const ranksScroll = $('rankRows').scrollTop;
+ const back = () => {
+  dialog.close();
+  if (board) {
+   if (!board.open) board.showModal();
+   board.scrollTop = scroll;
+   $('rankRows').scrollTop = ranksScroll;
+  }
+  if (trigger?.isConnected) trigger.focus({preventScroll:true});
+ };
+ const closeAll = () => {
+  dialog.close();
+  document.querySelectorAll('dialog[open]').forEach(open => open.close());
+ };
+ $('bestCardBack').hidden = !document.querySelector('dialog[open]');
+ $('bestCardBack').onclick = back;
+ $('bestCardClose').onclick = closeAll;
+ dialog.oncancel = event => { event.preventDefault(); back(); };
+ $('bestCardShare').hidden = !Number.isFinite(stars) || !scored;
+ $('bestCardShare').onclick = () => openCardPoster({...snapshot,stars,power},player.username);
+ $('bestCardBeat').hidden = Boolean(player.mine);
+ $('bestCardBeat').onclick = () => {
+  closeAll();
+  if (phase === 'formats' && !versus && !debutRun) $('setupAdvance').click();
+  else if (phase === 'result' && !versus && !debutRun) $('advance').click();
+  else $('headline').focus({preventScroll:true});
+ };
+ dialog.showModal();
+ $('bestCardRows').scrollTop = 0;
+}
+
 function shareSnapshot() { return scoredEvent; }
 
 function shareScore(score) {
@@ -5382,7 +5763,8 @@ $('showHistory').onclick = () => requireAccount(async () => {
   const {data, error} = await client.rpc('ring_draft_event_history');
   if (error) throw error;
   if (player !== accountUser || !panel.open || !status.isConnected) return;
-  if (data.length) list.replaceChildren(...data.map(historyEntry));
+  if (data.length && desktopLayout.matches) paintHistory(data);
+  else if (data.length) list.replaceChildren(...data.map(historyEntry));
   else status.textContent = 'Your verified cards will appear here after you score an event.';
  } catch {
   if (player === accountUser && status.isConnected) status.textContent = 'Could not load History. Reopen it to try again.';
@@ -5726,7 +6108,7 @@ function scorePanel(label, card, won) {
  const view = versusElement('button', 'View card', 'secondary');
  view.type = 'button';
  view.setAttribute('aria-label', 'View ' + label + '’s card');
- view.onclick = () => openCardPoster(card, label);
+ view.onclick = () => viewCard(card,{username:label,poster:label,heading:label + '’s Card',mine:true},view);
  panel.append(versusElement('span', label), versusElement('strong', card.stars.toFixed(2) + ' ★'),
   versusElement('small', 'Power ' + formatPower(card.power)), view);
  return panel;
@@ -6481,6 +6863,7 @@ window.addEventListener('resize',fitBookedNames);
 document.fonts.ready.then(fitBookedNames);
 
 function openBestCard(rank,snapshot,trigger) {
+ if (desktopLayout.matches) return openCardViewer(snapshot,{...rank,board:$('rankings')},trigger);
  const dialog = $('bestCard');
  const board = $('rankings');
  const previousScroll = board.scrollTop;
@@ -6682,7 +7065,7 @@ async function loadRankings(period) {
 
 $('showRankings').onclick = () => requireAccount(() => {
  if ($('rankings').open) return;
- $('rankings').dataset.compact = String(phase === 'draft' || phase === 'eras');
+ $('rankings').dataset.compact = String(!desktopLayout.matches && (phase === 'draft' || phase === 'eras'));
  $('rankings').showModal();
  loadRankings(phase === 'draft' || phase === 'eras' ? draftRankPeriod || 'season' : rankPeriod);
 });
@@ -7280,12 +7663,12 @@ function plainScore(score) { return String(Number(Number(score).toFixed(2))); }
 function segmentTitle(segment) { return segment.number ? MATCH_NAMES[segment.number] : 'On the Mic'; }
 function scoreTarget(segment) { return segment.number ? FIVE_STAR.match : FIVE_STAR.promo; }
 
-function scoreLabels(rows) {
- const matches = segments.map((segment,index) => index).filter(index => segments[index].number);
+function scoreLabels(rows,list = segments) {
+ const matches = list.map((segment,index) => index).filter(index => list[index].number);
  const best = matches.reduce((top,index) => top == null || rows[index].score > rows[top].score ? index : top,null);
  const weak = rows.reduce((low,row,index) => rows[low].score > row.score ? index : low,0);
  // A lowest score that already meets its five-star target isn't a weak spot.
- return {best, weak:weak !== best && rows[weak].score < scoreTarget(segments[weak]) ? weak : null};
+ return {best, weak:weak !== best && rows[weak].score < scoreTarget(list[weak]) ? weak : null};
 }
 
 function nextTimeTip(result) {
@@ -7330,12 +7713,14 @@ function scoreInfoPanel(result) {
 function scorePick(segment,slot,rating,index) {
  const pick = versusElement('div','','score-pick');
  const copy = versusElement('div','','score-pick-copy');
- const detail = versusElement('span',ERAS[slot.era]);
- const value = versusElement('b',plainScore(rating.score));
- value.setAttribute('aria-label','rated ' + plainScore(rating.score) + ' out of 100');
- detail.append(value);
- if (segment.number && rating.specialty) detail.append(versusElement('em','+' + rating.specialty + ' Specialty'));
- if (segment.number && rating.winner) detail.append(versusElement('em','+' + rating.winner + (segment.format === 'L' ? ' Contract' : ' Title')));
+ const detail = versusElement('span',ERAS[slot.era] ?? slot.era);
+ if (rating?.score != null) {
+  const value = versusElement('b',plainScore(rating.score));
+  value.setAttribute('aria-label','rated ' + plainScore(rating.score) + ' out of 100');
+  detail.append(value);
+ }
+ if (segment.number && rating?.specialty) detail.append(versusElement('em','+' + rating.specialty + ' Specialty'));
+ if (segment.number && rating?.winner) detail.append(versusElement('em','+' + rating.winner + (segment.format === 'L' ? ' Contract' : ' Title')));
  copy.append(versusElement('strong',slot.pick.name),detail);
  pick.append(draftPortrait(slot.pick,slot.silhouette),copy);
  return pick;
@@ -7362,7 +7747,7 @@ function scoreRow(segment,row,index,labels,seen) {
  if (versusMatch) lineup.dataset.versus = '';
  segment.slots.forEach((slot,slotIndex) => {
   if (versusMatch && slotIndex === segment.slots.length / 2) lineup.append(versusElement('span','VS','score-vs'));
-  lineup.append(scorePick(segment,slot,row.ratings[slotIndex],slotIndex));
+  lineup.append(scorePick(segment,slot,row.ratings?.[slotIndex],slotIndex));
  });
  const mark = versusElement('div','','score-mark');
  const label = index === labels.best ? 'Best Match' : index === labels.weak ? 'Weak Spot' : '';
@@ -7370,9 +7755,11 @@ function scoreRow(segment,row,index,labels,seen) {
   item.dataset.rating = index === labels.best ? 'best' : 'weak';
   mark.append(versusElement('small',label));
  }
- const score = versusElement('strong',plainScore(row.score));
- score.setAttribute('aria-label',plainScore(row.score) + ' out of 100');
- mark.append(score);
+ if (row.score != null) {
+  const score = versusElement('strong',plainScore(row.score));
+  score.setAttribute('aria-label',plainScore(row.score) + ' out of 100');
+  mark.append(score);
+ }
  item.append(art,title,lineup,mark);
  return item;
 }
@@ -7572,7 +7959,8 @@ function openMajorReward(reward) {
   art.src = reward.src;
   art.alt = '';
  } else {
-  art = versusElement('span',reward.icon,'reward-art');
+  art = versusElement('span',reward.badge ? '' : reward.icon,'reward-art');
+  if (reward.badge) art.append(badgeIcon(reward.badge));
   art.setAttribute('aria-hidden','true');
  }
  const body = [art,versusElement('strong',reward.name,'reward-name')];
@@ -7585,7 +7973,7 @@ function openMajorReward(reward) {
 async function showDesktopRewards(player,action,payload,badges) {
  const event = scoredEvent;
  if (badges?.length) majorReward = {event,title:badges.length > 1 ? 'Achievements Unlocked' : 'Achievement Unlocked',
-  icon:badges[0].icon,name:badges.map(badge => badge.name).join(' + '),detail:badges.length === 1 ? badges[0].detail : ''};
+  badge:badges[0],icon:badges[0].icon,name:badges.map(badgeName).join(' + '),detail:badges.length === 1 ? badges[0].detail : ''};
  const known = wallet?.balance;
  const cardKey = action === 'solo' ? 'solo:'+payload.seed : 'versus:'+payload.room+':'+payload.round;
  const {data,error} = await (await getClient()).rpc('ring_draft_credit_receipt',{
@@ -7605,7 +7993,7 @@ async function showDesktopRewards(player,action,payload,badges) {
  paintBalance();
  const reasons = data.map(entry => {
   const badge = entry.key.startsWith('badge:') && ACHIEVEMENTS.find(item => 'badge:' + item.id === entry.key);
-  return (data.length > 1 ? '+' + entry.amount + ' ' : '') + (badge ? 'for unlocking ' + badge.name : 'for completing the event');
+  return (data.length > 1 ? '+' + entry.amount + ' ' : '') + (badge ? 'for unlocking ' + badgeName(badge) : 'for completing the event');
  }).join(', ');
  eventCredits = {event,total,start,reason:reasons[0].toUpperCase() + reasons.slice(1),shown:false};
  deliverRewards();
