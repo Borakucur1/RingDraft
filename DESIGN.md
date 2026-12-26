@@ -7,3 +7,9 @@
   italic title, and an X at the top right. A popup opened from another popup
   also has a Back button at the top left.
 - Desktop styles start at 901px. Phones and tablets keep their own screens.
+
+## Wrestler pictures (desktop)
+
+- No exclusive picture: use the black-and-white set, `assets/silhouettes/generic-0..14.webp`.
+- Exclusive picture: keep the blue arena look. Seven that were drawn without it use a tinted copy, `assets/silhouettes/blue-*.webp`.
+- An exclusive picture only appears in its own era.

@@ -4665,11 +4665,23 @@ function silhouetteIndex(id,build = 'athletic') {
  return matching.length ? matching[(hash >>> 0) % matching.length] : silhouetteIndex(id);
 }
 const silhouetteFiles = ['arms-spread', 'hands-on-hips', 'pointing', 'ropes', 'wrist-tape', 'over-shoulder', 'kneeling', 'towel'];
+// Desktop: one matching black-and-white set. The blue look belongs to exclusive art.
+function genericArt(pose) { return 'assets/silhouettes/generic-' + pose + '.webp'; }
+// Exclusive art drawn without the blue look gets a blue-tinted copy on desktop.
+const blueArt = new Map([['drew-mcintyre',5],['seth-rollins',5],['dusty-rhodes',1],['kane',2],['kane',3],['jeff-hardy',3],['bray-wyatt',4]]
+ .map(([id,era]) => [roster[era].find(wrestler => wrestler.id === id && wrestler.stockArt),'assets/silhouettes/blue-' + id + '-' + era + '.webp']));
+function exclusiveArt(wrestler) { return desktopLayout.matches && blueArt.get(wrestler) || wrestler.stockArt; }
+let genericPreload;
+function preloadGenericArt() {
+ if (!desktopLayout.matches) return;
+ genericPreload ||= [...SILHOUETTES.map((art,pose) => genericArt(pose)),...blueArt.values()].map(src => Object.assign(new Image(),{src}));
+}
 function draftPortrait(wrestler, pose = silhouetteIndex(wrestler.id,wrestler.build)) {
  // Exclusive art belongs to one era of a wrestler. Other eras use a silhouette.
  const art = portrait(wrestler);
  const local = silhouetteFiles[pose - 7];
- art.style.setProperty('--fallback-pose',(local ? 'url("assets/silhouettes/' + local + '.png"),' : '') + 'url("' + SILHOUETTES[pose] + '")');
+ if (desktopLayout.matches) art.style.setProperty('--fallback-pose','url("' + genericArt(pose) + '")');
+ else art.style.setProperty('--fallback-pose',(local ? 'url("assets/silhouettes/' + local + '.png"),' : '') + 'url("' + SILHOUETTES[pose] + '")');
  return art;
 }
 function renderPicker(opening = false) {
@@ -4805,7 +4817,7 @@ function portrait(wrestler, showArt = true) {
  if (wrestler?.stockArt && !wrestler.photo) {
   avatar.className += wrestler.wideStockPose ? ' avatar--stock avatar--stock-wide' : ' avatar--stock';
   if (wrestler.lowStockPose) avatar.classList.add('avatar--stock-low');
-  avatar.style.setProperty('--avatar-art', 'url("' + wrestler.stockArt + '")');
+  avatar.style.setProperty('--avatar-art', 'url("' + exclusiveArt(wrestler) + '")');
   const tuning = portraitTuning.get(wrestler);
   if (tuning?.light > 1) avatar.style.filter = 'brightness(' + tuning.light + ')';
   avatar.textContent = '';
@@ -5447,8 +5459,7 @@ function loadImage(src) {
 async function shareImage({name,era,pose}) {
  const wrestler = findWrestler(name,era) || {id:name,name};
  const index = pose ?? silhouetteIndex(wrestler.id,wrestler.build);
- const local = silhouetteFiles[index - 7];
- for (const src of [wrestler.photo,wrestler.stockArt,local && 'assets/silhouettes/' + local + '.png',SILHOUETTES[index]]) {
+ for (const src of [wrestler.photo,exclusiveArt(wrestler),genericArt(index),SILHOUETTES[index]]) {
   const image = src && await loadImage(src);
   if (image) return image;
  }
@@ -7095,7 +7106,7 @@ function profilePortrait(key, username) {
  const badge = versusElement('span', wrestler ? '' : username.slice(0,2).toUpperCase(), 'profile-portrait');
  badge.setAttribute('aria-hidden','true');
  if (wrestler) {
-  badge.style.backgroundImage = 'url("' + (wrestler.photo || wrestler.stockArt) + '")';
+  badge.style.backgroundImage = 'url("' + (wrestler.photo || exclusiveArt(wrestler)) + '")';
   badge.classList.add('profile-portrait--image');
   if (wrestler.lowStockPose) badge.classList.add('profile-portrait--low');
  }
@@ -8093,7 +8104,9 @@ function placeLobbyControls() {
  }
 }
 compactLobby.addEventListener('change',placeLobbyControls);
+preloadGenericArt();
 desktopLayout.addEventListener('change',() => {
+ preloadGenericArt();
  placeLobbyControls();
  if (phase !== 'result' || !versus?.round) render();
  if (phase === 'result' && desktopLayout.matches && scoredEvent && eventStanding?.event !== scoredEvent && !versus?.round) loadStanding(scoredEvent);
